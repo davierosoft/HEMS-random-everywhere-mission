@@ -4434,25 +4434,34 @@
     {"set":{"var":["L:POI_TYPE","number"]},"value":0}
   ],
   "Query random airport transfer": [
-    {"create_location": "userA",
-      "no_results_commands": [
-        {"set":{"var":["L:VAR_PROPOSE_COMMAND","number"]},"value":-1},
-        {"set_message":{"text":"ERR127 failed to retrieve location. Push 'NEXT DISPATCH'for another dispatch. If error persists, try another OSM Service provider."}},
-        {"set":{"local":"queryfailed"},"value":"ERR127 failed to retrieve location. Push 'NEXT DISPATCH'for another dispatch. If error persists, try another OSM Service provider."}
-      ],
-      "zones": [
-        {"zone": {
-            "zone_type": "query_random_result",
-            "query": "DB:APRON",
-            "location": {"global":"location_ref"},
-            "radius": {"global":"MISSION_ACCIDENT_MAX_RADIUS"},
-            "minRadius": {"global":"MISSION_ACCIDENT_MIN_RADIUS"},
-            "commands": []
-          }
-        }
+    {"set":{"local":"dbq_code"},"value":127},
+    {"set":{"global":"DBQ_RADIUS"},"value":{"global":"MISSION_ACCIDENT_MAX_RADIUS"}},
+    {"set":{"local":"dbq_retry"},"value":1},
+    {"while": {"local":"dbq_retry"}, "eq": 1,
+      "do": [
+        {"set":{"local":"dbq_retry"},"value":0},
+        {"create_location": "userA",
+          "no_results_commands": [
+            {"set":{"local":"dbq_retry"},"value":2}
+          ],
+          "zones": [
+            {"zone": {
+                "zone_type": "query_random_result",
+                "query": "DB:APRON",
+                "location": {"global":"location_ref"},
+                "radius": {"global":"DBQ_RADIUS"},
+                "minRadius": {"global":"MISSION_ACCIDENT_MIN_RADIUS"},
+                "commands": []
+              }
+            }
+        ]},
+        {"set":{"local":"location_diagnostic_source_macro"},"value":"Query random airport transfer"},
+        {"set":{"local":"location_diagnostic_writer_userA"},"value":"Query random airport transfer"},
+        {"if": {"local":"dbq_retry"}, "eq": 2,
+          "then": [
+            {"call_macro":"db search extend"}
+        ]}
     ]},
-    {"set":{"local":"location_diagnostic_source_macro"},"value":"Query random airport transfer"},
-    {"set":{"local":"location_diagnostic_writer_userA"},"value":"Query random airport transfer"},
     {"create_location": "APT",
       "no_results_commands": [
         {"set":{"var":["L:VAR_PROPOSE_COMMAND","number"]},"value":-1}

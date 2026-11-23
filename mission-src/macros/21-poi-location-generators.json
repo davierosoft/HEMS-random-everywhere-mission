@@ -324,22 +324,31 @@
   "Query random runway big": [
     {"if": {"local":"skip_query"}, "ne": "yes",
       "then": [
-        {"create_location": "airport_location",
-          "no_results_commands": [
-            {"set":{"var":["L:VAR_PROPOSE_COMMAND","number"]},"value":-1},
-            {"set_message":{"text":"ERR105 failed to retrieve location. Push 'NEXT DISPATCH'for another dispatch. If error persists, try another OSM Service provider."}},
-            {"set":{"local":"queryfailed"},"value":"ERR105 failed to retrieve location. Push 'NEXT DISPATCH'for another dispatch. If error persists, try another OSM Service provider."}
-          ],
-          "zones": [
-            {"zone": {
-                "zone_type": "query_random_result",
-                "query": "DB:AIRPORT",
-                "location": {"global":"location_ref"},
-                "radius": {"global":"MISSION_ACCIDENT_MAX_RADIUS"},
-                "minRadius": {"global":"MISSION_ACCIDENT_MIN_RADIUS"},
-                "commands": []
-              }
-            }
+        {"set":{"local":"dbq_code"},"value":105},
+        {"set":{"global":"DBQ_RADIUS"},"value":{"global":"MISSION_ACCIDENT_MAX_RADIUS"}},
+        {"set":{"local":"dbq_retry"},"value":1},
+        {"while": {"local":"dbq_retry"}, "eq": 1,
+          "do": [
+            {"set":{"local":"dbq_retry"},"value":0},
+            {"create_location": "airport_location",
+              "no_results_commands": [
+                {"set":{"local":"dbq_retry"},"value":2}
+              ],
+              "zones": [
+                {"zone": {
+                    "zone_type": "query_random_result",
+                    "query": "DB:AIRPORT",
+                    "location": {"global":"location_ref"},
+                    "radius": {"global":"DBQ_RADIUS"},
+                    "minRadius": {"global":"MISSION_ACCIDENT_MIN_RADIUS"},
+                    "commands": []
+                  }
+                }
+            ]},
+            {"if": {"local":"dbq_retry"}, "eq": 2,
+              "then": [
+                {"call_macro":"db search extend"}
+            ]}
         ]},
         {"create_location": "runway_location",
           "no_results_commands": [
@@ -369,22 +378,31 @@
   "Query random runway small": [
     {"if": {"local":"skip_query"}, "ne": "yes",
       "then": [
-        {"create_location": "airport_location",
-          "no_results_commands": [
-            {"set":{"var":["L:VAR_PROPOSE_COMMAND","number"]},"value":-1},
-            {"set_message":{"text":"ERR107 failed to retrieve location. Push 'NEXT DISPATCH'for another dispatch. If error persists, try another OSM Service provider."}},
-            {"set":{"local":"queryfailed"},"value":"ERR107 failed to retrieve location. Push 'NEXT DISPATCH'for another dispatch. If error persists, try another OSM Service provider."}
-          ],
-          "zones": [
-            {"zone": {
-                "zone_type": "query_random_result",
-                "query": "DB:AIRPORT-NOCODE",
-                "location": {"global":"location_ref"},
-                "radius": {"global":"MISSION_ACCIDENT_MAX_RADIUS"},
-                "minRadius": {"global":"MISSION_ACCIDENT_MIN_RADIUS"},
-                "commands": []
-              }
-            }
+        {"set":{"local":"dbq_code"},"value":107},
+        {"set":{"global":"DBQ_RADIUS"},"value":{"global":"MISSION_ACCIDENT_MAX_RADIUS"}},
+        {"set":{"local":"dbq_retry"},"value":1},
+        {"while": {"local":"dbq_retry"}, "eq": 1,
+          "do": [
+            {"set":{"local":"dbq_retry"},"value":0},
+            {"create_location": "airport_location",
+              "no_results_commands": [
+                {"set":{"local":"dbq_retry"},"value":2}
+              ],
+              "zones": [
+                {"zone": {
+                    "zone_type": "query_random_result",
+                    "query": "DB:AIRPORT-NOCODE",
+                    "location": {"global":"location_ref"},
+                    "radius": {"global":"DBQ_RADIUS"},
+                    "minRadius": {"global":"MISSION_ACCIDENT_MIN_RADIUS"},
+                    "commands": []
+                  }
+                }
+            ]},
+            {"if": {"local":"dbq_retry"}, "eq": 2,
+              "then": [
+                {"call_macro":"db search extend"}
+            ]}
         ]},
         {"create_location": "runway_location",
           "no_results_commands": [
@@ -1394,5 +1412,47 @@
         ]}
     ]},
     {"set":{"local":"location_name"},"value":"accident_location"}
+  ],
+  "db search extend": [
+    {"#comment":"Offline database searches (airport, apron) found nothing inside the selected ring: instead of an error that points at the OSM service, ask to extend the range (maximum radius doubled each time). The caller loops while dbq_retry is 1; DBQ_RADIUS is the scratch radius read by the zone."},
+    {"set":{"local":"dbq_gen"},"value":{"local":"map_preview_generation"}},
+    {"if": {"global":"DBQ_RADIUS"}, "gt": 2000000,
+      "then": [
+        {"set":{"var":["L:VAR_PROPOSE_COMMAND","number"]},"value":-1},
+        {"set_message":{"text":"ERR{0} No airport found in the database. Push 'NEXT DISPATCH' for another dispatch.","params":[{"local":"dbq_code"}]}},
+        {"set":{"local":"queryfailed"},"value":{"text":"ERR{0} No airport found in the database. Push 'NEXT DISPATCH' for another dispatch.","params":[{"local":"dbq_code"}]}}
+      ],"else": [
+        {"set_message":{"text":"No airport found in the selected range ({0} m). Extend the search?","params":[{"global":"DBQ_RADIUS"}]}},
+        {"set":{"local":"queryfailed"},"value":{"text":"No airport found in the selected range ({0} m). Extend the search?","params":[{"global":"DBQ_RADIUS"}]}},
+        {"set":{"local":"dbq_clicked"},"value":0},
+        {"create_user_action": {
+            "id": "extend_db_search",
+            "title": "EXTEND SEARCH",
+            "click_commands": [
+              {"destroy_user_action":"extend_db_search"},
+              {"set":{"local":"dbq_clicked"},"value":1}
+          ]}
+        },
+        {"set":{"local":"dbq_wait"},"value":1},
+        {"while": {"local":"dbq_wait"}, "eq": 1,
+          "do": [
+            {"sleep":0.5},
+            {"if": {"local":"dbq_clicked"}, "eq": 1,
+              "then": [
+                {"set":{"local":"dbq_wait"},"value":0}
+            ]},
+            {"if": {"local":"map_preview_generation"}, "ne": {"local":"dbq_gen"},
+              "then": [
+                {"set":{"local":"dbq_wait"},"value":0}
+            ]}
+        ]},
+        {"destroy_user_action":"extend_db_search"},
+        {"if": {"local":"dbq_clicked"}, "eq": 1,
+          "then": [
+            {"set":{"local":"queryfailed"},"value":null},
+            {"set":{"global":"DBQ_RADIUS"},"value":{"add":[{"global":"DBQ_RADIUS"},{"global":"DBQ_RADIUS"}]}},
+            {"set":{"local":"dbq_retry"},"value":1}
+        ]}
+    ]}
   ]
 }

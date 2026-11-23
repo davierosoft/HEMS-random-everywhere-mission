@@ -643,6 +643,37 @@
         {"set":{"local":"ring_trim_src"},"value":{"local":"ground_ops_checkpoint_log"}},
         {"call_macro":"ring trim"},
         {"set":{"local":"ground_ops_checkpoint_log"},"value":{"local":"ring_trim_src"}}
+    ]},
+    {"if": {
+      "or": [
+        {"require":{"param":"id"},"eq":"c3_drive_start"},
+        {"require":{"param":"id"},"eq":"c3_drive_done"},
+        {"require":{"param":"id"},"eq":"c45_drive_start"},
+        {"require":{"param":"id"},"eq":"c45_drive_done"},
+        {"require":{"param":"id"},"eq":"foot_drive_start"},
+        {"require":{"param":"id"},"eq":"foot_drive_done"},
+        {"require":{"param":"id"},"eq":"lz_drive_start"},
+        {"require":{"param":"id"},"eq":"lz_drive_done"}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"Crew drive probe (report 2026-11-23, crew member walking 558 m away after loading): one row in crew_movement_log at the start and end of every crew drive, for every actor (hoist_crew, pax3, policeman, assistant...). lat/lon 0 means the object walks to 0,0 (missing waypoint); velocity z left at its last value with no movement means the drive failed (waypoints too close). Flat on purpose: this macro runs in deep threads."},
+        {"if": {"local":"crew_movement_log"}, "eq": null,
+          "then": [
+            {"set":{"local":"crew_movement_log"},"value":{"create_array":0}}
+        ]},
+        {"try": [
+            {"modify_array":{"local":"crew_movement_log"},"append":{"create_struct":{"time":{"var":["L:MISSION_TIME","number"]},"actor":{"param":"detail"},"target":"n/a","phase":{"param":"id"},"actor_has_object":{"has_object":{"param":"detail"}},"actor_lat":{"location":{"param":"detail"},"var":"lat"},"actor_lon":{"location":{"param":"detail"},"var":"lon"},"heli_distance_m":{"location":{"param":"detail"},"var":"distance:m","to":"$USER"},"var1":{"object":{"param":"detail"},"var":"VAR 1"},"velocity_x":{"object":{"param":"detail"},"var":"VELOCITY X"},"velocity_y":{"object":{"param":"detail"},"var":"VELOCITY Y"},"velocity_z":{"object":{"param":"detail"},"var":"VELOCITY Z"}}}}
+          ],
+          "catch": [
+            {"set":{"local":"crew_movement_log_error"},"value":"drive probe unavailable"}
+        ]},
+        {"if": {"struct":{"local":"crew_movement_log"},"path":"length"}, "gt": 400,
+          "then": [
+            {"set":{"local":"ring_trim_cap"},"value":400},
+            {"set":{"local":"ring_trim_src"},"value":{"local":"crew_movement_log"}},
+            {"call_macro":"ring trim"},
+            {"set":{"local":"crew_movement_log"},"value":{"local":"ring_trim_src"}}
+        ]}
     ]}
   ],
   "guidance trace": [

@@ -1,3 +1,12 @@
+## Release 0.997 170.58
+
+- Settings texts rewritten and options moved to the right sections, LIFESCORE transport bands line, destination and map circles wording
+
+## Release 0.997 170.57
+
+- Ownership rows inside the airport transfer retry loop
+- EXTEND SEARCH for offline DB queries, forced reservation loading fix, crew drive probe and visit diagnostics
+
 ## Release 0.997 170.56
 
 - Settings: winch control and tablet wifi rows moved to their own sections, ULTRAFAST/FAST mark the profile custom

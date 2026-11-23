@@ -243,9 +243,8 @@
       "and": [
         {"require":{"param":"from"},"eq":"reserved"},
         {"require":{"param":"to"},"eq":"loading"},
-        {"require":{"param":"patient","path":"assessed"},"eq":1},
-        {"require":{"param":"patient","path":"treated"},"eq":1},
-        {"require":{"param":"patient","path":"cpr_state"},"ne":"active"}
+        {"require":{"param":"patient","path":"cpr_state"},"ne":"active"},
+        {"require":{"or":[{"require":{"and":[{"require":{"param":"patient","path":"assessed"},"eq":1},{"require":{"param":"patient","path":"treated"},"eq":1}]},"eq":1},{"require":{"param":"patient","path":"forced"},"eq":1}]},"eq":1}
       ]}, "eq": 1,
       "then": [
         {"set":{"param":"allowed"},"value":1}
@@ -2065,6 +2064,7 @@
         {"call_macro":"multipatient registry crew eligibility","params":{"patient":{"param":"patient"}},"result":"eligible"},
         {"if": {"param":"eligible"}, "eq": "deceased",
           "then": [
+            {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"deceased verdict","state":{"text":"slot={0} resource={1} lifescore={2}/{3}/{4} patientlife={5} {6}/{7}/{8}","params":[{"param":"patient"},{"param":"resource"},{"local":"LIFESCORE"},{"local":"LIFESCORE2"},{"local":"LIFESCORE3"},{"local":"patientlife"},{"local":"patientlife2"},{"local":"patientlife3"},{"local":"manual_p1_state"}]}}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"multipatient registry crew visit","state":"call_multipatient_registry_crew_state"}},
             {"call_macro":"multipatient registry crew state","params":{"visit":{"param":"visit"},"resource":{"param":"resource"},"state":"deceased"}},
             {"return":"deceased"}
@@ -4099,6 +4099,15 @@
     ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"multipatient registry live reserve","state":"call_multipatient_registry_reserve"}},
     {"call_macro":"multipatient registry reserve","params":{"slot":{"param":"best"},"resource":{"param":"resource"},"delay_minutes":0,"timeout_seconds":0},"result":"ticket"},
+    {"#comment":"A forced reservation (HEMS waited for the ambulance, HEMS_DECISION_FORCE) skips the assessed/treated check at selection; the record keeps that decision so the reserved to loading transition does not refuse it (report 2026-11-23: transition refused with treated=0, reservation released, step 9 deadlocked)."},
+    {"if": {"param":"ticket"}, "ne": null,
+      "then": [
+        {"call_macro":"multipatient registry get","params":{"slot":{"param":"best"}},"result":"forced_record"},
+        {"if": {"param":"forced_record"}, "ne": null,
+          "then": [
+            {"set":{"param":"mutation"},"value":{"struct":{"js:get":"Object"},"function":"assign","params":[{"param":"forced_record"},{"create_struct":{"forced":{"if":{"param":"force"},"eq":1,"then":1,"else":0}}}]}}
+        ]}
+    ]},
     {"if": {"param":"ticket"}, "ne": null,
       "then": [
         {"if": {"param":"best"}, "eq": 1,
@@ -4165,7 +4174,7 @@
         {"call_macro":"multipatient registry submit","params":{"operation":"transition","arguments":{"create_struct":{"ticket":{"param":"ticket"},"from":"reserved","to":"loading"}}},"result":"ok"},
         {"if": {"param":"ok"}, "ne": 1,
           "then": [
-            {"set":{"local":"HEMS_PREPARE_TRACE"},"value":"FAIL: reserved_to_loading_transition_rejected"},
+            {"set":{"local":"HEMS_PREPARE_TRACE"},"value":{"text":"FAIL: reserved_to_loading_transition_rejected assessed={0} treated={1} forced={2} lifescore={3} cpr={4}","params":[{"param":"record","path":"assessed"},{"param":"record","path":"treated"},{"param":"record","path":"forced"},{"param":"record","path":"lifescore"},{"param":"record","path":"cpr_state"}]}},
             {"return":0}
         ]}
     ]},

@@ -962,7 +962,7 @@ function checkRelease94Regressions() {
     expectRegression(settings.some((command) => command?.set?.local === tab && command.value === 0), `Settings must initialize ${tab} closed whenever the page opens`);
   });
   expectRegression(settingsDispatch.some((item) => item.link === '+ MEDICAL OPTIONS') && settingsDispatch.some((item) => item.link === '- MEDICAL OPTIONS'), 'Settings must expose a separate collapsible Medical Options section');
-  const medicalSettingTokens = ['average injured visit/rescue times', 'Patient clinical treatment mode', 'Mechanical CPR system', 'LIFESCORE threshold for patient transportation', 'Cancel HEMS dispatch when enough ground units'];
+  const medicalSettingTokens = ['average injured visit/rescue times', 'Patient clinical treatment mode', 'Mechanical CPR system', 'Patient LIFESCORE {0} or less', 'Cancel the HEMS dispatch when ambulance, police or fire units'];
   medicalSettingTokens.forEach((token) => {
     const item = settingsDispatch.find((candidate) => compact(candidate).includes(token));
     expectRegression(Boolean(item) && compact(item.show_condition || {}).includes('"local":"tab12"'), `Medical Options must own ${token}`);
@@ -997,7 +997,7 @@ function checkRelease94Regressions() {
   const cicersSuccessKeepsCicers = (cicersSuccessGuard?.else || []).some((command) => command.set?.var?.[0] === endpointLvar && command.value === 3) && (cicersSuccessGuard?.else || []).some((command) => command.set?.global === 'DATAQUERYSERVICE' && command.value?.local === 'CICERS_PREVIOUS_DATAQUERY_MODE');
   const cicersSuccessBypassesCicers = cicersSuccessGuard?.if?.global === 'CICERS_AUTO_ACTIVATION_BYPASS' && cicersSuccessGuard.eq === 'YES' && (cicersSuccessGuard.then || []).some((command) => command.call_macro === 'restore data query selection after CICERS failure');
   expectRegression(cicersSuccessKeepsCicers && cicersSuccessBypassesCicers && !cicersSuccess.includes('CICERS_PREVIOUS_ENDPOINT'), 'a valid CICERS key must preserve the saved provider, activate CICERS only when bypass is NO, and restore the saved choice when bypass is YES');
-  const cicersBypassSetting = settingsDispatch.find((row) => row.buttonbar?.[0]?.text === '(P)BYPASS CICERS OSM AUTO ACTIVATION');
+  const cicersBypassSetting = settingsDispatch.find((row) => row.buttonbar?.[0]?.text === '(P)Bypass CICERS OSM auto activation: keeps the service you chose even with an active CICERS OSM subscription');
   const cicersBypassButtons = cicersBypassSetting?.buttonbar || [];
   const cicersBypassYes = cicersBypassButtons.find((button) => button.title === 'YES');
   const cicersBypassNo = cicersBypassButtons.find((button) => button.title === 'NO');
