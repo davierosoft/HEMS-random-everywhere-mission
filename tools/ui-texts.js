@@ -22,6 +22,37 @@ const root = path.resolve(__dirname, '..');
 const artifactFile = path.join(root, 'everywhere_all.json');
 const registryFile = path.join(__dirname, 'ui-text-keys.json');
 const manifestFile = path.join(root, 'ui-texts.json');
+const localsFile = path.join(__dirname, 'ui-text-locals.json');
+
+// Kind `local` (issue 65 follow-up, 2026-11-23): a sentence stored with {"set":{"local":NAME},"value":"English"} and shown later through a widget or a message
+// ({0} param or {local:NAME}). tools/ui-text-locals.json lists the NAMEs whose literal values are screen text (include) and the ones that are not (exclude, with a reason).
+// A literal that the sources compare with the same local (eq/ne/contains...) is a state marker, not a text: it stays English and is not a field.
+// The check fails on a local that looks like screen text and is in neither list.
+function loadLocals() {
+  const data = JSON.parse(fs.readFileSync(localsFile, 'utf8'));
+  return { include: new Set(data.include || []), exclude: new Set(Object.keys(data.exclude || {})) };
+}
+const COMPARISONS = ['eq', 'ne', 'contains', 'not_contains', 'starts_with', 'ends_with', 'in', 'not_in'];
+function comparedLiterals(artifact) {
+  const compared = new Map();
+  (function walkCompare(value) {
+    if (Array.isArray(value)) { value.forEach(walkCompare); return; }
+    if (!value || typeof value !== 'object') return;
+    const owner = (value.require && value.require.local) || (typeof value.local === 'string' && value.local) || (value.if && value.if.local) || (value.while && value.while.local) || null;
+    if (owner) for (const op of COMPARISONS) if (typeof value[op] === 'string' || Array.isArray(value[op])) {
+      const set = compared.get(owner) || new Set();
+      for (const literal of [].concat(value[op])) if (typeof literal === 'string') set.add(literal);
+      compared.set(owner, set);
+    }
+    for (const child of Object.values(value)) walkCompare(child);
+  })(artifact);
+  return compared;
+}
+// a literal that reads like a sentence or a label, not a code token
+function looksLikeText(text) {
+  const plain = text.replace(PLACEHOLDER_RX, 'X');
+  return /[A-Za-z]{2,}[ ,.!:;'()/-]+[A-Za-z]{2,}/.test(plain) || /^[A-Z][a-z]{3,}$/.test(plain);
+}
 
 const COMMAND_OWNERS = new Set(['set_dispatch', 'briefing', 'set_modal', 'wait_modal']);
 // property -> kind, for the rows of a dispatch page / the briefing and for a modal
@@ -64,8 +95,11 @@ function collectData(data, add) {
 }
 
 // Collect every on-screen string with its pointer. `chain` holds the property names (and '#' for an array index) from the root.
-function collect(artifact) {
+function collect(artifact, extra) {
   const found = [];
+  const locals = loadLocals();
+  const compared = comparedLiterals(artifact);
+  const unclassified = extra || [];
   function add(kind, text, pointerTokens) {
     if (typeof text !== 'string' || !translatable(text)) return;
     found.push({ kind, en: text, pointer: '/' + pointerTokens.map(escapePointer).join('/') });
@@ -78,6 +112,17 @@ function collect(artifact) {
     if (!value || typeof value !== 'object') return;
     // the interface language code of the mission (issue 114): {"set":{"local":"ui_language"},"value":"EN"}; the screen language files give DE, FR, IT
     if (value.set && value.set.local === 'ui_language' && typeof value.value === 'string') add('lang', value.value, tokens.concat('value'));
+    if (value.set && typeof value.set.local === 'string' && value.set.local !== 'ui_language') {
+      const name = value.set.local;
+      // a plain literal, or a formatted text: {"text":"...{0}...","params":[...]}
+      const holder = typeof value.value === 'string' ? { text: value.value, tokens: tokens.concat('value') }
+        : value.value && typeof value.value === 'object' && typeof value.value.text === 'string' ? { text: value.value.text, tokens: tokens.concat('value', 'text') } : null;
+      if (holder) {
+        const isCompared = (compared.get(name) || new Set()).has(holder.text);
+        if (locals.include.has(name)) { if (!isCompared) add('local', holder.text, holder.tokens); }
+        else if (!locals.exclude.has(name) && !isCompared && looksLikeText(holder.text) && /s/.test(holder.text) && !/^[a-z0-9_]+$/.test(holder.text)) unclassified.push(name);
+      }
+    }
     for (const [key, child] of Object.entries(value)) {
       if (key === '#comment') continue;
       const next = tokens.concat(key);
@@ -111,6 +156,7 @@ function collect(artifact) {
   const { briefing, ...rest } = artifact;
   walk(rest, [], null, []);
   collectData(artifact.data, add);
+  found.unclassified = [...new Set(unclassified)];
   return found;
 }
 
@@ -136,7 +182,8 @@ function build(artifact, registry, allowNew) {
   const created = [];
   const byKey = new Map();
   const unkeyed = [];
-  for (const item of collect(artifact)) {
+  const collected = collect(artifact);
+  for (const item of collected) {
     const id = `${item.kind}\u0000${item.en}`;
     let key = index.get(id);
     if (!key) {
@@ -150,7 +197,7 @@ function build(artifact, registry, allowNew) {
     byKey.set(key, field);
   }
   const fields = [...byKey.values()].sort((a, b) => keyNumber(a.key) - keyNumber(b.key));
-  return { fields, created, unkeyed };
+  return { fields, created, unkeyed, unclassified: collected.unclassified };
 }
 
 function missionBuild(artifact) {
@@ -296,7 +343,7 @@ function languageProblems(fields) {
       if (typeof t !== 'string') { found.missing++; continue; }
       if (f.max && t.length > f.max) found.over++;
       if (/[^\x00-\xff]/.test(t)) found.wide++;
-      const holders = (x) => (x.match(/\{\d+(?::[^}]*)?\}/g) || []).sort().join(',');
+      const holders = (x) => (x.match(/\{(?:\d+|local:[^{}]+)(?::[^}]*)?\}/g) || []).sort().join(',');
       if (holders(t) !== holders(f.en)) found.holders++;
     }
     for (const [what, n] of Object.entries(found)) if (n) problems.push(`${name}: ${n} keys ${what === 'missing' ? 'missing' : what === 'over' ? 'over max' : what === 'wide' ? 'with a character above U+00FF' : 'with changed {n} placeholders'}`);
@@ -327,8 +374,9 @@ function main() {
     console.log(`UI texts synced: ${fields.length} texts, ${fields.reduce((n, f) => n + f.paths.length, 0)} places, ${created.length} new keys, mission ${missionBuild(artifact)}.`);
     return;
   }
-  const { fields, unkeyed } = build(artifact, registry, false);
+  const { fields, unkeyed, unclassified } = build(artifact, registry, false);
   const problems = [];
+  if (unclassified.length) problems.push(`Locals that look like screen text and are in neither list of tools/ui-text-locals.json: ${unclassified.join(', ')}`);
   for (const item of unkeyed.slice(0, 15)) problems.push(`Screen text without a key (${item.kind}): ${item.en}`);
   if (unkeyed.length > 15) problems.push(`... and ${unkeyed.length - 15} more screen texts without a key`);
   problems.push(...validate(artifact, fields));
