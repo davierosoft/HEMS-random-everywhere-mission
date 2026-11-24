@@ -1,3 +1,16 @@
+## Release 0.997 170.60
+
+- end_waiting_write rows of the two key actions
+- end_waiting_write rows of the two key actions
+- Thread CARLS STS (status list conditions) declared
+- RescueTrack status lists (English, FMS German, custom German) chosen from the menu, key actions (emergency, request to speak, ground flight), CICERS fallback message and trace, orange smoke trace, RescueTrack language fix, DF set trace
+
+## Release 0.997 170.59
+
+- CICERS fallback message and ping log, orange smoke trace, RescueTrack table follows the language, DF set trace
+- CICERS fallback message and ping log, orange smoke trace, RescueTrack table follows the language, DF set trace
+- CICERS fallback message and ping log, orange smoke trace, RescueTrack table follows the language, DF set trace
+
 ## Release 0.997 170.58
 
 - Settings texts rewritten and options moved to the right sections, LIFESCORE transport bands line, destination and map circles wording

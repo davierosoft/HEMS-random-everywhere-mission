@@ -1632,6 +1632,26 @@
     {"set":{"local":"PUBLIC_SELECTOR_LOCK"},"value":0},
     {"return":{"param":"unique_public_candidate"}}
   ],
+  "orange smoke log": [
+    {"#comment":"Diagnostic (report 2026-11-24, mission 77 had no orange smoke at all): orange_smoke_log is a ring of 30 rows in a local, copied into snapshot_scene. One row per event: flare macro entered, marker created, +3 s check, proximity wake, every destroy site, realistic arm. Fields: time, event, mode, sar, mnumber (category), mission (ID_CARD), active, flare and flare30 and vfxa (has_object), dist (m, -1 when no accident_location), prelocation."},
+    {"if": {"local":"orange_smoke_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"orange_smoke_log"},"value":{"create_array":0}}
+    ]},
+    {"set":{"local":"osl_dist"},"value":-1},
+    {"if": {"has_location":"accident_location"}, "eq": 1,
+      "then": [
+        {"set":{"local":"osl_dist"},"value":{"location":"accident_location","var":"distance:m"}}
+    ]},
+    {"modify_array":{"local":"orange_smoke_log"},"append":{"create_struct":{"time":{"var":["L:MISSION_TIME","number"]},"event":{"param":"event"},"mode":{"global":"ORANGE_TARGET_SMOKE"},"sar":{"local":"SAR"},"mnumber":{"local":"MISSION_NUMBER"},"mission":{"local":"VAR_MISSION_NUMBER"},"active":{"local":"ORANGE_TARGET_SMOKE_ACTIVE"},"flare":{"has_object":"flare_accident"},"flare30":{"has_object":"flare_accident_30west"},"vfxa":{"has_object":"VFXA"},"dist":{"local":"osl_dist"},"prelocation":{"local":"prelocation"}}}},
+    {"if": {"struct":{"local":"orange_smoke_log"},"path":"length"}, "gt": 30,
+      "then": [
+        {"set":{"local":"ring_trim_cap"},"value":30},
+        {"set":{"local":"ring_trim_src"},"value":{"local":"orange_smoke_log"}},
+        {"call_macro":"ring trim"},
+        {"set":{"local":"orange_smoke_log"},"value":{"local":"ring_trim_src"}}
+    ]}
+  ],
   "create orange smoke marker": [
     {"if": {"has_object":"flare_accident"}, "eq": 0,
       "then": [
@@ -1646,7 +1666,15 @@
           ],"else": [
             {"set":{"object":"flare_accident","var":"VAR 1"},"value":0}
         ]},
-        {"set":{"local":"ORANGE_TARGET_SMOKE_ACTIVE"},"value":"yes"}
+        {"set":{"local":"ORANGE_TARGET_SMOKE_ACTIVE"},"value":"yes"},
+        {"call_macro":"orange smoke log","params":{"event":"marker created"}},
+        {"create_thread": {
+          "commands": [
+            {"sleep":3},
+            {"call_macro":"orange smoke log","params":{"event":"check 3 s after create"}}
+        ]}}
+      ],"else": [
+        {"call_macro":"orange smoke log","params":{"event":"create skipped, flare already exists"}}
     ]}
   ],
   "monitor orange smoke proximity": [
@@ -1656,8 +1684,10 @@
           {"wait_for":{"location":"accident_location","var":"distance:m"},"lte":200},
           {"wait_for":{"has_object":"flare_accident"},"eq":0}
         ]},
+        {"call_macro":"orange smoke log","params":{"event":"proximity monitor woke"}},
         {"if": {"has_object":"flare_accident"}, "eq": 1,
           "then": [
+            {"call_macro":"orange smoke log","params":{"event":"destroy in monitor orange smoke proximity"}},
             {"destroy_object":"flare_accident"},
             {"if": {"has_object":"flare_accident_30west"}, "eq": 1,
               "then": [
@@ -1717,6 +1747,7 @@
                 {"sleep":300},
                 {"if": {"has_object":"flare_accident"}, "eq": 1,
                   "then": [
+                    {"call_macro":"orange smoke log","params":{"event":"destroy in arm realistic orange smoke"}},
                     {"destroy_object":"flare_accident"},
                     {"if": {"has_object":"flare_accident_30west"}, "eq": 1,
                       "then": [

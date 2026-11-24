@@ -109,7 +109,7 @@ const checkWrites = (value, where) => {
   } else if (value && typeof value === 'object') Object.values(value).forEach((child) => checkWrites(child, where));
 };
 for (const [name, commands] of Object.entries(macros)) if (name !== 'trace return to base') checkWrites(commands, name);
-assert.equal(writes, 19, `all ${writes} writers of MISSION_END_WAITING are traced`);
+assert.equal(writes, 21, `all ${writes} writers of MISSION_END_WAITING are traced`);
 
 // the buttons, the snapshots
 assert.equal(macros['shared repeated block 046'][0].call_macro, 'rtb watch start', 'the step watcher starts first');

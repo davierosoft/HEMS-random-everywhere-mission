@@ -610,6 +610,9 @@
         {"slider":{"min":15,"max":7200,"global":"DISPATCH_TIME","commands":[{"call_macro":"mark aircraft profile custom"}]},"show_condition":{"require":{"local":"tab3"},"ne":0}},
         {"text":"(P)Adjust the maximum waiting time for next dispatches: {0:TIME} min.","params":[{"tofixed":{"global":"TIME_SECOND_DISPATCH"},"digits":2}],"show_condition":{"require":{"local":"tab3"},"ne":0}},
         {"slider":{"min":15,"max":7200,"global":"TIME_SECOND_DISPATCH","commands":[{"call_macro":"mark aircraft profile custom"}]},"show_condition":{"require":{"local":"tab3"},"ne":0}},
+        {"buttonbar":[{"text":"(P)RescueTrack status list (changes at the next status update):"},{"title":"ENGLISH","select_condition":{"and":[{"require":{"global":"RESCUETRACK_ID"},"ne":1},{"require":{"global":"RESCUETRACK_ID"},"ne":2}],"eq":1},"commands":[{"set":{"global":"RESCUETRACK_ID"},"value":0},{"set":{"local":"RESCUETRACK_ID"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"GERMAN FMS","select_condition":{"require":{"global":"RESCUETRACK_ID"},"eq":1},"commands":[{"set":{"global":"RESCUETRACK_ID"},"value":1},{"set":{"local":"RESCUETRACK_ID"},"value":1},{"call_macro":"mark aircraft profile custom"}]},{"title":"GERMAN CUSTOM","select_condition":{"require":{"global":"RESCUETRACK_ID"},"eq":2},"commands":[{"set":{"global":"RESCUETRACK_ID"},"value":2},{"set":{"local":"RESCUETRACK_ID"},"value":2},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"require":{"local":"tab3"},"ne":0}},
+        {"buttonbar":[{"text":"(P)Status reports to the dispatcher are sent:"},{"title":"AUTOMATICALLY","select_condition":{"require":{"global":"DISPATCHER_AUTO"},"eq":0},"commands":[{"set":{"global":"DISPATCHER_AUTO"},"value":0},{"set":{"local":"DISPATCHER_AUTO"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"MANUALLY","select_condition":{"require":{"global":"DISPATCHER_AUTO"},"eq":1},"commands":[{"set":{"global":"DISPATCHER_AUTO"},"value":1},{"set":{"local":"DISPATCHER_AUTO"},"value":1},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"require":{"local":"tab3"},"ne":0}},
+        {"buttonbar":[{"text":"(P)Time of messages, ETA and time of death:"},{"title":"UTC (Z)","select_condition":{"require":{"global":"CLOCK_MODE"},"ne":"local"},"commands":[{"set":{"global":"CLOCK_MODE"},"value":"utc"},{"call_macro":"mark aircraft profile custom"}]},{"title":"LOCAL (L)","select_condition":{"require":{"global":"CLOCK_MODE"},"eq":"local"},"commands":[{"set":{"global":"CLOCK_MODE"},"value":"local"},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"require":{"local":"tab3"},"ne":0}},
         {"image":"bar"},
         {"link":"+ MEDICAL OPTIONS","commands":[{"set":{"local":"tab12"},"value":1}],"show_condition":{"require":{"local":"tab12"},"eq":0}},
         {"link":"- MEDICAL OPTIONS","commands":[{"set":{"local":"tab12"},"value":0}],"show_condition":{"require":{"local":"tab12"},"ne":0}},
@@ -1604,6 +1607,10 @@
         {"buttonbar":[{"title":" AUTOMATICALLY ","select_condition":{"require":{"global":"DISPATCHER_AUTO"},"eq":0},"commands":[{"set":{"global":"DISPATCHER_AUTO"},"value":0},{"set":{"local":"DISPATCHER_AUTO"},"value":0}]},{"title":" MANUALLY ","select_condition":{"require":{"global":"DISPATCHER_AUTO"},"eq":1},"commands":[{"set":{"global":"DISPATCHER_AUTO"},"value":1},{"set":{"local":"DISPATCHER_AUTO"},"value":1}]}]},
         {"text":"The status report setting is out of step: press AUTOMATICALLY or MANUALLY again. In multiplayer it is forced to manual.","color":"yellow","show_condition":{"require":{"global":"DISPATCHER_AUTO"},"ne":{"local":"DISPATCHER_AUTO"}}},
         {"text":" ","align":"center"},
+        {"text":"RescueTrack status list:","align":"center"},
+        {"buttonbar":[{"title":" ENGLISH ","select_condition":{"and":[{"require":{"global":"RESCUETRACK_ID"},"ne":1},{"require":{"global":"RESCUETRACK_ID"},"ne":2}],"eq":1},"commands":[{"set":{"global":"RESCUETRACK_ID"},"value":0},{"set":{"local":"RESCUETRACK_ID"},"value":0}]},{"title":" FMS GERMAN ","select_condition":{"require":{"global":"RESCUETRACK_ID"},"eq":1},"commands":[{"set":{"global":"RESCUETRACK_ID"},"value":1},{"set":{"local":"RESCUETRACK_ID"},"value":1}]},{"title":" CUSTOM GERMAN ","select_condition":{"require":{"global":"RESCUETRACK_ID"},"eq":2},"commands":[{"set":{"global":"RESCUETRACK_ID"},"value":2},{"set":{"local":"RESCUETRACK_ID"},"value":2}]}]},
+        {"text":"It applies from the next status update.","color":"gray","align":"center"},
+        {"text":" ","align":"center"},
         {"text":"Time of messages, ETA and time of death (simulator clock):","align":"center"},
         {"buttonbar":[{"title":" UTC (Z) ","select_condition":{"require":{"global":"CLOCK_MODE"},"ne":"local"},"commands":[{"set":{"global":"CLOCK_MODE"},"value":"utc"}]},{"title":" LOCAL (L) ","select_condition":{"require":{"global":"CLOCK_MODE"},"eq":"local"},"commands":[{"set":{"global":"CLOCK_MODE"},"value":"local"}]}]},
         {"image":"bar"}
@@ -1670,8 +1677,234 @@
         {"text":"NOTE: Accepted format:42.10567,-12.3456 (decimal degrees)"}
     ]}
   ],
+  "rescuetrack key action": [
+    {"#comment":"Keys of the status list with an action (field action of statusMessages{ID}translation, 2026-11-24 rules of Andrew): emergency (key 0 Notruf), talk (key 5 Sprechwunsch), ground (key 9 Werkstattflug). Only the lists that assign the action to a key have it (FMS German); in the others the key does what its LVAR says. Called by send dispatch phase; result 1 = key handled, nothing else to do."},
+    {"set":{"local":"rka_action"},"value":""},
+    {"call_macro":"rescuetrack id guard"},
+    {"for_each": {"static":"statusMessages{local:RESCUETRACK_ID}translation"},
+      "do": [
+        {"if": {"struct":{"param":"$item"},"path":"id"}, "eq": {"param":"phase"},
+          "then": [
+            {"set":{"local":"rka_action"},"value":{"struct":{"param":"$item"},"path":"action"}}
+        ]},
+        {"sleep":0.01}
+    ]},
+    {"if": {"local":"rka_action"}, "eq": "talk",
+      "then": [
+        {"call_macro":"rescuetrack talk"},
+        {"return":1}
+    ]},
+    {"if": {"local":"rka_action"}, "eq": "emergency",
+      "then": [
+        {"call_macro":"rescuetrack emergency"},
+        {"return":1}
+    ]},
+    {"if": {"local":"rka_action"}, "eq": "ground",
+      "then": [
+        {"call_macro":"rescuetrack ground flight"},
+        {"return":1}
+    ]},
+    {"return":0}
+  ],
+  "rescuetrack dead check": [
+    {"#comment":"Result 1 when a death is known on the scene: a patient with LIFESCORE 0 whose death the mission has recorded (DEATH_TIME_N, set by record patient death time at the registry DIED event), or the random deceased (object poordead) when present."},
+    {"set":{"param":"rdc"},"value":0},
+    {"if": {"has_object":"poordead"}, "eq": 1,
+      "then": [
+        {"set":{"param":"rdc"},"value":1}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"LIFESCORE"},"lte":0},
+        {"require":{"local":"DEATH_TIME_1"},"ne":null}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"param":"rdc"},"value":1}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"LIFESCORE2"},"lte":0},
+        {"require":{"local":"DEATH_TIME_2"},"ne":null}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"param":"rdc"},"value":1}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"LIFESCORE3"},"lte":0},
+        {"require":{"local":"DEATH_TIME_3"},"ne":null}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"param":"rdc"},"value":1}
+    ]},
+    {"return":{"param":"rdc"}}
+  ],
+  "rescuetrack talk": [
+    {"#comment":"Key 5 Sprechwunsch: the crew asks to speak with the control centre and reports the mission status and the selected destination. A patient alive without rescue vehicles: ambulance requested if not already; a death known on the scene (rescuetrack dead check): police (same request as the Request police button) and coroner (radio request only, no function yet) if not already requested. The dispatcher answers only what it decided or heard."},
+    {"call_macro":"post dispatcher message","params":{"from":"crew","text":"Request to speak."}},
+    {"call_macro":"post dispatcher message","params":{"text":"Go ahead."}},
+    {"set":{"local":"rka_phase_text"},"value":"on the way to the scene"},
+    {"if": {"var":["L:DISPATCH_PHASE","number"]}, "eq": 0,
+      "then": [
+        {"set":{"local":"rka_phase_text"},"value":"dispatch accepted"}
+    ]},
+    {"if": {"var":["L:DISPATCH_PHASE","number"]}, "eq": 2,
+      "then": [
+        {"set":{"local":"rka_phase_text"},"value":"on scene"}
+    ]},
+    {"if": {"var":["L:DISPATCH_PHASE","number"]}, "eq": 3,
+      "then": [
+        {"set":{"local":"rka_phase_text"},"value":"on the way to the hospital"}
+    ]},
+    {"if": {"var":["L:DISPATCH_PHASE","number"]}, "eq": 4,
+      "then": [
+        {"set":{"local":"rka_phase_text"},"value":"at the hospital"}
+    ]},
+    {"if": {"var":["L:DISPATCH_PHASE","number"]}, "gte": 5,
+      "then": [
+        {"set":{"local":"rka_phase_text"},"value":"mission completed"}
+    ]},
+    {"if": {"has_location":"hospital_user"}, "eq": 1,
+      "then": [
+        {"set":{"local":"rka_report"},"value":{"text":"Status: {0}. Destination: {1}.","params":[{"local":"rka_phase_text"},{"local":"hospital_name"}]}}
+      ],"else": [
+        {"set":{"local":"rka_report"},"value":{"text":"Status: {0}. Destination not selected yet.","params":[{"local":"rka_phase_text"}]}}
+    ]},
+    {"call_macro":"post dispatcher message","params":{"from":"crew","text":{"local":"rka_report"}}},
+    {"if": {
+      "and": [
+        {"require":{"local":"MISSION_NUMBER"},"ne":4},
+        {"require":{"local":"MISSION_PHASE"},"gte":4},
+        {"require":{"local":"player"},"ne":"multiplayer"}
+      ]}, "eq": 1,
+      "then": [
+        {"call_macro":"rescuetrack dead check","result":"rka_dead"},
+        {"if": {
+          "and": [
+            {"require":{"local":"AMBU_AVAIL"},"eq":0},
+            {"require":{"local":"CLOSEST_AMBULANCE"},"eq":0},
+            {"or":[{"require":{"local":"LIFESCORE"},"gt":0},{"require":{"local":"LIFESCORE2"},"gt":0},{"require":{"local":"LIFESCORE3"},"gt":0}],"eq":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"post dispatcher message","params":{"from":"crew","text":"Injured person on scene without rescue vehicles, request ambulance."}},
+            {"set":{"local":"AMBU_AVAIL"},"value":2},
+            {"call_macro":"Ambulance1"},
+            {"call_macro":"post dispatcher message","params":{"text":"Copy, ambulance dispatched to the scene."}}
+        ]},
+        {"if": {"param":"rka_dead"}, "eq": 1,
+          "then": [
+            {"call_macro":"post dispatcher message","params":{"from":"crew","text":"Deceased person on scene, request police and coroner."}},
+            {"if": {"local":"POLICE_AVAIL"}, "eq": 0,
+              "then": [
+                {"set":{"local":"POLICE_AVAIL"},"value":2},
+                {"call_macro":"Police1"}
+            ]},
+            {"call_macro":"post dispatcher message","params":{"text":"Copy, police and coroner notified."}}
+        ]}
+    ]}
+  ],
+  "voice mayday declared": [
+    {"#comment":"Mayday declared by the pilot with the status key Notruf: same radio chain as voice mayday (copilot or surviving member calls, then the dispatcher answers MAY.DSP), with a keyed text for the call of a crew emergency."},
+    {"if": {
+      "and": [
+        {"require":{"local":"VCP"},"eq":"APP"},
+        {"require":{"local":"TTS"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"create_thread": {
+          "commands": [
+            {"sleep":1},
+            {"call_macro":"voice crew speaker","params":{"first":"copilot","aboard":0,"skip":0},"result":"vmd_w"},
+            {"if": {"param":"vmd_w"}, "gt": 0,
+              "then": [
+                {"speak":{"text":"<actor{0}><say:MAY.CALL.P>","params":[{"param":"vmd_w"}]}}
+            ]},
+            {"sleep":7},
+            {"speak":"<say:MAY.DSP>"}
+        ]}}
+    ]}
+  ],
+  "rescuetrack emergency": [
+    {"#comment":"Key 0 Notruf declared by the pilot: our own emergency. Mayday on the radio (voice mayday declared, text to the dispatcher), the crew outside boards (board crew after emergency), the mission is aborted and the status goes to the key whose action is emergency (Update_raw from dispatchphase: only the lists that have it)."},
+    {"if": {"local":"CREW_EMERGENCY_ACTIVE"}, "eq": "yes",
+      "then": [
+        {"return":0}
+    ]},
+    {"set":{"local":"CREW_EMERGENCY_ACTIVE"},"value":"yes"},
+    {"set":{"local":"CREW_OPS_ABORT"},"value":"yes"},
+    {"set":{"local":"MISSION_GUIDANCE_ACTIVE"},"value":0},
+    {"set":{"local":"MISSION_PHASE"},"value":8},
+    {"set":{"local":"HOIST_OUT"},"value":0},
+    {"set_hover_display":{"range":0}},
+    {"call_macro":"post dispatcher message","params":{"from":"crew","text":"MAYDAY MAYDAY MAYDAY. Crew emergency, mission aborted, request assistance."}},
+    {"call_macro":"post dispatcher message","params":{"text":"Copy MAYDAY. Emergency services are alerted. Mission aborted."}},
+    {"call_macro":"voice mayday declared"},
+    {"set":{"var":["L:DISPATCH_PHASE","number"]},"value":7},
+    {"call_macro":"Update_raw from dispatchphase"},
+    {"create_thread": {
+      "commands": [
+        {"call_macro":"board crew after emergency"},
+        {"call_macro":"trace return to base","params":{"stage":"end_waiting_write","detail":"rescuetrack emergency to=1"}},
+        {"set":{"local":"MISSION_END_WAITING"},"value":1},
+        {"call_macro":"return to base menu"}
+    ]}}
+  ],
+  "rescuetrack ground flight": [
+    {"#comment":"Key 9 Werkstattflug: end of the mission with everybody transported by ground (like transport all via ground of the manual medical control). The crew reports the ambulance request to the centre (requested if not on its way), every patient waiting for the transport choice is handed to the ground crew (complete manual patient visit, ambulance; refused ones stay as they are), the crew outside boards, the technician is marked present at the base (local DEBOARDING_MAINTENANCE_PRESENCE yes, the value the custom hangar sets from technician_deboarding; return to base then creates the engineer and waits for it), the helicopter leaves empty and is unavailable. The mission ends even if the ambulance cannot arrive: the storyline never waits for other actors."},
+    {"if": {"local":"CREW_OPS_ABORT"}, "eq": "yes",
+      "then": [
+        {"return":0}
+    ]},
+    {"call_macro":"post dispatcher message","params":{"from":"crew","text":"Request ground transport for all patients, helicopter leaving empty."}},
+    {"if": {
+      "and": [
+        {"require":{"local":"MISSION_NUMBER"},"ne":4},
+        {"require":{"local":"AMBU_AVAIL"},"eq":0}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"AMBU_AVAIL"},"value":2},
+        {"call_macro":"Ambulance1"},
+        {"call_macro":"post dispatcher message","params":{"text":"Copy, ambulance dispatched to the scene."}}
+      ],"else": [
+        {"call_macro":"post dispatcher message","params":{"text":"Copy, ambulance already on the way."}}
+    ]},
+    {"set":{"local":"CREW_OPS_ABORT"},"value":"yes"},
+    {"set":{"local":"MISSION_GUIDANCE_ACTIVE"},"value":0},
+    {"set":{"local":"MISSION_PHASE"},"value":8},
+    {"set":{"local":"HOIST_OUT"},"value":0},
+    {"set":{"var":["L:DISPATCH_PHASE","number"]},"value":7},
+    {"call_macro":"Update_raw from dispatchphase"},
+    {"create_thread": {
+      "commands": [
+        {"if": {"local":"manual_p1_state"}, "eq": "transport",
+          "then": [
+            {"set":{"local":"manual_active_patient"},"value":1},
+            {"call_macro":"complete manual patient visit","params":{"transport":"ambulance"}}
+        ]},
+        {"if": {"local":"manual_p2_state"}, "eq": "transport",
+          "then": [
+            {"set":{"local":"manual_active_patient"},"value":2},
+            {"call_macro":"complete manual patient visit","params":{"transport":"ambulance"}}
+        ]},
+        {"if": {"local":"manual_p3_state"}, "eq": "transport",
+          "then": [
+            {"set":{"local":"manual_active_patient"},"value":3},
+            {"call_macro":"complete manual patient visit","params":{"transport":"ambulance"}}
+        ]},
+        {"call_macro":"board crew after emergency"},
+        {"set":{"local":"DEBOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
+        {"call_macro":"trace return to base","params":{"stage":"end_waiting_write","detail":"rescuetrack ground flight to=1"}},
+        {"set":{"local":"MISSION_END_WAITING"},"value":1},
+        {"call_macro":"return to base menu"}
+    ]}}
+  ],
   "send dispatch phase": [
     {"#comment":"Sends the status report (key 0-9 of the keypad, param phase) to the dispatcher; called by the tablet keypad and by the CARLS radio keypad. Only a key different from the current one is sent. The key is translated to the internal phase (sdp_lvar) through the status table of the language (Dr.DougRoss status patch): phase 8 (log off) only after the end of the mission, phase 0 (accept) not while a dispatch is running (phase 1-4), the CARLS popup only for the phases whose own threads do not raise it (not 0, 5, 6, 7)."},
+    {"call_macro":"rescuetrack key action","params":{"phase":{"param":"phase"}},"result":"sdp_handled"},
+    {"if": {"param":"sdp_handled"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
     {"if": {"var":["L:DISPATCH_PHASE_RAW","number"]}, "ne": {"param":"phase"},
       "then": [
         {"call_macro":"rescuetrack id guard"},
@@ -1690,7 +1923,7 @@
             {"require":{"local":"MISSION_END_WAITING"},"ne":1}
           ]}, "eq": 1,
           "then": [
-            {"if": {"local":"RESCUETRACK_ID"}, "eq": 1,
+            {"if": {"local":"RESCUETRACK_ID"}, "ne": 0,
               "then": [
                 {"set_message":{"text":"ABMELDEN NUR NACH EINSATZENDE MOEGLICH"}}
               ],"else": [
@@ -1705,7 +1938,7 @@
             {"require":{"var":["L:DISPATCH_PHASE","number"]},"lte":4}
           ]}, "eq": 1,
           "then": [
-            {"if": {"local":"RESCUETRACK_ID"}, "eq": 1,
+            {"if": {"local":"RESCUETRACK_ID"}, "ne": 0,
               "then": [
                 {"set_message":{"text":"EINSATZ BEREITS UEBERNOMMEN"}}
               ],"else": [

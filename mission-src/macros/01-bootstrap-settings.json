@@ -1,6 +1,6 @@
 {"version check": [
     {"set":{"local":"MISSION_VERSION"},"value":"0.997"},
-    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.58"},
+    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.60"},
     {"#comment":"User request of 2026-10-19: the build number follows the release (DEV_VERSION is the second word of RELEASE_IDENTITY, written by release-workflow, so there is a single place to change) and the type is ALPHA until the mission is stable. BUILD_MAJOR / BUILD_MINOR / BUILD_N (major * 1000 + minor: 169.9 comes before 169.64) are what the update notice compares."},
     {"set":{"local":"DEV_VERSION"},"value":{"string:split":{"local":"RELEASE_IDENTITY"},"delimiter":" ","index":1}},
     {"set":{"local":"DEV_TYPE"},"value":"(ALPHA)"},
@@ -169,6 +169,37 @@
         ]}
     ]}}
   ],
+  "cicers ping log": [
+    {"#comment":"Diagnostic (report 2026-11-24, CICERS selection fell back to AUTO-TOGGLE after one failed key check and the glider query failed with ERR17): one row per CICERS check event in cicers_ping_log (ring of 20, a local, copied into snapshot_mission). Events: ping_start, ping_no_result, ping_ok, fallback_from, fallback_to. Each row has time, event, previous_mode, service, endpoint_option, remaining_s, api_status, bypass and mission."},
+    {"if": {"local":"cicers_ping_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"cicers_ping_log"},"value":{"create_array":0}}
+    ]},
+    {"set":{"local":"cicers_last_event"},"value":{"param":"event"}},
+    {"set":{"local":"cpl_prev"},"value":-1},
+    {"if": {"local":"CICERS_PREVIOUS_DATAQUERY_MODE"}, "ne": null,
+      "then": [
+        {"set":{"local":"cpl_prev"},"value":{"local":"CICERS_PREVIOUS_DATAQUERY_MODE"}}
+    ]},
+    {"set":{"local":"cpl_rem"},"value":-1},
+    {"if": {"local":"CICERS_REMAINING_S"}, "ne": null,
+      "then": [
+        {"set":{"local":"cpl_rem"},"value":{"local":"CICERS_REMAINING_S"}}
+    ]},
+    {"set":{"local":"cpl_status"},"value":"-"},
+    {"if": {"local":"CICERS_APISTATUS"}, "ne": null,
+      "then": [
+        {"set":{"local":"cpl_status"},"value":{"local":"CICERS_APISTATUS"}}
+    ]},
+    {"modify_array":{"local":"cicers_ping_log"},"append":{"create_struct":{"time":{"var":["L:MISSION_TIME","number"]},"event":{"param":"event"},"previous_mode":{"local":"cpl_prev"},"service":{"global":"DATAQUERYSERVICE"},"endpoint_option":{"var":["L:{local:HXX}_PERSIST_MISSION_ENDPOINT_OPTION","number"]},"remaining_s":{"local":"cpl_rem"},"api_status":{"local":"cpl_status"},"bypass":{"global":"CICERS_AUTO_ACTIVATION_BYPASS"},"mission":{"local":"VAR_MISSION_NUMBER"}}}},
+    {"if": {"struct":{"local":"cicers_ping_log"},"path":"length"}, "gt": 20,
+      "then": [
+        {"set":{"local":"ring_trim_cap"},"value":20},
+        {"set":{"local":"ring_trim_src"},"value":{"local":"cicers_ping_log"}},
+        {"call_macro":"ring trim"},
+        {"set":{"local":"cicers_ping_log"},"value":{"local":"ring_trim_src"}}
+    ]}
+  ],
   "CICERS PING": [
     {"if": {"local":"pingstart"}, "eq": null,
       "then": [
@@ -177,6 +208,7 @@
     {"if": {"local":"pingstart"}, "ne": 1,
       "then": [
         {"set":{"local":"CICERS_PREVIOUS_DATAQUERY_MODE"},"value":{"global":"DATAQUERYSERVICE"}},
+        {"call_macro":"cicers ping log","params":{"event":"ping_start"}},
         {"set":{"local":"pingstart"},"value":1},
         {"create_thread": {
           "commands": [
@@ -184,6 +216,7 @@
             {"sleep":0.5},
             {"create_location": "CICERSCHK",
               "no_results_commands": [
+                {"call_macro":"cicers ping log","params":{"event":"ping_no_result"}},
                 {"set":{"local":"CICERS_USERID"},"value":"Unknown"},
                 {"set":{"local":"CICERS_APISTATUS"},"value":"Unable to reach server/No API key"},
                 {"set":{"local":"APIIDALL"},"value":0},
@@ -232,6 +265,7 @@
                                 "then": [
                                   {"call_macro":"restore data query selection after CICERS failure"}
                                 ],"else": [
+                                  {"call_macro":"cicers ping log","params":{"event":"ping_ok"}},
                                   {"call_macro":"restore data query selection after CICERS success"}
                               ]},
                               {"set_message":{"text":"WELCOME {0}! LOGGED IN TO CICERS OSM, API KEY IS {1}","params":[{"local":"CICERS_USERID"},{"local":"CICERS_APISTATUS"}]}}
@@ -499,6 +533,14 @@
       ],"else": [
         {"set":{"global":"DATAQUERYSERVICE"},"value":10},
         {"call_macro":"DATAQUERYSERVICERANDOM"}
-    ]}
+    ]},
+    {"if": {"local":"CICERS_PREVIOUS_DATAQUERY_MODE"}, "eq": 3,
+      "then": [
+        {"if": {"local":"cicers_last_event"}, "ne": "ping_ok",
+          "then": [
+            {"set_message":{"text":"CICERS OSM is not reachable: the query service is now AUTO-TOGGLE. Select CICERS OSM again to retry."}}
+        ]}
+    ]},
+    {"call_macro":"cicers ping log","params":{"event":"fallback"}}
   ]
 }

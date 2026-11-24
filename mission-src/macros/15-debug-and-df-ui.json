@@ -1279,6 +1279,7 @@
   ],
   "CARLS DF assign mission bearing": [
     {"open_table":{"static":"DF_Stations_Table"}},
+    {"call_macro":"df set trace","params":{"macro":"CARLS DF assign mission bearing","site":"entry","freq":{"divide":[{"param":"frequency"},1000]},"object":"none"}},
     {"set":{"var":["L:CARLS_DF_FREQUENCY","number"]},"value":{"param":"frequency"}},
     {"set":{"global":"CARLS_DF_FREQUENCY"},"value":{"param":"frequency"}},
     {"call_macro":"CARLS DF clear bearing"},
@@ -4293,7 +4294,23 @@
         {"call_macro":"CARLS DF render"}
     ]}
   ],
+  "df set trace": [
+    {"#comment":"Report of Andrew 2026-11-24: the FND went to 255.000 when the cabin preparation was at 5%, and no set_df of the sources seemed to run then. Every set_df of the mission (beacon update auto and manual, clear bearing, assign mission bearing entry) calls this macro first: one row per call in the local df_set_log (mission_timer, load, phase, macro, site, frequency asked in MHz, object, the CARLS channel L var and global, CARLS_State). The snapshot key df_set_log lists them in order, so the first set_df after the accept and its macro are read from the first rows. Ring of 150 rows."},
+    {"if": {"local":"df_set_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"df_set_log"},"value":{"create_array":0}}
+    ]},
+    {"modify_array":{"local":"df_set_log"},"append":{"create_struct":{"mission_timer":{"var":["L:MISSION_TIME","number"]},"load":{"var":["L:LOAD","number"]},"phase":{"local":"MISSION_PHASE"},"macro":{"param":"macro"},"site":{"param":"site"},"freq_mhz":{"param":"freq"},"object":{"param":"object"},"carls_l":{"var":["L:CARLS_DF_FREQUENCY","number"]},"carls_g":{"global":"CARLS_DF_FREQUENCY"},"carls_state":{"var":["L:CARLS_State","number"]}}}},
+    {"if": {"struct":{"local":"df_set_log"},"path":"length"}, "gt": 150,
+      "then": [
+        {"set":{"local":"ring_trim_cap"},"value":150},
+        {"set":{"local":"ring_trim_src"},"value":{"local":"df_set_log"}},
+        {"call_macro":"ring trim"},
+        {"set":{"local":"df_set_log"},"value":{"local":"ring_trim_src"}}
+    ]}
+  ],
   "CARLS DF clear bearing": [
+    {"call_macro":"df set trace","params":{"macro":"CARLS DF clear bearing","site":"freq only","freq":{"divide":[{"global":"CARLS_DF_FREQUENCY"},1000]},"object":"none"}},
     {"set_df":{"freq":{"divide":[{"global":"CARLS_DF_FREQUENCY"},1000]}}},
     {"set":{"local":"CARLS_DF_REFERENCE_STATUS"},"value":"NO MISSION BEACON"}
   ],

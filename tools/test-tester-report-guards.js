@@ -79,7 +79,7 @@ const life = read('11-mission-lifecycle.json');
 const guard = life['rescuetrack id guard'];
 assert.ok(guard, 'the guard macro exists');
 const guardText = JSON.stringify(guard);
-assert.ok(guardText.includes('"local":"RESCUETRACK_ID"},"eq":null') && guardText.includes('"local":"RESCUETRACK_ID"},"gt":1'), 'the guard replaces a missing or out of range id (statics exist for 0 and 1)');
+assert.ok(guardText.includes('"local":"RESCUETRACK_ID"},"eq":null') && guardText.includes('"local":"RESCUETRACK_ID"},"gt":2'), 'the guard replaces a missing or out of range id (statics exist for 0, 1 and 2)');
 for (const name of ['UpdateRescueTrack', 'Update_dispatchphase from raw', 'Update_raw from dispatchphase']) {
   assert.ok(life[name], `${name} exists`);
   assert.deepEqual(life[name].filter((c) => !(c.set && c.set.local === 'rtb_step') && c.call_macro !== 'rtb step')[0], { call_macro: 'rescuetrack id guard' }, `${name} starts with the id guard (step markers aside)`);

@@ -2729,12 +2729,7 @@
       "then": [
         {"set":{"global":"RESCUETRACK_ID"},"value":0}
     ]},
-    {"#comment":"Report of kingle 2026-11-11: the RescueTrack statuses stay English in the German mission. The Companion patches this language code (the mission screen language); in the German mission the status table is the German one (RESCUETRACK_ID 1). Other languages keep the table of the setting: French is the interface of the helicopter as sold."},
-    {"set":{"local":"ui_language"},"value":"EN"},
-    {"if": {"local":"ui_language"}, "eq": "DE",
-      "then": [
-        {"set":{"global":"RESCUETRACK_ID"},"value":1}
-    ]},
+    {"#comment":"2026-11-24: the status list of the RescueTrack is a user setting (0 English, 1 FMS German as in the original, 2 German custom) chosen on the dispatch control page; it no longer follows the mission language. Unset means 0."},
     {"set":{"local":"RESCUETRACK_ID"},"value":{"global":"RESCUETRACK_ID"}},
     {"set":{"var":["L:LOADSTART","number"]},"value":0},
     {"set":{"var":["L:LOAD","number"]},"value":0},
@@ -7108,7 +7103,7 @@
       "then": [
         {"set":{"local":"RESCUETRACK_ID"},"value":0}
     ]},
-    {"if": {"local":"RESCUETRACK_ID"}, "gt": 1,
+    {"if": {"local":"RESCUETRACK_ID"}, "gt": 2,
       "then": [
         {"set":{"local":"RESCUETRACK_ID"},"value":0}
     ]}
@@ -7151,6 +7146,25 @@
             {"set":{"var":["L:CARLS_RT_BUTTON","number"]},"value":{"var":["L:DISPATCH_PHASE_RAW","number"]}}
         ]},
         {"sleep":0.01}
+    ]},
+    {"#comment":"Automatic emergency status: when the crew is in emergency and has aborted the mission, or a critical failure or the end of the crew is active, the status goes to the key whose action is emergency (key 0 Notruf of the FMS German list). Lists without that key keep the key of the internal phase."},
+    {"if": {
+      "or": [
+        {"require":{"local":"CRIT_FAIL_ACTIVE"},"eq":"yes"},
+        {"require":{"local":"CREW_MISSION_TERMINATED"},"eq":"yes"},
+        {"and":[{"require":{"local":"CREW_EMERGENCY_ACTIVE"},"eq":"yes"},{"require":{"local":"CREW_OPS_ABORT"},"eq":"yes"}],"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"for_each": {"static":"statusMessages{local:RESCUETRACK_ID}translation"},
+          "do": [
+            {"if": {"struct":{"param":"$item"},"path":"action"}, "eq": "emergency",
+              "then": [
+                {"set":{"var":["L:DISPATCH_PHASE_RAW","number"]},"value":{"struct":{"param":"$item"},"path":"id"}},
+                {"set":{"local":"rescuetrack_name"},"value":{"struct":{"param":"$item"},"path":"name"}},
+                {"set":{"var":["L:CARLS_RT_BUTTON","number"]},"value":{"var":["L:DISPATCH_PHASE_RAW","number"]}}
+            ]},
+            {"sleep":0.01}
+        ]}
     ]},
     {"set":{"local":"rtb_step"},"value":"update_raw:done"},
     {"call_macro":"dispatch step row","params":{"stage":"update_raw_done"}}
