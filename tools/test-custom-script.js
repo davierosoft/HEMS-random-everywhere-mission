@@ -118,7 +118,7 @@ if (dispatchLanguage) assert(typeof dispatchLanguage.value === 'string' && /^([A
   const macrosDir = path.join(root, 'mission-src/macros');
   const allMacros = {};
   for (const name of fs.readdirSync(macrosDir).filter((n) => n.endsWith('.json'))) Object.assign(allMacros, JSON.parse(read('mission-src/macros/' + name)));
-  const readers = (needle) => Object.entries(allMacros).filter(([, body]) => JSON.stringify(body).includes(needle)).map(([name]) => name);
+  const readers = (needle) => Object.entries(allMacros).filter(([name, body]) => !['companion mission propose', 'companion mission forget'].includes(name) && JSON.stringify(body).includes(needle)).map(([name]) => name);
   const additions = ['CUS_INJURED', 'CUS_HELIRESCUER', 'CUS_DISPATCH_LANGUAGE', 'CUS_OBJECTS', 'CUS_HOSPITAL'];
   for (const name of additions) assert(!legacyText.includes(name), 'the original script is the premise: it does not set ' + name);
   // what each reader does when the script does not set it

@@ -1,4 +1,5 @@
 {"randomize": [
+    {"call_macro":"companion mission forget"},
     {"set":{"local":"randomize_result"},"value":null},
     {"set":{"local":"first_dispatch_pending"},"value":0},
     {"set":{"param":"selectable_accidents"},"value":0},
@@ -4610,6 +4611,8 @@
     {"set_message":{"text":"No connection found! Connect the radio to DOC"}},
     {"set_objective_title":"Waiting to connect to -DOC-Operation Center","color":"red"},
     {"set_progressbar":{"min":0,"max":100,"var":["L:LOADSTART","number"]}},
+    {"set":{"local":"custom_link_running"},"value":0},
+    {"call_macro":"companion mission link start"},
     {"or":[{"wait_for":{"var":["L:CARLS_CONNECTED","number"]},"ne":0},{"wait_for":{"local":"wificonnect"},"ne":"Disconnected"}],"eq":1},
     {"set_objective_title":"Connecting -DOC-Operation Center","color":"orange"},
     {"set_message":{"text":"Connecting to DOC..."}},
@@ -6836,6 +6839,13 @@
     {"and":[{"wait_for":{"var":["L:DISPATCH_PHASE","number"]},"gt":4},{"wait_for":{"var":["L:DISPATCH_PHASE","number"]},"ne":7},{"wait_for":{"var":["L:DISPATCH_PHASE","number"]},"ne":8}],"eq":1},
     {"wait_for":{"local":"CREW_EMERGENCY_ACTIVE"},"ne":"yes"},
     {"set":{"local":"sd_watch"},"value":0},
+    {"#comment":"A custom dispatch of the Companion is on offer: it is not replaced by a random one."},
+    {"if": {"local":"companion_dispatch_held"}, "eq": 1,
+      "then": [
+        {"wait_for":{"local":"companion_dispatch_held"},"ne":1},
+        {"return":0}
+    ]},
+    {"set":{"local":"ready_drawing"},"value":1},
     {"if": {"local":"phase_stall_code"}, "ne": "RTB_STEP",
       "then": [
         {"set":{"local":"phase_stall_active"},"value":0}
@@ -6873,6 +6883,7 @@
             {"call_macro":"dispatch step row","params":{"stage":"before_ready_randomize_failed"}},
             {"call_macro":"trace dispatch handoff","params":{"stage":"ready_randomize_failed"}},
             {"call_macro":"dispatch step row","params":{"stage":"after_ready_randomize_failed"}},
+            {"set":{"local":"ready_drawing"},"value":0},
             {"sleep":30},
             {"return":0}
         ]}
@@ -6993,7 +7004,8 @@
     {"set":{"local":"DISPLAY_DISPATCH"},"value":1},
     {"call_macro":"dispatch step row","params":{"stage":"before_ready_offered"}},
     {"call_macro":"trace dispatch handoff","params":{"stage":"ready_offered"}},
-    {"call_macro":"dispatch step row","params":{"stage":"after_ready_offered"}}
+    {"call_macro":"dispatch step row","params":{"stage":"after_ready_offered"}},
+    {"set":{"local":"ready_drawing"},"value":0}
   ],
   "dispatch ringtone": [
     {"call_macro":"dispatch step row","params":{"stage":"before_ringtone"}},
@@ -7198,6 +7210,7 @@
         {"call_macro":"Update_raw from dispatchphase"},
         {"call_macro":"voice dispatch accepted"},
         {"set_briefing_dialog":0},
+        {"call_macro":"companion mission teleport on accept"},
         {"set":{"local":"SUBMITTED"},"value":0},
         {"sleep":0.5},
         {"if": {

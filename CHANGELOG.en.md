@@ -1,3 +1,12 @@
+## Release 0.997 170.62
+
+- Companion custom missions: teleport to the start point only at the acceptance of the dispatch, with a dispatcher popup (never, farther than 10 NM, always)
+
+## Release 0.997 170.61
+
+- Dispatcher message of the custom dispatch uses the same keyed text as the other dispatches
+- Companion custom missions: the mission offers the dispatch sent by the Companion when CARLS or wifi is connected and the crew is available
+
 ## Release 0.997 170.60
 
 - end_waiting_write rows of the two key actions

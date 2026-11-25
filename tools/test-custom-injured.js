@@ -40,11 +40,12 @@ function makeRunner(state, rnd) {
     throw new Error('unsupported expression ' + JSON.stringify(x));
   };
   const OPS = { eq: (a, b) => a === b, ne: (a, b) => a !== b, gt: (a, b) => a > b, gte: (a, b) => a >= b, lt: (a, b) => a < b, lte: (a, b) => a <= b };
-  const leftOf = (c) => ev('if' in c ? c.if : ('while' in c ? c.while : c.require));
-  const test = (c) => { const left = leftOf(c); for (const k of Object.keys(OPS)) if (k in c) return OPS[k](left, ev(c[k])); return !!left; };
+  const leftOf = (c) => { const v = 'if' in c ? c.if : ('while' in c ? c.while : c.require); return v && (v.and || v.or) ? (cond({ if: v }) ? 1 : 0) : ev(v); };
+  const test = (c) => { if (c.or || c.and) return (c.or ? c.or.some((o) => test(o)) : c.and.every((o) => test(o))) === (c.eq === undefined ? true : c.eq === 1); const left = leftOf(c); for (const k of Object.keys(OPS)) if (k in c) return OPS[k](left, ev(c[k])); return !!left; };
   const cond = (c) => {
     const operand = 'if' in c ? c.if : ('while' in c ? c.while : c.require);
     if (operand && operand.and) return operand.and.every((o) => test(o)) === (c.eq === undefined ? true : c.eq === 1);
+    if (operand && operand.or) return operand.or.some((o) => test(o)) === (c.eq === undefined ? true : c.eq === 1);
     return test(c);
   };
   const walk = (list) => {

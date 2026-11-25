@@ -1,5 +1,5 @@
 {
-"title": "HEMS RANDOM AND EVERYWHERE MISSIONS 0.997 170.60",
+"title": "HEMS RANDOM AND EVERYWHERE MISSIONS 0.997 170.62",
 
 "id": "HEMSRandE",
 
@@ -17,7 +17,7 @@
 
 "macros": {"version check": [
     {"set":{"local":"MISSION_VERSION"},"value":"0.997"},
-    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.60"},
+    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.62"},
     {"#comment":"User request of 2026-10-19: the build number follows the release (DEV_VERSION is the second word of RELEASE_IDENTITY, written by release-workflow, so there is a single place to change) and the type is ALPHA until the mission is stable. BUILD_MAJOR / BUILD_MINOR / BUILD_N (major * 1000 + minor: 169.9 comes before 169.64) are what the update notice compares."},
     {"set":{"local":"DEV_VERSION"},"value":{"string:split":{"local":"RELEASE_IDENTITY"},"delimiter":" ","index":1}},
     {"set":{"local":"DEV_TYPE"},"value":"(ALPHA)"},
@@ -2659,6 +2659,7 @@
     ]}
   ],
   "randomize": [
+    {"call_macro":"companion mission forget"},
     {"set":{"local":"randomize_result"},"value":null},
     {"set":{"local":"first_dispatch_pending"},"value":0},
     {"set":{"param":"selectable_accidents"},"value":0},
@@ -51727,6 +51728,8 @@
     {"set_message":{"text":"No connection found! Connect the radio to DOC"}},
     {"set_objective_title":"Waiting to connect to -DOC-Operation Center","color":"red"},
     {"set_progressbar":{"min":0,"max":100,"var":["L:LOADSTART","number"]}},
+    {"set":{"local":"custom_link_running"},"value":0},
+    {"call_macro":"companion mission link start"},
     {"or":[{"wait_for":{"var":["L:CARLS_CONNECTED","number"]},"ne":0},{"wait_for":{"local":"wificonnect"},"ne":"Disconnected"}],"eq":1},
     {"set_objective_title":"Connecting -DOC-Operation Center","color":"orange"},
     {"set_message":{"text":"Connecting to DOC..."}},
@@ -53953,6 +53956,13 @@
     {"and":[{"wait_for":{"var":["L:DISPATCH_PHASE","number"]},"gt":4},{"wait_for":{"var":["L:DISPATCH_PHASE","number"]},"ne":7},{"wait_for":{"var":["L:DISPATCH_PHASE","number"]},"ne":8}],"eq":1},
     {"wait_for":{"local":"CREW_EMERGENCY_ACTIVE"},"ne":"yes"},
     {"set":{"local":"sd_watch"},"value":0},
+    {"#comment":"A custom dispatch of the Companion is on offer: it is not replaced by a random one."},
+    {"if": {"local":"companion_dispatch_held"}, "eq": 1,
+      "then": [
+        {"wait_for":{"local":"companion_dispatch_held"},"ne":1},
+        {"return":0}
+    ]},
+    {"set":{"local":"ready_drawing"},"value":1},
     {"if": {"local":"phase_stall_code"}, "ne": "RTB_STEP",
       "then": [
         {"set":{"local":"phase_stall_active"},"value":0}
@@ -53990,6 +54000,7 @@
             {"call_macro":"dispatch step row","params":{"stage":"before_ready_randomize_failed"}},
             {"call_macro":"trace dispatch handoff","params":{"stage":"ready_randomize_failed"}},
             {"call_macro":"dispatch step row","params":{"stage":"after_ready_randomize_failed"}},
+            {"set":{"local":"ready_drawing"},"value":0},
             {"sleep":30},
             {"return":0}
         ]}
@@ -54110,7 +54121,8 @@
     {"set":{"local":"DISPLAY_DISPATCH"},"value":1},
     {"call_macro":"dispatch step row","params":{"stage":"before_ready_offered"}},
     {"call_macro":"trace dispatch handoff","params":{"stage":"ready_offered"}},
-    {"call_macro":"dispatch step row","params":{"stage":"after_ready_offered"}}
+    {"call_macro":"dispatch step row","params":{"stage":"after_ready_offered"}},
+    {"set":{"local":"ready_drawing"},"value":0}
   ],
   "dispatch ringtone": [
     {"call_macro":"dispatch step row","params":{"stage":"before_ringtone"}},
@@ -56355,6 +56367,7 @@
         {"call_macro":"Update_raw from dispatchphase"},
         {"call_macro":"voice dispatch accepted"},
         {"set_briefing_dialog":0},
+        {"call_macro":"companion mission teleport on accept"},
         {"set":{"local":"SUBMITTED"},"value":0},
         {"sleep":0.5},
         {"if": {
@@ -108877,7 +108890,7 @@
     {"if": {
       "and": [
         {"require":{"var":["L:RELOADSAVED","number"]},"ne":1},
-        {"require":{"local":"player"},"eq":"custom"},
+        {"or":[{"require":{"local":"player"},"eq":"custom"},{"require":{"local":"companion_custom"},"eq":1}],"eq":1},
         {"require":{"local":"CUS_INJURED"},"ne":null}
       ]}, "eq": 1,
       "then": [
@@ -115407,6 +115420,515 @@
             {"speak":"<say:MAY.DSP>"}
         ]}}
     ]}
+  ],
+  "companion mission link start": [
+    {"#comment":"Started by objective1 at every load, before the wait for the CARLS link. After the reload of an accepted custom second dispatch the scene objects and vehicles are started again (their threads end with the reload)."},
+    {"set":{"local":"companion_dispatch_held"},"value":0},
+    {"set":{"local":"companion_resveh"},"value":0},
+    {"set":{"local":"ready_drawing"},"value":0},
+    {"if": {"local":"companion_extras"}, "eq": 1,
+      "then": [
+        {"set":{"local":"companion_extras"},"value":0},
+        {"set":{"local":"companion_resveh"},"value":1},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"custom objects engine"},
+            {"call_macro":"multiplayer resveh"}
+        ]}}
+    ]},
+    {"if": {"local":"custom_link_running"}, "ne": 1,
+      "then": [
+        {"set":{"local":"custom_link_running"},"value":1},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"companion mission link loop"}
+        ]}}
+    ]}
+  ],
+  "companion mission link loop": [
+    {"#comment":"Mission Companion, send a custom mission. The mission publishes L:HMC_CUSTOM_STATE and changes L:HMC_CUSTOM_READY between 1 and 2 while it listens. The Companion waits for state 1 or 3, writes table_R&E_companion_mission in the work folder and a new number in L:HMC_CUSTOM_SEQ; the answer is L:HMC_CUSTOM_ACK_SEQ with L:HMC_CUSTOM_ACK_RESULT (1 dispatch offered, 2 table refused, 3 failed, 4 not available now). The number found at start is not replayed."},
+    {"set":{"local":"cml_last"},"value":{"var":["L:HMC_CUSTOM_SEQ","number"]}},
+    {"set":{"local":"cml_beat"},"value":1},
+    {"while": {"local":"custom_link_running"}, "eq": 1,
+      "do": [
+        {"call_macro":"companion mission state"},
+        {"set":{"var":["L:HMC_CUSTOM_READY","number"]},"value":{"local":"cml_beat"}},
+        {"set":{"local":"cml_beat"},"value":{"subtract":[3,{"local":"cml_beat"}]}},
+        {"set":{"local":"cml_request"},"value":{"var":["L:HMC_CUSTOM_SEQ","number"]}},
+        {"if": {"local":"cml_request"}, "ne": {"local":"cml_last"},
+          "then": [
+            {"set":{"local":"cml_last"},"value":{"local":"cml_request"}},
+            {"set":{"local":"cml_result"},"value":2},
+            {"try": [
+                {"open_table":{"static":"Companion_Mission_Table"}},
+                {"if": {
+                  "and": [
+                    {"require":{"table":{"static":"Companion_Mission_Table"},"key":"contract"},"eq":1},
+                    {"require":{"table":{"static":"Companion_Mission_Table"},"key":"seq"},"eq":{"local":"cml_request"}}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"cml_result"},"value":4},
+                    {"if": {
+                      "or": [
+                        {"require":{"local":"cml_state"},"eq":1},
+                        {"require":{"local":"cml_state"},"eq":3}
+                      ]}, "eq": 1,
+                      "then": [
+                        {"set":{"local":"cml_result"},"value":1},
+                        {"call_macro":"companion mission propose"}
+                    ]}
+                ]}
+              ],
+              "catch": [
+                {"set":{"local":"cml_error"},"value":{"param":"$ERROR"}},
+                {"set":{"local":"cml_result"},"value":3}
+            ]},
+            {"set":{"var":["L:HMC_CUSTOM_ACK_RESULT","number"]},"value":{"local":"cml_result"}},
+            {"set":{"var":["L:HMC_CUSTOM_ACK_SEQ","number"]},"value":{"local":"cml_request"}}
+        ]},
+        {"sleep":0.5}
+    ]}
+  ],
+  "companion mission state": [
+    {"#comment":"cml_state, also L:HMC_CUSTOM_STATE: 0 no CARLS or wifi link; 1 no dispatch accepted yet, a custom dispatch can be proposed; 2 busy, the Companion waits; 3 available again after a mission (same conditions as ready dispatch)."},
+    {"set":{"local":"cml_state"},"value":0},
+    {"if": {
+      "or": [
+        {"require":{"var":["L:CARLS_CONNECTED","number"]},"eq":1},
+        {"require":{"local":"wificonnect"},"eq":"Connected"}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"cml_state"},"value":2},
+        {"if": {
+          "and": [
+            {"require":{"local":"player"},"ne":"multiplayer"},
+            {"require":{"local":"CREW_EMERGENCY_ACTIVE"},"ne":"yes"},
+            {"require":{"var":["L:LOADSTART","number"]},"eq":100}
+          ]}, "eq": 1,
+          "then": [
+            {"if": {
+              "or": [
+                {"require":{"local":"MISSION_PHASE"},"eq":null},
+                {"require":{"local":"MISSION_PHASE"},"lt":2}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"cml_state"},"value":1}
+              ],"else": [
+                {"if": {
+                  "and": [
+                    {"require":{"local":"MISSION_PHASE"},"gt":4},
+                    {"require":{"var":["L:DISPATCH_PHASE","number"]},"gt":4},
+                    {"require":{"var":["L:DISPATCH_PHASE","number"]},"ne":7},
+                    {"require":{"var":["L:DISPATCH_PHASE","number"]},"ne":8}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"cml_state"},"value":3}
+                ]}
+            ]}
+        ]}
+    ]},
+    {"if": {"local":"ready_drawing"}, "eq": 1,
+      "then": [
+        {"set":{"local":"cml_state"},"value":2}
+    ]},
+    {"set":{"var":["L:HMC_CUSTOM_STATE","number"]},"value":{"local":"cml_state"}}
+  ],
+  "companion mission propose": [
+    {"#comment":"The table becomes the dispatch on offer, replacing one not accepted, with the calls of CUSTOM_MISSION. Nothing is reloaded here: the acceptance goes the normal way (accept_dispatch)."},
+    {"set_dispatch_dialog":0},
+    {"set_briefing_dialog":0},
+    {"set_message":{"text":"RECEIVING 1 NEW DISPATCH..."}},
+    {"set":{"local":"first_dispatch_pending"},"value":0},
+    {"set":{"local":"lock_random_dispatch"},"value":1},
+    {"sleep":0.02},
+    {"call_macro":"archive closing dispatch"},
+    {"call_macro":"start location diagnostics"},
+    {"call_macro":"companion mission objects clear"},
+    {"set":{"local":"queryfailed"},"value":null},
+    {"set":{"local":"query_skipped"},"value":null},
+    {"set":{"local":"companion_custom"},"value":1},
+    {"if": {"local":"cml_state"}, "eq": 3,
+      "then": [
+        {"set":{"local":"companion_dispatch_held"},"value":1},
+        {"set":{"local":"companion_extras"},"value":1},
+        {"set":{"local":"SECOND_DISPATCH"},"value":1},
+        {"set":{"local":"second_dispatch_offered"},"value":1},
+        {"set":{"local":"progressiveunaccepteddispatch"},"value":{"add":[{"local":"progressiveunaccepteddispatch"},1]}}
+      ],"else": [
+        {"set":{"local":"companion_extras"},"value":0}
+    ]},
+    {"#comment":"The request of the table becomes the variables the custom script train.json sets. The table is only read, never saved."},
+    {"set":{"var":["L:RELOADSAVED","number"]},"value":0},
+    {"set":{"var":["L:CUS_SAR_reload","number"]},"value":0},
+    {"set":{"var":["L:CUS_ID_CARD","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"id_card"}},
+    {"set":{"var":["L:CUS_CRASH_VARIABLE","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"variant"}},
+    {"set":{"var":["L:CUS_MISSION_SCENE_VARIANT","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"scene"}},
+    {"set":{"var":["L:CUS_ACCIDENT LAT","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"accident_lat"}},
+    {"set":{"var":["L:CUS_ACCIDENT LON","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"accident_lon"}},
+    {"set":{"var":["L:SKIP_QUERY","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"skip_query"}},
+    {"set":{"var":["L:VARAMBUAVAIL","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"ambulance"}},
+    {"set":{"var":["L:VARFIREAVAIL","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"fire"}},
+    {"set":{"var":["L:VARPOLICEAVAIL","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"police"}},
+    {"set":{"var":["L:CUS_RESCUE LAT","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"rescue_lat"}},
+    {"set":{"var":["L:CUS_RESCUE LON","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"rescue_lon"}},
+    {"set":{"var":["L:CUS_HELIRESCUER LAT","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"helirescuer_lat"}},
+    {"set":{"var":["L:CUS_HELIRESCUER LON","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"helirescuer_lon"}},
+    {"set":{"var":["L:CUS_HOSPITAL LAT","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"hospital_lat"}},
+    {"set":{"var":["L:CUS_HOSPITAL LON","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"hospital_lon"}},
+    {"set":{"var":["L:CUS_SAR_START LAT","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"sar_lat"}},
+    {"set":{"var":["L:CUS_SAR_START LON","number"]},"value":{"table":{"static":"Companion_Mission_Table"},"key":"sar_lon"}},
+    {"set":{"var":["L:CUSVFXA LAT","number"]},"value":0},
+    {"set":{"var":["L:CUSVFXA LON","number"]},"value":0},
+    {"set":{"local":"CUS_HOSPITAL_NAME"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"hospital_name"}},
+    {"set":{"local":"CUS_DISPATCH_LANGUAGE"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"language"}},
+    {"set":{"local":"CUS_INJURED"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"injured"}},
+    {"set":{"local":"CUS_OBJECTS"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"objects"}},
+    {"set":{"local":"CRASH_VARIABLE"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"variant"}},
+    {"if": {"table":{"static":"Companion_Mission_Table"},"key":"id_card"}, "eq": 999,
+      "then": [
+        {"set":{"local":"cml_definition"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"definition"}},
+        {"set":{"global":"accident_name"},"value":{"struct":{"local":"cml_definition"},"path":"name"}},
+        {"set":{"global":"accident_general_description"},"value":{"struct":{"local":"cml_definition"},"path":"general_description"}},
+        {"set":{"global":"accident_objective"},"value":{"struct":{"local":"cml_definition"},"path":"objective"}},
+        {"set":{"global":"injured_type"},"value":{"struct":{"local":"cml_definition"},"path":"injured_type"}},
+        {"set":{"global":"random_fire"},"value":{"struct":{"local":"cml_definition"},"path":"random_fire"}},
+        {"set":{"global":"scene_macro"},"value":{"struct":{"local":"cml_definition"},"path":"scene_macro"}},
+        {"set":{"global":"location_name"},"value":{"struct":{"local":"cml_definition"},"path":"location_name"}},
+        {"set":{"global":"Query"},"value":{"struct":{"local":"cml_definition"},"path":"location_macro"}},
+        {"set":{"global":"Icon"},"value":{"struct":{"local":"cml_definition"},"path":"icon"}},
+        {"set":{"global":"ELT"},"value":{"struct":{"local":"cml_definition"},"path":"ELT_mode"}},
+        {"set":{"global":"MISSION_NUMBER"},"value":{"struct":{"local":"cml_definition"},"path":"mnumber"}},
+        {"set":{"global":"CAMPING_VARIABLE"},"value":{"struct":{"local":"cml_definition"},"path":"camping"}},
+        {"set":{"global":"MISSION_SCENE_TYPE"},"value":{"struct":{"local":"cml_definition"},"path":"type"}},
+        {"set":{"global":"SAR"},"value":{"struct":{"local":"cml_definition"},"path":"SAR"}},
+        {"set":{"global":"WAVINGMAN"},"value":{"struct":{"local":"cml_definition"},"path":"waving_man"}},
+        {"set":{"global":"RANDOMPPL"},"value":{"struct":{"local":"cml_definition"},"path":"random_people"}},
+        {"set":{"global":"MOUNTAIN_RSC"},"value":{"struct":{"local":"cml_definition"},"path":"mountain_helirescuers"}},
+        {"set":{"global":"extra_crashed"},"value":{"struct":{"local":"cml_definition"},"path":"extra_crashed"}},
+        {"set":{"global":"randomdeadenable"},"value":{"struct":{"local":"cml_definition"},"path":"randomdead"}},
+        {"set":{"global":"accident_description1"},"value":{"struct":{"local":"cml_definition"},"path":"description1"}},
+        {"set":{"global":"accident_description2"},"value":{"struct":{"local":"cml_definition"},"path":"description2"}},
+        {"set":{"global":"accident_description3"},"value":{"struct":{"local":"cml_definition"},"path":"description3"}},
+        {"set":{"global":"accident_description4"},"value":{"struct":{"local":"cml_definition"},"path":"description4"}},
+        {"set":{"global":"accident_description"},"value":{"struct":{"local":"cml_definition"},"path":"description{local:CRASH_VARIABLE}"}},
+        {"set":{"global":"ambu_allowed"},"value":{"struct":{"local":"cml_definition"},"path":"ambu_allowed"}},
+        {"set":{"global":"poli_allowed"},"value":{"struct":{"local":"cml_definition"},"path":"poli_allowed"}},
+        {"set":{"global":"fireng_allowed"},"value":{"struct":{"local":"cml_definition"},"path":"fireng_allowed"}},
+        {"set":{"global":"PATOLOGY_TYPE"},"value":{"struct":{"local":"cml_definition"},"path":"pathologytype{local:CRASH_VARIABLE}"}},
+        {"set":{"global":"max_injured"},"value":{"add":[{"struct":{"local":"cml_definition"},"path":"max_injured"},1]}},
+        {"set":{"global":"VAR_MISSION_NUMBER"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"id_card"}},
+        {"if": {"global":"closestambu"}, "eq": "enabled",
+          "then": [
+            {"set":{"global":"closestambu"},"value":{"struct":{"local":"cml_definition"},"path":"closest_ambu"}}
+          ],"else": [
+            {"set":{"global":"closestambu"},"value":"no"}
+        ]}
+    ]},
+    {"set":{"local":"prelocation"},"value":"yes"},
+    {"set":{"local":"MISSION_SCENE_VARIANT"},"value":{"var":["L:CUS_MISSION_SCENE_VARIANT","number"]}},
+    {"set":{"local":"CRASH_VARIABLE"},"value":{"var":["L:CUS_CRASH_VARIABLE","number"]}},
+    {"sleep":0.2},
+    {"call_macro":"missionupdate CUSTOM"},
+    {"call_macro":"accident location pregenerator CUSTOM"},
+    {"call_macro":"accident location pregenerator multiplayer map"},
+    {"call_macro":"Mission dispatch"},
+    {"if": {
+      "and": [
+        {"require":{"local":"cml_state"},"eq":1},
+        {"require":{"local":"companion_resveh"},"ne":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"companion_resveh"},"value":1},
+        {"call_macro":"multiplayer resveh"}
+    ]},
+    {"if": {"local":"cml_state"}, "eq": 3,
+      "then": [
+        {"set":{"var":["H:{local:HXX}_SDK_IS_DISPATCH_MESSAGE","number"]},"value":1}
+    ]},
+    {"set":{"var":["L:Dispatch","number"]},"value":1},
+    {"call_macro":"dispatch ringtone"},
+    {"set":{"local":"Dispatcher_text"},"value":{"text":"Dispatch {0}{1}{2}{3}{4}: {5}. See tablet.","params":[{"local":"MISSION_NUMBER"},{"local":"MISSION_SCENE_VARIANT"},{"local":"MISSION_SCENE_TYPE"},{"local":"CRASH_VARIABLE"},{"local":"CAMPING_VARIABLE"},{"local":"accident_name"}]}},
+    {"if": {"has_location":"accident_location"}, "eq": 1,
+      "then": [
+        {"if": {"local":"MISSION_NUMBER"}, "ne": 4,
+          "then": [
+            {"modify_array": {"local":"Dispatcher_Messages"},
+              "prepend": {
+                "create_struct": {
+                  "from": {"global":"GRPNAME"},
+                  "time": {
+                    "text": "{0:TIME}{1}",
+                    "params": [
+                      {"floor":{"if":{"global":"CLOCK_MODE"},"eq":"local","then":{"var":["E:LOCAL TIME","seconds"]},"else":{"var":["E:ZULU TIME","seconds"]}}},
+                      {"if": {"global":"CLOCK_MODE"},
+                        "eq": "local",
+                        "then": "L",
+                        "else": "Z"
+                      }
+                  ]},
+                  "text": {"local":"Dispatcher_text"},
+                  "waypoint": {"location":"accident_location"}
+                }
+              }
+            }
+          ],"else": [
+            {"modify_array": {"local":"Dispatcher_Messages"},
+              "prepend": {
+                "create_struct": {
+                  "from": {"global":"GRPNAME"},
+                  "time": {
+                    "text": "{0:TIME}{1}",
+                    "params": [
+                      {"floor":{"if":{"global":"CLOCK_MODE"},"eq":"local","then":{"var":["E:LOCAL TIME","seconds"]},"else":{"var":["E:ZULU TIME","seconds"]}}},
+                      {"if": {"global":"CLOCK_MODE"},
+                        "eq": "local",
+                        "then": "L",
+                        "else": "Z"
+                      }
+                  ]},
+                  "text": {"local":"Dispatcher_text"},
+                  "waypoint": {"location":"userA"}
+                }
+              }
+            }
+        ]}
+    ]},
+    {"set":{"local":"Dispatcher_text"},"value":""},
+    {"call_macro":"UpdateRescueTrack"},
+    {"set":{"local":"vda_pending"},"value":"yes"},
+    {"call_macro":"Mission description"},
+    {"set":{"local":"vda_pending"},"value":"no"},
+    {"set_briefing_dialog":1},
+    {"set":{"local":"DISPLAY_DISPATCH"},"value":1},
+    {"call_macro":"companion mission teleport ask"}
+  ],
+  "companion mission objects clear": [
+    {"#comment":"Objects of a custom dispatch that is replaced (literal names: destroy_object takes names)."},
+    {"if": {"has_object":"CUSOBJ1"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ1"}
+    ]},
+    {"if": {"has_object":"CUSOBJ2"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ2"}
+    ]},
+    {"if": {"has_object":"CUSOBJ3"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ3"}
+    ]},
+    {"if": {"has_object":"CUSOBJ4"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ4"}
+    ]},
+    {"if": {"has_object":"CUSOBJ5"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ5"}
+    ]},
+    {"if": {"has_object":"CUSOBJ6"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ6"}
+    ]},
+    {"if": {"has_object":"CUSOBJ7"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ7"}
+    ]},
+    {"if": {"has_object":"CUSOBJ8"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ8"}
+    ]},
+    {"if": {"has_object":"CUSOBJ9"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ9"}
+    ]},
+    {"if": {"has_object":"CUSOBJ10"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ10"}
+    ]},
+    {"if": {"has_object":"CUSOBJ11"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ11"}
+    ]},
+    {"if": {"has_object":"CUSOBJ12"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ12"}
+    ]},
+    {"if": {"has_object":"CUSOBJ13"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ13"}
+    ]},
+    {"if": {"has_object":"CUSOBJ14"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ14"}
+    ]},
+    {"if": {"has_object":"CUSOBJ15"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ15"}
+    ]},
+    {"if": {"has_object":"CUSOBJ16"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ16"}
+    ]},
+    {"if": {"has_object":"CUSOBJ17"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ17"}
+    ]},
+    {"if": {"has_object":"CUSOBJ18"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ18"}
+    ]},
+    {"if": {"has_object":"CUSOBJ19"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ19"}
+    ]},
+    {"if": {"has_object":"CUSOBJ20"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ20"}
+    ]},
+    {"if": {"has_object":"CUSOBJ21"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ21"}
+    ]},
+    {"if": {"has_object":"CUSOBJ22"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ22"}
+    ]},
+    {"if": {"has_object":"CUSOBJ23"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ23"}
+    ]},
+    {"if": {"has_object":"CUSOBJ24"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ24"}
+    ]},
+    {"if": {"has_object":"CUSOBJ25"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ25"}
+    ]},
+    {"if": {"has_object":"CUSOBJ26"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ26"}
+    ]},
+    {"if": {"has_object":"CUSOBJ27"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ27"}
+    ]},
+    {"if": {"has_object":"CUSOBJ28"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ28"}
+    ]},
+    {"if": {"has_object":"CUSOBJ29"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ29"}
+    ]},
+    {"if": {"has_object":"CUSOBJ30"}, "eq": 1,
+      "then": [
+        {"destroy_object":"CUSOBJ30"}
+    ]}
+  ],
+  "companion mission forget": [
+    {"#comment":"A random dispatch replaces a custom one of the Companion: nothing of it stays (custom hospital, points, injured, objects)."},
+    {"if": {"local":"companion_custom"}, "eq": 1,
+      "then": [
+        {"set":{"local":"companion_custom"},"value":0},
+        {"set":{"local":"companion_extras"},"value":0},
+        {"set":{"local":"companion_dispatch_held"},"value":0},
+        {"call_macro":"companion mission teleport clear"},
+        {"call_macro":"companion mission objects clear"},
+        {"set":{"var":["L:CUS_HOSPITAL LAT","number"]},"value":0},
+        {"set":{"var":["L:CUS_HOSPITAL LON","number"]},"value":0},
+        {"set":{"var":["L:CUS_RESCUE LAT","number"]},"value":0},
+        {"set":{"var":["L:CUS_RESCUE LON","number"]},"value":0},
+        {"set":{"var":["L:CUS_HELIRESCUER LAT","number"]},"value":0},
+        {"set":{"var":["L:CUS_HELIRESCUER LON","number"]},"value":0},
+        {"set":{"local":"CUS_DISPATCH_LANGUAGE"},"value":""},
+        {"set":{"local":"CUS_INJURED"},"value":{"create_array":0}},
+        {"set":{"local":"CUS_OBJECTS"},"value":{"create_array":0}}
+    ]}
+  ],
+  "companion mission teleport ask": [
+    {"#comment":"User rules 2026-11-25: the teleport to the start point is made only when the dispatch is accepted. Key teleport of the table: 0 never, 1 only farther than 10 NM (18520 m, the default of the wizard), 2 always. When it is due the dispatcher asks with a popup; with no answer the teleport is made. The text is fixed because a modal keeps the content of its first show."},
+    {"call_macro":"companion mission teleport clear"},
+    {"set":{"local":"cml_tp_mode"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"teleport"}},
+    {"set":{"local":"cml_tp_lat"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"start_lat"}},
+    {"set":{"local":"cml_tp_lon"},"value":{"table":{"static":"Companion_Mission_Table"},"key":"start_lon"}},
+    {"call_macro":"companion mission teleport due"},
+    {"if": {"local":"cml_tp_due"}, "eq": 1,
+      "then": [
+        {"set":{"local":"cml_tp_pending"},"value":1},
+        {"set":{"local":"cml_tp_name"},"value":{"local":"accident_name"}},
+        {"set":{"local":"cml_tp_open"},"value":1},
+        {"set_modal": {
+            "title": "DISPATCHER: start position",
+            "text": "Teleport the helicopter to the start position of this dispatch when you accept it? With no answer the teleport is made at the acceptance.",
+            "options": [
+              {"text":"TELEPORT ON ACCEPT","style":"primary","commands":[{"call_macro":"trace button","params":{"kind":"modal","name":"TELEPORT ON ACCEPT"}},{"set":{"local":"cml_tp_open"},"value":0}]},
+              {"text":"NO TELEPORT","style":"","commands":[{"call_macro":"trace button","params":{"kind":"modal","name":"NO TELEPORT"}},{"set":{"local":"cml_tp_open"},"value":0},{"set":{"local":"cml_tp_pending"},"value":0}]}
+          ]}
+        }
+    ]}
+  ],
+  "companion mission teleport due": [
+    {"#comment":"cml_tp_due from cml_tp_mode, cml_tp_lat and cml_tp_lon, measured from the helicopter now."},
+    {"set":{"local":"cml_tp_due"},"value":0},
+    {"if": {
+      "and": [
+        {"require":{"local":"cml_tp_mode"},"gt":0},
+        {"require":{"local":"cml_tp_lat"},"ne":0}
+      ]}, "eq": 1,
+      "then": [
+        {"create_location": "companion_teleport",
+          "zones": [
+            {"zone":{"location":{"resolve_location":{"create_array":[{"local":"cml_tp_lat"},{"local":"cml_tp_lon"}]}}}}
+        ]},
+        {"if": {
+          "or": [
+            {"require":{"local":"cml_tp_mode"},"eq":2},
+            {"require":{"location":"companion_teleport","var":"distance:m"},"gt":18520}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cml_tp_due"},"value":1}
+        ]}
+    ]}
+  ],
+  "companion mission teleport on accept": [
+    {"#comment":"Called by accept_dispatch once the link is confirmed, before the start location of the next mission is taken. The distance is measured again: a helicopter that got close in the meantime is not moved. A different dispatch accepted in its place is not moved either."},
+    {"if": {"local":"cml_tp_open"}, "eq": 1,
+      "then": [
+        {"set":{"local":"cml_tp_open"},"value":0},
+        {"set_modal":{}}
+    ]},
+    {"if": {"local":"cml_tp_pending"}, "ne": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"set":{"local":"cml_tp_pending"},"value":0},
+    {"if": {"local":"cml_tp_name"}, "ne": {"local":"accident_name"},
+      "then": [
+        {"return":0}
+    ]},
+    {"call_macro":"companion mission teleport due"},
+    {"if": {"local":"cml_tp_due"}, "eq": 1,
+      "then": [
+        {"set_message":{"text":"TELEPORTING, PLEASE WAIT..."}},
+        {"sleep":0.5},
+        {"trigger":["K:SLEW_ON"]},
+        {"sleep":2},
+        {"teleport_to":"companion_teleport"},
+        {"sleep":10},
+        {"trigger":["K:SLEW_RESET"]},
+        {"set":{"var":["A:PLANE ALT ABOVE GROUND","feet"]},"value":0},
+        {"sleep":1},
+        {"trigger":["K:SLEW_OFF"]},
+        {"set_message":{"text":" "}}
+    ]}
+  ],
+  "companion mission teleport clear": [
+    {"if": {"local":"cml_tp_open"}, "eq": 1,
+      "then": [
+        {"set_modal":{}}
+    ]},
+    {"set":{"local":"cml_tp_open"},"value":0},
+    {"set":{"local":"cml_tp_pending"},"value":0}
   ]
 },
 
@@ -167638,7 +168160,9 @@
       "LVAR": 0,
       "action": ""
     }
-  ]
+  ],
+
+  "Companion_Mission_Table": "R&E_companion_mission"
 },
 
 "threads": {

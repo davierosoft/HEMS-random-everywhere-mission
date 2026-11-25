@@ -31,7 +31,7 @@ assert.ok(/"try":\[\{"call_macro":"randomize"\}\],"catch":\[[^\]]*"stage":"ready
 assert.ok(flagWrites[2] > ready.lastIndexOf('"call_macro":"Mission description"') && flagWrites[2] < ready.indexOf('"stage":"ready_offered"'), 'the last write comes after the last macro of the dispatch, before the offer row');
 
 // a draw that did not end ready (no active missions, an error) must not offer the previous dispatch again: flags lowered, a row, a pause and the end of the macro
-assert.ok(/"local":"randomize_result"\},"ne":"ready","then":\[\{"set":\{"local":"SECOND_DISPATCH"\},"value":0\},\{"set":\{"local":"second_dispatch_offered"\},"value":0\},\{"call_macro":"trace dispatch handoff","params":\{"stage":"ready_randomize_failed"\}\},\{"sleep":30\},\{"return":0\}\]/.test(ready), 'ready dispatch stops after a draw that is not ready');
+assert.ok(/"local":"randomize_result"\},"ne":"ready","then":\[\{"set":\{"local":"SECOND_DISPATCH"\},"value":0\},\{"set":\{"local":"second_dispatch_offered"\},"value":0\},\{"call_macro":"trace dispatch handoff","params":\{"stage":"ready_randomize_failed"\}\},\{"set":\{"local":"ready_drawing"\},"value":0\},\{"sleep":30\},\{"return":0\}\]/.test(ready), 'ready dispatch stops after a draw that is not ready');
 assert.ok(ready.indexOf('"stage":"ready_randomize_failed"') < ready.indexOf('"stage":"ready_randomized"'), 'the failed draw ends the macro before the offer');
 
 // Report of 2026-11-01 (170.02, Daikan): the thread of first_dispatch (sleep up to DISPATCH_TIME) woke up after the first dispatch had been replaced and offered the old mission type at
