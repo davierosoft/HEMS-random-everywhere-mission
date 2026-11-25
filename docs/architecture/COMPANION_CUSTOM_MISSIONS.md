@@ -54,3 +54,31 @@ Status: DRAFT plan, to be refined and implemented. Nothing built or published.
 - Model: this MP works almost like a custom mission or a reload of a saved game, far more advanced than the current MP by VAR. No real-time event sync; each client plays its own copy from the shared mission package.
 - Restart: loading a shared mission normally requires restarting the mission. To be tested whether it can be avoided: if the dispatch is not loaded yet, a live load should be harmless. TO TEST.
 - Still needed (from the earlier analysis): presence and invite protocol, versioned and validated package (models, coordinates, max 15 objects, sanitized text), `MIN_BUILD` handshake, rate limits, block/report.
+
+## First implementation (2026-11-25, Companion sources, not published, simulator test pending)
+
+Method chosen: the Companion generates a train.json-format script from the installed `train.json` (template), replacing only the values of the editable areas. "Send to simulator" writes one fixed file, `companion custom mission.json`, beside `everywhere_all.json` and rebuilds the mission index; no change to the mission was needed. A fixed name keeps one entry in the mission list; whether a rewritten file is reread without restarting the flight is TO TEST. Saved definitions: `<data storage>/custom-missions/<id>.json`.
+
+Wizard (home tile CUSTOM MISSION; LIVE MISSION is a disabled tile): 1 type (incidents / secondary missions / injured only, mission, variants); 2 dispatch (customize = definition 999 copied from the chosen mission, texts, reading language); 3 location (coordinates = SKIP_QUERY 1; random = SKIP_QUERY 0; simulator map and query choice only with customize); 4 scene (injured count, fire, waving, bystanders only with customize; vehicles as the mission allows); 5 injured models; 6 hospital, rescue and mountain rescue points; 7 additional objects (30 max, only with coordinates). The helicopter start empty writes START [0,0], which hides the teleport button of the briefing.
+
+Models offered: the data lists of the installed mission plus the other titles of Community packages that hold one of them; missing ones in red; manual name and fallback allowed. Encrypted or official simulator packages cannot be read and show as missing.
+
+Not covered yet: address text as a separate field, map picker in the Companion, literal create_object titles of the mission outside the data lists.
+
+Simulator tests: send and load; reread without restart; custom 999 copy of a built-in mission (fields not copied by the template loop, for example conditions, are lost); random location; map pick; SAR custom (CUS_SAR_START); START [0,0].
+
+## Owner review round (2026-11-25, Companion sources, not published)
+
+- Categories are the tablet groups (`browse_category1`: RTC, MEB, MEO, JOB, SPORT, SAR, SECONDARY, IO) plus CUSTOM (any mission as starting scene, texts required). Each group also offers a random mission (texts required); random mission and variants are drawn by the Companion at send or export.
+- No "customize" switch: any changed value (texts, injured, fire, waving, bystanders, mountain, query, simulator map) makes the script definition 999.
+- Fields follow what the installed mission reads: scene variant only where the scene reads `MISSION_SCENE_VARIANT` (1-5, 19, 69, 76) or CUSTOM; rescue point only where the scene reads `rescue_location`; mountain rescuer point only with mountain yes; destination hospital never for secondary missions (the script's `CUS_HOSPITAL` is ignored for `MISSION_NUMBER` 4).
+- Injured: the mission draws the number up to `max_injured` (a 999 copy adds one to the value); 0 in the wizard writes 3.
+- Map: OpenStreetMap street tiles and Esri World Imagery, cached in `<data storage>/map-tiles`. Esri terms to be confirmed before publication.
+- Start point farther than 1 NM from the helicopter: the Companion asks; "No" writes START [0,0].
+
+## Owner review round 2 (2026-11-25)
+
+- The injured of the definition are a set (up to 10): fewer than the injured of the mission are used in order, more are drawn; a valid sex and age of an entry win over the mission. The wizard proposes both from the injured lists of the mission.
+- The simulator map location mode is no longer offered; old definitions are moved to coordinates and a random mission is not drawn among those that need it.
+- The rescue point field is shown only for missions whose `location_name` is `rescue_location` and describes the arrival on scene (macro `residential`: police and rescuers gather there; with 3 injured they and the ambulance go there, with 1-2 the ambulance goes close to `accident_location`). It is not the midway handover point, which is chosen during the mission.
+- "manual" waving person / bystanders is shown only for missions that declare it and cannot be selected.
