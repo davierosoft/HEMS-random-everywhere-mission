@@ -4612,6 +4612,7 @@
     {"set_objective_title":"Waiting to connect to -DOC-Operation Center","color":"red"},
     {"set_progressbar":{"min":0,"max":100,"var":["L:LOADSTART","number"]}},
     {"set":{"local":"custom_link_running"},"value":0},
+    {"set":{"local":"msg_link_running"},"value":0},
     {"call_macro":"companion mission link start"},
     {"#comment":"User rule 2026-11-26: with the radio not connected the briefing is shown after 5 s instead of only at the end of the loading; then it is not opened again after the connection (an open menu would be closed to go back to the briefing): one opening command at loading."},
     {"set":{"local":"briefing_opened_early"},"value":"no"},
@@ -7077,30 +7078,49 @@
         ]},
         {"set_rescuetrack": {"statusVar":"L:DISPATCH_PHASE_RAW","statusVarInvalidText":"No accepted dispatch","statusMessages":{"static":"statusMessages{local:RESCUETRACK_ID}"},"dispatcherMessages":{"local":"Dispatcher_Messages"}},
           "activate_waypoint_commands": [
-            {"if": {"local":"MISSION_PHASE"}, "lt": 2,
+            {"set":{"local":"cam_route"},"value":null},
+            {"try":[{"set":{"local":"cam_index"},"value":{"param":"$index"}},{"call_macro":"companion message activate"}],"catch":[{"set":{"local":"cmm_error"},"value":{"param":"$ERROR"}}]},
+            {"if": {"local":"cam_route"}, "ne": null,
               "then": [
-                {"set":{"var":["L:DISPATCH_PHASE_RAW","number"]},"value":0},
-                {"call_macro":"Update_dispatchphase from raw"}
-            ]},
-            {"set_message":{"text":"SENDING TO FMS, PLEASE WAIT..."}},
-            {"set":{"local":"routeupdate_error"},"value":null},
-            {"set":{"local":"routeupdate_error_detail"},"value":null},
-            {"if": {"local":"location_name"}, "ne": null,
-              "then": [
-                {"if": {"has_location":{"local":"location_name"}}, "eq": 1,
+                {"if": {"local":"cam_route"}, "eq": "NONE",
                   "then": [
+                    {"set_message":{"text":"SENDER POSITION NOT SHARED"}}
+                  ],"else": [
+                    {"set_message":{"text":"SENDING TO FMS, PLEASE WAIT..."}},
                     {"try": [
-                        {"set_route":{"local":"location_name"}}
+                        {"set_route":{"local":"cam_route"}}
                       ],
                       "catch": [
                         {"set":{"local":"routeupdate_error"},"value":"rescuetrack_set_route_failed"},
                         {"set":{"local":"routeupdate_error_detail"},"value":{"param":"$ERROR"}}
                     ]}
+                ]}
+              ],"else": [
+                {"if": {"local":"MISSION_PHASE"}, "lt": 2,
+                  "then": [
+                    {"set":{"var":["L:DISPATCH_PHASE_RAW","number"]},"value":0},
+                    {"call_macro":"Update_dispatchphase from raw"}
+                ]},
+                {"set_message":{"text":"SENDING TO FMS, PLEASE WAIT..."}},
+                {"set":{"local":"routeupdate_error"},"value":null},
+                {"set":{"local":"routeupdate_error_detail"},"value":null},
+                {"if": {"local":"location_name"}, "ne": null,
+                  "then": [
+                    {"if": {"has_location":{"local":"location_name"}}, "eq": 1,
+                      "then": [
+                        {"try": [
+                            {"set_route":{"local":"location_name"}}
+                          ],
+                          "catch": [
+                            {"set":{"local":"routeupdate_error"},"value":"rescuetrack_set_route_failed"},
+                            {"set":{"local":"routeupdate_error_detail"},"value":{"param":"$ERROR"}}
+                        ]}
+                      ],"else": [
+                        {"set":{"local":"routeupdate_error"},"value":"rescuetrack_missing_location"}
+                    ]}
                   ],"else": [
                     {"set":{"local":"routeupdate_error"},"value":"rescuetrack_missing_location"}
                 ]}
-              ],"else": [
-                {"set":{"local":"routeupdate_error"},"value":"rescuetrack_missing_location"}
             ]}
         ]}
     ]}

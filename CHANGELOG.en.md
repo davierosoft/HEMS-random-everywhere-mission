@@ -1,3 +1,8 @@
+## Release 0.997 170.64
+
+- Release identity 170.64
+- Companion live map: crew RescueTrack messages sent to online users and their messages received in RescueTrack; dispatch tablet settings buttons no longer call the mission dispatch
+
 ## Release 0.997 170.63
 
 - Briefing shown after 5 s with the radio not connected, one briefing opening at loading

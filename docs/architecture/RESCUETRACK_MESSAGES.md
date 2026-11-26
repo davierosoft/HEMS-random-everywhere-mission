@@ -12,6 +12,8 @@ A message belongs to whoever knows the fact. The dispatcher (`GRPNAME`, for inst
 | Ambulance | call sign `ambuname` (`from` ambulance) | Arrival, updates on the patients, patient released |
 | Dispatcher | `GRPNAME` (no `from`) | The dispatch, new dispatch, injured updates from the callers, the answer to a crew report (another unit tasked to the patient left on scene, police tasked, accident report required after a death), CARLS status messages (original behavior) |
 
+Messages of other users (Mission Companion live map): the sender is their nickname, the entry carries `live` 1, is never sent back and Activate Waypoint goes to the sender position when shared. Every `-OUT-` entry is also handed to the Companion (macros `companion message link loop`, `receive`, `send`, `activate`; contract in the Companion `docs/LIVE-MAP.md`).
+
 Rules:
 
 - `post dispatcher message` chooses the sender from the optional param `from` (crew, fire, police, ambulance; anything else is the dispatcher). The time follows the clock chosen in the dispatch control page.

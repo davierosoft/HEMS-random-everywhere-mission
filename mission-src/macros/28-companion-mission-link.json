@@ -20,6 +20,14 @@
           "commands": [
             {"call_macro":"companion mission link loop"}
         ]}}
+    ]},
+    {"if": {"local":"msg_link_running"}, "ne": 1,
+      "then": [
+        {"set":{"local":"msg_link_running"},"value":1},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"companion message link loop"}
+        ]}}
     ]}
   ],
   "companion mission link loop": [
@@ -505,6 +513,160 @@
         {"set":{"local":"CUS_DISPATCH_LANGUAGE"},"value":""},
         {"set":{"local":"CUS_INJURED"},"value":{"create_array":0}},
         {"set":{"local":"CUS_OBJECTS"},"value":{"create_array":0}}
+    ]}
+  ],
+  "companion message link loop": [
+    {"#comment":"Mission Companion live map, RescueTrack messages (contract in the Companion docs/LIVE-MAP.md). While it listens the mission changes L:HMC_MSG_READY between 1 and 2. Received: a new number in L:HMC_MSG_IN_SEQ, entries in table_R&E_companion_messages_in. Sent: every new -OUT- entry goes to table_R&E_companion_messages_out, then L:HMC_MSG_OUT_SEQ grows. Messages already present at start are not taken nor sent."},
+    {"set":{"local":"cmm_beat"},"value":1},
+    {"set":{"local":"cmm_last_in"},"value":{"var":["L:HMC_MSG_IN_SEQ","number"]}},
+    {"set":{"local":"cmm_taken"},"value":{"local":"cmm_last_in"}},
+    {"set":{"local":"cmm_out_seq"},"value":{"var":["L:HMC_MSG_OUT_SEQ","number"]}},
+    {"set":{"local":"cmm_reports"},"value":[]},
+    {"set":{"local":"cmm_seen"},"value":0},
+    {"if": {"local":"Dispatcher_Messages"}, "ne": null,
+      "then": [
+        {"set":{"local":"cmm_seen"},"value":{"struct":{"local":"Dispatcher_Messages"},"path":"length"}}
+    ]},
+    {"while": {"local":"msg_link_running"}, "eq": 1,
+      "do": [
+        {"if": {"local":"Dispatcher_Messages"}, "ne": null,
+          "then": [
+            {"if": {"struct":{"local":"Dispatcher_Messages"},"path":"length"}, "ne": {"local":"cmm_seen"},
+              "then": [
+                {"try": [
+                    {"call_macro":"companion message send"}
+                  ],
+                  "catch": [
+                    {"set":{"local":"cmm_error"},"value":{"param":"$ERROR"}}
+                ]}
+            ]},
+            {"if": {
+              "or": [
+                {"require":{"var":["L:CARLS_CONNECTED","number"]},"eq":1},
+                {"require":{"local":"wificonnect"},"eq":"Connected"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"var":["L:HMC_MSG_READY","number"]},"value":{"local":"cmm_beat"}},
+                {"set":{"local":"cmm_beat"},"value":{"subtract":[3,{"local":"cmm_beat"}]}},
+                {"set":{"local":"cmm_request"},"value":{"var":["L:HMC_MSG_IN_SEQ","number"]}},
+                {"if": {"local":"cmm_request"}, "ne": {"local":"cmm_last_in"},
+                  "then": [
+                    {"set":{"local":"cmm_last_in"},"value":{"local":"cmm_request"}},
+                    {"try": [
+                        {"call_macro":"companion message receive"}
+                      ],
+                      "catch": [
+                        {"set":{"local":"cmm_error"},"value":{"param":"$ERROR"}}
+                    ]}
+                ]}
+            ]}
+        ]},
+        {"sleep":0.5}
+    ]}
+  ],
+  "companion message receive": [
+    {"#comment":"Entries above the last number taken go on top of the list, oldest first; one notification for all. live marks them: never sent back, and Activate Waypoint goes to the sender."},
+    {"open_table":{"static":"Companion_Messages_In_Table"}},
+    {"if": {"table":{"static":"Companion_Messages_In_Table"},"key":"contract"}, "eq": 1,
+      "then": [
+        {"set":{"local":"cmm_inbox"},"value":{"table":{"static":"Companion_Messages_In_Table"},"key":"messages"}},
+        {"set":{"local":"cmm_in_count"},"value":{"struct":{"local":"cmm_inbox"},"path":"length"}},
+        {"set":{"local":"cmm_in_index"},"value":0},
+        {"set":{"local":"cmm_added"},"value":0},
+        {"while": {"local":"cmm_in_index"}, "lt": {"local":"cmm_in_count"},
+          "do": [
+            {"set":{"local":"cmm_item"},"value":{"struct":{"local":"cmm_inbox"},"index":{"local":"cmm_in_index"}}},
+            {"if": {"struct":{"local":"cmm_item"},"path":"seq"}, "gt": {"local":"cmm_taken"},
+              "then": [
+                {"set":{"local":"cmm_taken"},"value":{"struct":{"local":"cmm_item"},"path":"seq"}},
+                {"set":{"local":"cmm_waypoint"},"value":"NONE"},
+                {"if": {
+                  "or": [
+                    {"require":{"struct":{"local":"cmm_item"},"path":"lat"},"ne":0},
+                    {"require":{"struct":{"local":"cmm_item"},"path":"lon"},"ne":0}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"cmm_waypoint"},"value":{"create_array":[{"struct":{"local":"cmm_item"},"path":"lat"},{"struct":{"local":"cmm_item"},"path":"lon"}]}}
+                ]},
+                {"modify_array": {"local":"Dispatcher_Messages"},
+                  "prepend": {
+                    "create_struct": {
+                      "from": {"struct":{"local":"cmm_item"},"path":"from"},
+                      "time": {
+                        "text": "{0:TIME}{1}",
+                        "params": [
+                          {"floor":{"if":{"global":"CLOCK_MODE"},"eq":"local","then":{"var":["E:LOCAL TIME","seconds"]},"else":{"var":["E:ZULU TIME","seconds"]}}},
+                          {"if": {"global":"CLOCK_MODE"},
+                            "eq": "local",
+                            "then": "L",
+                            "else": "Z"
+                          }
+                      ]},
+                      "text": {"struct":{"local":"cmm_item"},"path":"text"},
+                      "waypoint": {"local":"cmm_waypoint"},
+                      "live": 1
+                    }
+                  }
+                },
+                {"set":{"local":"cmm_added"},"value":1}
+            ]},
+            {"set":{"local":"cmm_in_index"},"value":{"add":[{"local":"cmm_in_index"},1]}},
+            {"sleep":0.01}
+        ]},
+        {"if": {"local":"cmm_added"}, "eq": 1,
+          "then": [
+            {"call_macro":"UpdateRescueTrack"}
+        ]}
+    ]}
+  ],
+  "companion message send": [
+    {"#comment":"The list grows at the top: the entries above the count seen last are new. A shorter list was cleared. The table keeps the last 20 reports."},
+    {"set":{"local":"cmm_list"},"value":{"local":"Dispatcher_Messages"}},
+    {"set":{"local":"cmm_count"},"value":{"struct":{"local":"cmm_list"},"path":"length"}},
+    {"if": {"local":"cmm_count"}, "lt": {"local":"cmm_seen"},
+      "then": [
+        {"set":{"local":"cmm_seen"},"value":0}
+    ]},
+    {"set":{"local":"cmm_out_index"},"value":{"subtract":[{"local":"cmm_count"},{"local":"cmm_seen"}]}},
+    {"set":{"local":"cmm_seen"},"value":{"local":"cmm_count"}},
+    {"set":{"local":"cmm_changed"},"value":0},
+    {"while": {"local":"cmm_out_index"}, "gt": 0,
+      "do": [
+        {"set":{"local":"cmm_out_index"},"value":{"subtract":[{"local":"cmm_out_index"},1]}},
+        {"set":{"local":"cmm_entry"},"value":{"struct":{"local":"cmm_list"},"index":{"local":"cmm_out_index"}}},
+        {"if": {
+          "and": [
+            {"require":{"struct":{"local":"cmm_entry"},"path":"from"},"eq":"-OUT-"},
+            {"require":{"struct":{"local":"cmm_entry"},"path":"live"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cmm_out_seq"},"value":{"add":[{"local":"cmm_out_seq"},1]}},
+            {"modify_array":{"local":"cmm_reports"},"append":{"create_struct":{"seq":{"local":"cmm_out_seq"},"text":{"struct":{"local":"cmm_entry"},"path":"text"}}}},
+            {"if": {"struct":{"local":"cmm_reports"},"path":"length"}, "gt": 20,
+              "then": [
+                {"modify_array":{"local":"cmm_reports"},"removeIndex":0}
+            ]},
+            {"set":{"local":"cmm_changed"},"value":1}
+        ]},
+        {"sleep":0.01}
+    ]},
+    {"if": {"local":"cmm_changed"}, "eq": 1,
+      "then": [
+        {"open_table":{"static":"Companion_Messages_Out_Table"}},
+        {"set":{"table":{"static":"Companion_Messages_Out_Table"},"key":"contract"},"value":1},
+        {"set":{"table":{"static":"Companion_Messages_Out_Table"},"key":"seq"},"value":{"local":"cmm_out_seq"}},
+        {"set":{"table":{"static":"Companion_Messages_Out_Table"},"key":"messages"},"value":{"local":"cmm_reports"}},
+        {"save_table":{"static":"Companion_Messages_Out_Table"}},
+        {"set":{"var":["L:HMC_MSG_OUT_SEQ","number"]},"value":{"local":"cmm_out_seq"}}
+    ]}
+  ],
+  "companion message activate": [
+    {"#comment":"Activate Waypoint on a message of another user: cam_route is the sender position, NONE when not shared; null for every other message."},
+    {"set":{"local":"cam_route"},"value":null},
+    {"set":{"local":"cam_entry"},"value":{"struct":{"local":"Dispatcher_Messages"},"index":{"local":"cam_index"}}},
+    {"if": {"struct":{"local":"cam_entry"},"path":"live"}, "eq": 1,
+      "then": [
+        {"set":{"local":"cam_route"},"value":{"struct":{"local":"cam_entry"},"path":"waypoint"}}
     ]}
   ]
 }
