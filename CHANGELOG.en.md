@@ -1,3 +1,17 @@
+## Release 0.997 170.67
+
+- Release identity 170.67
+- Companion live map: the mission status also carries the incident, rescue and search start points, for users who fly the same mission; a search publishes its start, not the casualty
+
+## Release 0.997 170.66
+
+- Companion live map: the shared mission status also carries the dispatch code (number variant scene) and the dispatch text
+
+## Release 0.997 170.65
+
+- Release identity 170.65
+- Companion live map: the mission publishes the accepted dispatch (code, name, phase, status, start, scene and hospital) for the other online users
+
 ## Release 0.997 170.64
 
 - Release identity 170.64

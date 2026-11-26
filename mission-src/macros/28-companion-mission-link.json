@@ -34,9 +34,20 @@
     {"#comment":"Mission Companion, send a custom mission. The mission publishes L:HMC_CUSTOM_STATE and changes L:HMC_CUSTOM_READY between 1 and 2 while it listens. The Companion waits for state 1 or 3, writes table_R&E_companion_mission in the work folder and a new number in L:HMC_CUSTOM_SEQ; the answer is L:HMC_CUSTOM_ACK_SEQ with L:HMC_CUSTOM_ACK_RESULT (1 dispatch offered, 2 table refused, 3 failed, 4 not available now). The number found at start is not replayed."},
     {"set":{"local":"cml_last"},"value":{"var":["L:HMC_CUSTOM_SEQ","number"]}},
     {"set":{"local":"cml_beat"},"value":1},
+    {"set":{"local":"cms_seq"},"value":0},
+    {"set":{"local":"cms_sig_last"},"value":""},
     {"while": {"local":"custom_link_running"}, "eq": 1,
       "do": [
         {"call_macro":"companion mission state"},
+        {"if": {"local":"cml_beat"}, "eq": 1,
+          "then": [
+            {"try": [
+                {"call_macro":"companion status publish"}
+              ],
+              "catch": [
+                {"set":{"local":"cms_error"},"value":{"param":"$ERROR"}}
+            ]}
+        ]},
         {"set":{"var":["L:HMC_CUSTOM_READY","number"]},"value":{"local":"cml_beat"}},
         {"set":{"local":"cml_beat"},"value":{"subtract":[3,{"local":"cml_beat"}]}},
         {"set":{"local":"cml_request"},"value":{"var":["L:HMC_CUSTOM_SEQ","number"]}},
@@ -117,6 +128,170 @@
         {"set":{"local":"cml_state"},"value":2}
     ]},
     {"set":{"var":["L:HMC_CUSTOM_STATE","number"]},"value":{"local":"cml_state"}}
+  ],
+  "companion status publish": [
+    {"#comment":"Mission Companion live map: the dispatch in progress for the other users, in table_R&E_companion_status, written only when it changes. Points are 0 when not set; they are given from MISSION_PHASE 2 (a dispatch accepted)."},
+    {"set":{"local":"cms_phase"},"value":0},
+    {"if": {"local":"MISSION_PHASE"}, "ne": null,
+      "then": [
+        {"set":{"local":"cms_phase"},"value":{"local":"MISSION_PHASE"}}
+    ]},
+    {"set":{"local":"cms_code"},"value":""},
+    {"set":{"local":"cms_name"},"value":""},
+    {"set":{"local":"cms_hospital"},"value":""},
+    {"set":{"local":"cms_internal"},"value":""},
+    {"set":{"local":"cms_description"},"value":""},
+    {"set":{"local":"cms_custom"},"value":0},
+    {"set":{"local":"cms_start_lat"},"value":0},
+    {"set":{"local":"cms_start_lon"},"value":0},
+    {"set":{"local":"cms_scene_lat"},"value":0},
+    {"set":{"local":"cms_scene_lon"},"value":0},
+    {"set":{"local":"cms_hosp_lat"},"value":0},
+    {"set":{"local":"cms_hosp_lon"},"value":0},
+    {"set":{"local":"cms_accident_lat"},"value":0},
+    {"set":{"local":"cms_accident_lon"},"value":0},
+    {"set":{"local":"cms_rescue_lat"},"value":0},
+    {"set":{"local":"cms_rescue_lon"},"value":0},
+    {"set":{"local":"cms_sar_lat"},"value":0},
+    {"set":{"local":"cms_sar_lon"},"value":0},
+    {"if": {"local":"cms_phase"}, "gte": 2,
+      "then": [
+        {"if": {"local":"companion_custom"}, "eq": 1,
+          "then": [
+            {"set":{"local":"cms_custom"},"value":1}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"MISSION_NUMBER"},"ne":null},
+            {"require":{"local":"MISSION_SCENE_VARIANT"},"ne":null},
+            {"require":{"local":"MISSION_SCENE_TYPE"},"ne":null},
+            {"require":{"local":"CRASH_VARIABLE"},"ne":null},
+            {"require":{"local":"CAMPING_VARIABLE"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cms_code"},"value":{"text":"{0}{1}{2}{3}{4}","params":[{"local":"MISSION_NUMBER"},{"local":"MISSION_SCENE_VARIANT"},{"local":"MISSION_SCENE_TYPE"},{"local":"CRASH_VARIABLE"},{"local":"CAMPING_VARIABLE"}]}}
+        ]},
+        {"if": {"local":"accident_name"}, "ne": null,
+          "then": [
+            {"set":{"local":"cms_name"},"value":{"local":"accident_name"}}
+        ]},
+        {"if": {"local":"hospital_name"}, "ne": null,
+          "then": [
+            {"set":{"local":"cms_hospital"},"value":{"local":"hospital_name"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"VAR_MISSION_NUMBER"},"ne":null},
+            {"require":{"local":"CRASH_VARIABLE"},"ne":null},
+            {"require":{"local":"MISSION_SCENE_VARIANT"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cms_internal"},"value":{"text":"{0} {1} {2}","params":[{"local":"VAR_MISSION_NUMBER"},{"local":"CRASH_VARIABLE"},{"local":"MISSION_SCENE_VARIANT"}]}}
+        ]},
+        {"if": {"local":"accident_description"}, "ne": null,
+          "then": [
+            {"set":{"local":"cms_description"},"value":{"local":"accident_description"}}
+        ]},
+        {"if": {"has_location":"mission_start_location"}, "eq": 1,
+          "then": [
+            {"set":{"local":"cms_start_lat"},"value":{"location":"mission_start_location","var":"lat"}},
+            {"set":{"local":"cms_start_lon"},"value":{"location":"mission_start_location","var":"lon"}}
+        ]},
+        {"if": {"local":"location_name"}, "eq": "rescue_location",
+          "then": [
+            {"if": {"has_location":"rescue_location"}, "eq": 1,
+              "then": [
+                {"set":{"local":"cms_scene_lat"},"value":{"location":"rescue_location","var":"lat"}},
+                {"set":{"local":"cms_scene_lon"},"value":{"location":"rescue_location","var":"lon"}}
+            ]}
+          ],"else": [
+            {"if": {"local":"location_name"}, "eq": "userA",
+              "then": [
+                {"if": {"has_location":"userA"}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"cms_scene_lat"},"value":{"location":"userA","var":"lat"}},
+                    {"set":{"local":"cms_scene_lon"},"value":{"location":"userA","var":"lon"}}
+                ]}
+              ],"else": [
+                {"if": {"has_location":"accident_location"}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"cms_scene_lat"},"value":{"location":"accident_location","var":"lat"}},
+                    {"set":{"local":"cms_scene_lon"},"value":{"location":"accident_location","var":"lon"}}
+                ]}
+            ]}
+        ]},
+        {"#comment":"For another user who flies the same mission: where the patient, the rescue point and the start of a search are. The maps show scene, which for a search is the start of the search."},
+        {"if": {"local":"location_name"}, "eq": "userA",
+          "then": [
+            {"if": {"has_location":"userA"}, "eq": 1,
+              "then": [
+                {"set":{"local":"cms_accident_lat"},"value":{"location":"userA","var":"lat"}},
+                {"set":{"local":"cms_accident_lon"},"value":{"location":"userA","var":"lon"}}
+            ]}
+          ],"else": [
+            {"if": {"has_location":"accident_location"}, "eq": 1,
+              "then": [
+                {"set":{"local":"cms_accident_lat"},"value":{"location":"accident_location","var":"lat"}},
+                {"set":{"local":"cms_accident_lon"},"value":{"location":"accident_location","var":"lon"}}
+            ]}
+        ]},
+        {"if": {"local":"location_name"}, "eq": "rescue_location",
+          "then": [
+            {"if": {"has_location":"rescue_location"}, "eq": 1,
+              "then": [
+                {"set":{"local":"cms_rescue_lat"},"value":{"location":"rescue_location","var":"lat"}},
+                {"set":{"local":"cms_rescue_lon"},"value":{"location":"rescue_location","var":"lon"}}
+            ]}
+        ]},
+        {"if": {"local":"SAR"}, "eq": "yes",
+          "then": [
+            {"if": {"has_location":"SAR_start_location"}, "eq": 1,
+              "then": [
+                {"set":{"local":"cms_sar_lat"},"value":{"location":"SAR_start_location","var":"lat"}},
+                {"set":{"local":"cms_sar_lon"},"value":{"location":"SAR_start_location","var":"lon"}}
+            ]},
+            {"if": {"local":"cms_sar_lat"}, "ne": 0,
+              "then": [
+                {"set":{"local":"cms_scene_lat"},"value":{"local":"cms_sar_lat"}},
+                {"set":{"local":"cms_scene_lon"},"value":{"local":"cms_sar_lon"}}
+            ]}
+        ]},
+        {"if": {"has_location":"hospital_user"}, "eq": 1,
+          "then": [
+            {"set":{"local":"cms_hosp_lat"},"value":{"location":"hospital_user","var":"lat"}},
+            {"set":{"local":"cms_hosp_lon"},"value":{"location":"hospital_user","var":"lon"}}
+        ]}
+    ]},
+    {"set":{"local":"cms_sig"},"value":{"text":"{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}|{11}|{12}|{13}|{14}|{15}|{16}|{17}|{18}|{19}","params":[{"local":"cms_phase"},{"var":["L:DISPATCH_PHASE","number"]},{"local":"cms_code"},{"local":"cms_name"},{"local":"cms_hospital"},{"local":"cms_custom"},{"local":"cms_start_lat"},{"local":"cms_start_lon"},{"local":"cms_scene_lat"},{"local":"cms_scene_lon"},{"local":"cms_hosp_lat"},{"local":"cms_hosp_lon"},{"local":"cms_internal"},{"local":"cms_description"},{"local":"cms_accident_lat"},{"local":"cms_accident_lon"},{"local":"cms_rescue_lat"},{"local":"cms_rescue_lon"},{"local":"cms_sar_lat"},{"local":"cms_sar_lon"}]}},
+    {"if": {"local":"cms_sig"}, "ne": {"local":"cms_sig_last"},
+      "then": [
+        {"set":{"local":"cms_sig_last"},"value":{"local":"cms_sig"}},
+        {"set":{"local":"cms_seq"},"value":{"add":[{"local":"cms_seq"},1]}},
+        {"open_table":{"static":"Companion_Status_Table"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"contract"},"value":1},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"seq"},"value":{"local":"cms_seq"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"phase"},"value":{"local":"cms_phase"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"status"},"value":{"var":["L:DISPATCH_PHASE","number"]}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"code"},"value":{"local":"cms_code"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"name"},"value":{"local":"cms_name"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"hospital"},"value":{"local":"cms_hospital"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"internal"},"value":{"local":"cms_internal"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"description"},"value":{"local":"cms_description"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"custom"},"value":{"local":"cms_custom"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"start_lat"},"value":{"local":"cms_start_lat"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"start_lon"},"value":{"local":"cms_start_lon"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"scene_lat"},"value":{"local":"cms_scene_lat"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"scene_lon"},"value":{"local":"cms_scene_lon"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"hospital_lat"},"value":{"local":"cms_hosp_lat"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"hospital_lon"},"value":{"local":"cms_hosp_lon"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"accident_lat"},"value":{"local":"cms_accident_lat"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"accident_lon"},"value":{"local":"cms_accident_lon"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"rescue_lat"},"value":{"local":"cms_rescue_lat"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"rescue_lon"},"value":{"local":"cms_rescue_lon"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"sar_lat"},"value":{"local":"cms_sar_lat"}},
+        {"set":{"table":{"static":"Companion_Status_Table"},"key":"sar_lon"},"value":{"local":"cms_sar_lon"}},
+        {"save_table":{"static":"Companion_Status_Table"}}
+    ]}
   ],
   "companion mission propose": [
     {"#comment":"The table becomes the dispatch on offer, replacing one not accepted, with the calls of CUSTOM_MISSION. Nothing is reloaded here: the acceptance goes the normal way (accept_dispatch)."},
