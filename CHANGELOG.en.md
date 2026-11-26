@@ -1,3 +1,7 @@
+## Release 0.997 170.63
+
+- Briefing shown after 5 s with the radio not connected, one briefing opening at loading
+
 ## Release 0.997 170.62
 
 - Companion custom missions: teleport to the start point only at the acceptance of the dispatch, with a dispatcher popup (never, farther than 10 NM, always)

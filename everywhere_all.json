@@ -1,5 +1,5 @@
 {
-"title": "HEMS RANDOM AND EVERYWHERE MISSIONS 0.997 170.62",
+"title": "HEMS RANDOM AND EVERYWHERE MISSIONS 0.997 170.63",
 
 "id": "HEMSRandE",
 
@@ -17,7 +17,7 @@
 
 "macros": {"version check": [
     {"set":{"local":"MISSION_VERSION"},"value":"0.997"},
-    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.62"},
+    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.63"},
     {"#comment":"User request of 2026-10-19: the build number follows the release (DEV_VERSION is the second word of RELEASE_IDENTITY, written by release-workflow, so there is a single place to change) and the type is ALPHA until the mission is stable. BUILD_MAJOR / BUILD_MINOR / BUILD_N (major * 1000 + minor: 169.9 comes before 169.64) are what the update notice compares."},
     {"set":{"local":"DEV_VERSION"},"value":{"string:split":{"local":"RELEASE_IDENTITY"},"delimiter":" ","index":1}},
     {"set":{"local":"DEV_TYPE"},"value":"(ALPHA)"},
@@ -51730,6 +51730,19 @@
     {"set_progressbar":{"min":0,"max":100,"var":["L:LOADSTART","number"]}},
     {"set":{"local":"custom_link_running"},"value":0},
     {"call_macro":"companion mission link start"},
+    {"#comment":"User rule 2026-11-26: with the radio not connected the briefing is shown after 5 s instead of only at the end of the loading; then it is not opened again after the connection (an open menu would be closed to go back to the briefing): one opening command at loading."},
+    {"set":{"local":"briefing_opened_early"},"value":"no"},
+    {"if": {
+      "and": [
+        {"require":{"var":["L:SECOND_DISPATCH_ACCEPTED","number"]},"ne":1},
+        {"require":{"var":["L:CARLS_CONNECTED","number"]},"ne":1},
+        {"require":{"local":"wificonnect"},"ne":"Connected"}
+      ]}, "eq": 1,
+      "then": [
+        {"sleep":5},
+        {"set_briefing_dialog":1},
+        {"set":{"local":"briefing_opened_early"},"value":"yes"}
+    ]},
     {"or":[{"wait_for":{"var":["L:CARLS_CONNECTED","number"]},"ne":0},{"wait_for":{"local":"wificonnect"},"ne":"Disconnected"}],"eq":1},
     {"set_objective_title":"Connecting -DOC-Operation Center","color":"orange"},
     {"set_message":{"text":"Connecting to DOC..."}},
@@ -51739,10 +51752,15 @@
     {"set_objective_title":"-DOC-Operation Center connected!","color":"green"},
     {"call_macro":"UpdateRescueTrack"},
     {"set":{"var":["L:LOADSTART","number"]},"value":90},
-    {"if": {"var":["L:SECOND_DISPATCH_ACCEPTED","number"]}, "ne": 1,
+    {"if": {
+      "and": [
+        {"require":{"var":["L:SECOND_DISPATCH_ACCEPTED","number"]},"ne":1},
+        {"require":{"local":"briefing_opened_early"},"ne":"yes"}
+      ]}, "eq": 1,
       "then": [
         {"set_briefing_dialog":1}
     ]},
+    {"set":{"local":"briefing_opened_early"},"value":"no"},
     {"call_macro":"events creator"},
     {"set":{"local":"speech_bridge_running"},"value":0},
     {"call_macro":"speech bridge start"},
