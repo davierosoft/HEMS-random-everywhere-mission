@@ -137,6 +137,68 @@
         {"set":{"local":"patient_registry_capture_status"},"value":{"text":"FAILED: {0}","params":[{"param":"$ERROR"}]}}
     ]}
   ],
+  "create trace begin": [
+    {"#comment":"User rule 2026-11-27: the exact object of a stalled creation must be readable in a snapshot. Every create_object is between create trace begin and create trace end: a BEGIN row without its DONE row is a creation that did not return. create_waiting holds the last one started."},
+    {"if": {"local":"create_object_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"create_object_log"},"value":{"create_array":0}}
+    ]},
+    {"modify_array":{"local":"create_object_log"},"append":{"create_struct":{"event":"BEGIN","object":{"param":"obj_name"},"title":{"param":"obj_title"},"mission_timer":{"var":["L:MISSION_TIME","number"]},"load":{"var":["L:LOAD","number"]}}}},
+    {"if": {"struct":{"local":"create_object_log"},"path":"length"}, "gt": 300,
+      "then": [
+        {"modify_array":{"local":"create_object_log"},"removeIndex":0}
+    ]},
+    {"set":{"local":"create_waiting"},"value":{"text":"{0} ({1}) since mission time {2}","params":[{"param":"obj_name"},{"param":"obj_title"},{"var":["L:MISSION_TIME","number"]}]}},
+    {"set":{"local":"create_waiting_name"},"value":{"param":"obj_name"}}
+  ],
+  "create trace end": [
+    {"if": {"local":"create_object_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"create_object_log"},"value":{"create_array":0}}
+    ]},
+    {"modify_array":{"local":"create_object_log"},"append":{"create_struct":{"event":"DONE","object":{"param":"obj_name"},"exists":{"has_object":{"param":"obj_name"}},"mission_timer":{"var":["L:MISSION_TIME","number"]},"load":{"var":["L:LOAD","number"]}}}},
+    {"if": {"struct":{"local":"create_object_log"},"path":"length"}, "gt": 300,
+      "then": [
+        {"modify_array":{"local":"create_object_log"},"removeIndex":0}
+    ]},
+    {"if": {"local":"create_waiting_name"}, "eq": {"param":"obj_name"},
+      "then": [
+        {"set":{"local":"create_waiting"},"value":""},
+        {"set":{"local":"create_waiting_name"},"value":""}
+    ]}
+  ],
+  "capture creation and install diagnostics": [
+    {"if": {"local":"create_object_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"create_object_log"},"value":{"create_array":0}}
+    ]},
+    {"set":{"table":{"param":"snapshot_table"},"key":"create_object_log"},"value":{"json:copy":{"local":"create_object_log"}}},
+    {"try": [
+        {"open_table":{"static":"Companion_Install_Table"}},
+        {"if": {"table":{"static":"Companion_Install_Table"},"key":"contract"}, "eq": 1,
+          "then": [
+            {"set":{"table":{"param":"snapshot_table"},"key":"companion_install"},"value":{"table":{"static":"Companion_Install_Table"},"key":"report"}}
+          ],"else": [
+            {"set":{"table":{"param":"snapshot_table"},"key":"companion_install"},"value":"NOT WRITTEN BY THE COMPANION"}
+        ]}
+      ],
+      "catch": [
+        {"set":{"table":{"param":"snapshot_table"},"key":"companion_install"},"value":{"text":"NOT READ: {0}","params":[{"param":"$ERROR"}]}}
+    ]},
+    {"if": {"local":"MISSION_PHASE"}, "eq": 2,
+      "then": [
+        {"if": {
+          "and": [
+            {"require":{"local":"create_waiting"},"ne":null},
+            {"require":{"local":"create_waiting"},"ne":""}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"table":{"param":"snapshot_table"},"key":"probable_cause"},"value":{"text":"PREPARATION: at {0}%, scene {1}, creation not returned: {2}","params":[{"var":["L:LOAD","number"]},{"local":"scene_macro"},{"local":"create_waiting"}]}}
+          ],"else": [
+            {"set":{"table":{"param":"snapshot_table"},"key":"probable_cause"},"value":{"text":"PREPARATION: at {0}%, scene {1}, no creation pending","params":[{"var":["L:LOAD","number"]},{"local":"scene_macro"}]}}
+        ]}
+    ]}
+  ],
   "capture crew movement snapshot": [
     {"if": {"local":"crew_movement_log"}, "eq": null,
       "then": [
@@ -190,7 +252,8 @@
     {"set":{"table":{"param":"snapshot_table"},"key":"ground_ops_watch_log"},"value":{"json:copy":{"local":"ground_ops_watch_log"}}},
     {"call_macro":"sample ground ops state"},
     {"set":{"table":{"param":"snapshot_table"},"key":"ground_ops_state"},"value":{"json:copy":{"local":"ground_ops_state_now"}}},
-    {"set":{"table":{"param":"snapshot_table"},"key":"probable_cause"},"value":{"text":"{0}: {1}","params":[{"local":"ground_ops_reason_code"},{"local":"ground_ops_reason"}]}}
+    {"set":{"table":{"param":"snapshot_table"},"key":"probable_cause"},"value":{"text":"{0}: {1}","params":[{"local":"ground_ops_reason_code"},{"local":"ground_ops_reason"}]}},
+    {"call_macro":"capture creation and install diagnostics","params":{"snapshot_table":{"param":"snapshot_table"}}}
   ],
   "capture automatic snapshot": [
     {"call_macro":"capture diagnostic snapshot","params":{"snapshot_table":{"static":"Debug_Auto_Table"}}},
@@ -252,6 +315,9 @@
     {"set":{"local":"crew_movement_log_error"},"value":null},
     {"set":{"local":"ground_crew_runtime_trace"},"value":{"create_array":0}},
     {"set":{"local":"ground_crew_runtime_trace_sequence"},"value":0},
+    {"set":{"local":"create_object_log"},"value":{"create_array":0}},
+    {"set":{"local":"create_waiting"},"value":""},
+    {"set":{"local":"create_waiting_name"},"value":""},
     {"set":{"local":"ambulance_monitor_log"},"value":{"create_array":0}},
     {"set":{"local":"location_diagnostic_signature"},"value":null},
     {"set":{"local":"location_diagnostic_monitor_active"},"value":"yes"},
@@ -1408,6 +1474,8 @@
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"location_history"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"location_history"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"crew_movement_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"crew_movement_log"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"ground_crew_runtime_trace"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"ground_crew_runtime_trace"}},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"create_object_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"create_object_log"}},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"companion_install"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"companion_install"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"ambulance_monitor_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"ambulance_monitor_log"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"crash_event_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"crash_event_log"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"dispatch_handoff_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"dispatch_handoff_log"}},
@@ -1715,6 +1783,20 @@
                 {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
             ]}
         ]},
+        {"if": {"table":{"static":"Debug_Auto_Table"},"key":"create_object_log"}, "ne": null,
+          "then": [
+            {"if": {"table":{"static":"Debug_Prev_Table"},"key":"create_object_log"}, "eq": null,
+              "then": [
+                {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
+            ]}
+        ]},
+        {"if": {"table":{"static":"Debug_Auto_Table"},"key":"companion_install"}, "ne": null,
+          "then": [
+            {"if": {"table":{"static":"Debug_Prev_Table"},"key":"companion_install"}, "eq": null,
+              "then": [
+                {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
+            ]}
+        ]},
         {"if": {"table":{"static":"Debug_Auto_Table"},"key":"ambulance_monitor_log"}, "ne": null,
           "then": [
             {"if": {"table":{"static":"Debug_Prev_Table"},"key":"ambulance_monitor_log"}, "eq": null,
@@ -1757,7 +1839,7 @@
                 {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
             ]}
         ]},
-        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_keys"},"value":49},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_keys"},"value":51},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_missing"},"value":{"local":"prev_copy_missing"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copied_at"},"value":{"fn":"get_time_string"}},
         {"save_table":{"static":"Debug_Prev_Table"}}

@@ -282,7 +282,7 @@ class Sim {
         this.log.push(['call', name, p]); return true;
       case 'crew members cap': this.locals.CREW_MEMBER_CAP = this.locals.CREW; return true;
       case 'crew presence flags': for (const n of [1, 2, 3, 4, 5]) this.locals[`CREW_PRESENT_${n}`] = this.presence[n]; return true;
-      case 'ground crew runtime trace': case 'trace return to base': case 'crew spawn launch': case 'crew spawn wait': return true;
+      case 'ground crew runtime trace': case 'trace return to base': case 'create trace begin': case 'create trace end': case 'crew spawn launch': case 'crew spawn wait': return true;
       case 'crew spawn failure': throw new Error(`crew spawn failure ${p.crew_name}`);
       case 'Ambulance5': this.objects.add('ambulance5'); this.pos.ambulance5 = [0, 0]; this.log.push(['create', 'ambulance5']); return true;
       case 'Police7': this.objects.add('police7'); this.pos.police7 = [0, 0]; this.log.push(['create', 'police7']); return true;
@@ -294,6 +294,7 @@ class Sim {
     for (const c of list) {
       if (c['#comment']) continue;
       if (c.sleep !== undefined) continue;
+      if (c.set?.param === 'ct_title') continue; // title kept for the creation trace
       if (c.set) {
         const value = this.q(c.value, p);
         if (c.set.local) this.locals[c.set.local] = value;

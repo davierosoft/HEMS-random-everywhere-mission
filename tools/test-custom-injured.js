@@ -192,7 +192,8 @@ const text = (x) => JSON.stringify(x);
 const order = (macro, names) => { let at = -1; for (const n of names) { const i = macro.findIndex((c, k) => k > at && (c.call_macro === n || (c.if && text(c).includes('"call_macro":"' + n + '"')))); assert.ok(i > at, n + ' in order'); at = i; } };
 order(lifecycle.objective2, ['accident demographics sex', 'custom injured assets prepare', 'custom injured demographics sex', 'pathology random engine', 'accident demographics ages', 'custom injured demographics ages', 'Mission dispatch']);
 for (const [macro, n, create] of [['random injured', 1, 'injured_human'], ['random injured2', 2, 'injured_human2'], ['random injured3', 3, 'injured_human3']]) {
-  const body = medical[macro];
+  // the creation trace calls are diagnostics only and are not part of the order checked here
+  const body = medical[macro].filter((c) => !/^create trace /.test(c.call_macro || '') && c.set?.param !== 'ct_title');
   const ci = body.findIndex((c) => c.create_object && c.create_object.name === create);
   assert.ok(ci > 0, macro + ' creates ' + create);
   assert.deepStrictEqual(body[ci].create_object.fallback_title, { local: 'injured' + n + '_fallback' });

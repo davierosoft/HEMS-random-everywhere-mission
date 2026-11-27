@@ -96,6 +96,7 @@ class World {
       if (c['#comment'] !== undefined && Object.keys(c).length === 1) continue;
       if (c.sleep !== undefined) { this.time += Array.isArray(c.sleep) ? c.sleep[0] : c.sleep; if (this.onSleep) this.onSleep(this); if (this.time > (this.horizon ?? 1e9)) throw new Stop(); }
       else if (c.set && c.set.param === 'mutation') { assert.equal(c.value?.function, 'assign'); Object.assign(p[c.value.params[0].param], this.q(c.value.params[1], p)); }
+      else if (c.set?.param === 'ct_title') continue; // title kept for the creation trace
       else if (c.set) {
         const value = this.q(c.value, p);
         if (c.set.local) this.locals[c.set.local] = value;
@@ -141,6 +142,7 @@ class World {
     this.calls.push(c.call_macro);
     let result;
     switch (c.call_macro) {
+      case 'create trace begin': case 'create trace end': return; // creation trace, diagnostics only (2026-11-27)
       case 'ground ops checkpoint': return; // checkpoints are diagnostics only (2026-11-07)
       case 'ground crew runtime trace': this.trace.push(this.interpolate(args.state)); return;
       case 'apply crew lifescore impact':

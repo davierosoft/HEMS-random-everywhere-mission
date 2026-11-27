@@ -1,3 +1,9 @@
+## Release 0.997 170.68
+
+- Release identity 170.68
+- Diagnostics: every object creation is traced, and the diagnostic snapshot carries the creation trace and the installation report written by the Companion (simulator, package states, std-objects comparison)
+- Companion custom missions: shorter dispatcher message (mission number, crash type, scene variant and accident name)
+
 ## Release 0.997 170.67
 
 - Release identity 170.67

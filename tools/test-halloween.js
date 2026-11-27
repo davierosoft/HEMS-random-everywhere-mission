@@ -55,7 +55,8 @@ for (let n = 1; n <= 15; n += 1) {
 // 5. Models: the 30West models need the add-on, so each creation has a fallback, and the decor exists only with the add-on.
 const scene = text(macros['random halloween']);
 for (const list of ['zombiesw', 'zombiesi', 'zombiesd']) {
-  const creations = (scene.match(new RegExp(`\\{"create_object":\\{"name":"z[^"]*","title":\\{"struct":\\{"static":"${list}"\\}[^]*?"location"`, 'g')) || []);
+  // a random title is drawn into ct_title (for the creation trace) and the creation that follows uses it
+  const creations = (scene.match(new RegExp(`\{"set":\{"param":"ct_title"\},"value":\{"struct":\{"static":"${list}"\}[^]*?"create_object":\{"name":"z[^"]*","title":\{"param":"ct_title"\}[^]*?"location"`, 'g')) || []);
   assert.ok(creations.length >= 1, `no creation from ${list}`);
   for (const creation of creations) assert.ok(creation.includes('"fallback_title":"Airbus H145 '), `a ${list} creation has no fallback_title`);
 }

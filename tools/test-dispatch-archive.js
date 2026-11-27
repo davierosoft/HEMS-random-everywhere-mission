@@ -50,8 +50,8 @@ assert.equal(data.Debug_Prev_Table, 'R&E_debug_previous_mission_snapshots', 'the
   assert.ok(copyAt >= 0 && copyAt < commands.findIndex((c) => c.if) && copyAt < commands.findIndex((c) => c.open_table?.static === 'Debug_Auto_Table'), 'the copy runs before any wipe');
   const copy = diagnostics['copy automatic snapshot to previous mission'];
   const keys = collect(copy, (c) => c.set?.table?.static === 'Debug_Prev_Table' && typeof c.set.key === 'string' && c.value?.table?.static === 'Debug_Auto_Table').map((c) => c.set.key);
-  assert.equal(keys.length, 49);
-  assert.equal(new Set(keys).size, 49, 'every key once');
+  assert.equal(keys.length, 51);
+  assert.equal(new Set(keys).size, 51, 'every key once');
   assert.ok(keys.every((key) => collect(copy, (c) => c.value?.table?.static === 'Debug_Auto_Table' && c.value.key === key).length === 1));
   // every key the automatic snapshot macros write is copied
   const written = new Set(collect([diagnostics['capture diagnostic snapshot'], diagnostics['capture automatic snapshot'], diagnostics['start location diagnostics']], (c) => c.set?.table && typeof c.set.key === 'string' && (c.set.table.static === 'Debug_Auto_Table' || c.set.table.param === 'snapshot_table')).map((c) => c.set.key));
@@ -196,7 +196,7 @@ const rows = (n, key) => Array.from({ length: n }, (_, i) => ({ [key]: i }));
   assert.ok(previous, 'the previous mission file is saved');
   const expected = autoTable();
   for (const key of Object.keys(expected)) assert.deepEqual(previous[key], expected[key], key);
-  assert.equal(previous.prev_copy_keys, 49);
+  assert.equal(previous.prev_copy_keys, 51);
   assert.equal(previous.prev_copy_missing, 0, 'every populated key was copied');
   assert.equal(previous.prev_copied_at, '12:00:00');
   assert.equal(h.savedTables.automatic.valid, 'no', 'the automatic table is still wiped');
@@ -217,6 +217,6 @@ const rows = (n, key) => Array.from({ length: n }, (_, i) => ({ [key]: i }));
   assert.equal(first.savedTables.previous, undefined);
   // a copy that fails is visible in the file: one missing-key check per key feeds prev_copy_missing
   const checks = collect(diagnostics['copy automatic snapshot to previous mission'], (c) => c.set?.local === 'prev_copy_missing' && c.value?.add);
-  assert.equal(checks.length, 49, 'every key is verified after the copy');
+  assert.equal(checks.length, 51, 'every key is verified after the copy');
 }
 console.log('Dispatch archive PASS: persistent multi-dispatch file, first-dispatch reset only, archive before wipe, bounded history and the previous mission snapshot copy. HPG/MSFS PENDING.');
