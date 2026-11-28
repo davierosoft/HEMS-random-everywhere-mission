@@ -1,3 +1,7 @@
+## Release 0.997 170.69
+
+- Start button renamed to Single Player/ Companion-multi, selection messages updated
+
 ## Release 0.997 170.68
 
 - Release identity 170.68
