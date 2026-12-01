@@ -496,7 +496,7 @@
         {"text":"EMERGENCY DF | {0} | RX {1} m","color":"gray","params":[{"local":"CARLS_DF_REFERENCE_STATUS"},{"local":"DF_EMERGENCY_RX_RANGE_M"}],"show_condition":{"and":[{"require":{"local":"debug_page_section"},"eq":"GUIDANCE"},{"require":{"local":"DF_EMERGENCY_RX_RANGE_M"},"ne":null}],"eq":1}},
         {"image":"bar","show_condition":{"require":{"local":"debug_page_section"},"eq":"GUIDANCE"}},
         {"text":"WHO LOAD PATIENT {3}, DEBOARD {0}, DESTPRST {1}, AMBULANCE {2}","params":[{"var":["L:DEBOARD","number"]},{"local":"DESTPRST"},{"var":["L:AMBULANCE","number"]},{"local":"whobringpatient"}],"show_condition":{"require":{"local":"debug_page_section"},"eq":"GROUND"},"color":"gray"},
-        {"buttonbar":[{"title":"random pathology","commands":[{"call_macro":"pathology random engine"}]},{"title":"Stop escaping crew","commands":[{"if":{"has_object":"hoist_crew"},"eq":1,"then":[{"set":{"object":"hoist_crew","var":"WP INDEX"},"value":0},{"set":{"object":"hoist_crew","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"hoist_creww"},"eq":1,"then":[{"set":{"object":"hoist_creww","var":"WP INDEX"},"value":0},{"set":{"object":"hoist_creww","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"pax1"},"eq":1,"then":[{"set":{"object":"pax1","var":"WP INDEX"},"value":0},{"set":{"object":"pax1","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"pax3"},"eq":1,"then":[{"set":{"object":"pax3","var":"WP INDEX"},"value":0},{"set":{"object":"pax3","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"fire_guard"},"eq":1,"then":[{"set":{"object":"fire_guard","var":"WP INDEX"},"value":0},{"set":{"object":"fire_guard","var":"VELOCITY Z"},"value":0}]}]},{"title":"Reset second dispatch","select_condition":{"require":{"local":"SECOND_DISPATCH"},"ne":0},"commands":[{"set":{"local":"SECOND_DISPATCH"},"value":0}]}],"show_condition":{"and":[{"require":{"local":"debug_page_section"},"eq":"GROUND"},{"require":{"local":"MISSION_PHASE"},"lt":9}],"eq":1}},
+        {"buttonbar":[{"title":"random pathology","commands":[{"call_macro":"pathology random engine"}]},{"title":"Stop escaping crew","commands":[{"if":{"has_object":"hoist_crew"},"eq":1,"then":[{"set":{"object":"hoist_crew","var":"WP INDEX"},"value":0},{"set":{"object":"hoist_crew","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"hoist_creww"},"eq":1,"then":[{"set":{"object":"hoist_creww","var":"WP INDEX"},"value":0},{"set":{"object":"hoist_creww","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"pax1"},"eq":1,"then":[{"set":{"object":"pax1","var":"WP INDEX"},"value":0},{"set":{"object":"pax1","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"pax3"},"eq":1,"then":[{"set":{"object":"pax3","var":"WP INDEX"},"value":0},{"set":{"object":"pax3","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"jolly"},"eq":1,"then":[{"set":{"object":"jolly","var":"WP INDEX"},"value":0},{"set":{"object":"jolly","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"hpax1"},"eq":1,"then":[{"set":{"object":"hpax1","var":"WP INDEX"},"value":0},{"set":{"object":"hpax1","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"fire_guard"},"eq":1,"then":[{"set":{"object":"fire_guard","var":"WP INDEX"},"value":0},{"set":{"object":"fire_guard","var":"VELOCITY Z"},"value":0}]}]},{"title":"Reset second dispatch","select_condition":{"require":{"local":"SECOND_DISPATCH"},"ne":0},"commands":[{"set":{"local":"SECOND_DISPATCH"},"value":0}]}],"show_condition":{"and":[{"require":{"local":"debug_page_section"},"eq":"GROUND"},{"require":{"local":"MISSION_PHASE"},"lt":9}],"eq":1}},
         {"text":"In case of lost crew or crew locked, or in case of circling crew, adjust this slider:{0},(default 500). Reduction should help","params":[{"var":["L:DEBUG_OBJMAN_TURN_SPEED","number"]}],"show_condition":{"require":{"local":"debug_page_section"},"eq":"GROUND"},"color":"orange"},
         {"slider":{"min":200,"max":900,"global":"DEBUG_OBJMAN_TURN_SPEED","commands":[{"set":{"var":["L:DEBUG_OBJMAN_TURN_SPEED","number"]},"value":{"global":"DEBUG_OBJMAN_TURN_SPEED"}}]},"show_condition":{"require":{"local":"debug_page_section"},"eq":"GROUND"}},
         {"image":"bar","show_condition":{"require":{"local":"debug_page_section"},"eq":"GROUND"}},
@@ -1010,7 +1010,15 @@
         ]},
         {"create_event_handler": "MISSION_RADIO_CARLS_R2",
           "commands": [
-            {"set":{"var":["L:CARLS_PAGE","number"]},"value":5}
+            {"if": {
+              "and": [
+                {"require":{"var":["L:CARLS_CONNECTED","number"]},"eq":1},
+                {"require":{"local":"mpl_alive"},"eq":1},
+                {"require":{"global":"GRPIDX"},"gte":0}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"var":["L:CARLS_PAGE","number"]},"value":5}
+            ]}
         ]},
         {"create_event_handler": "MISSION_RADIO_CARLS_R3",
           "commands": [
@@ -1053,6 +1061,42 @@
           "commands": []
         }
     ]},
+    {"if": {"var":["L:CARLS_PAGE","number"]}, "eq": 5,
+      "then": [
+        {"create_event_handler": "MISSION_RADIO_CARLS_LEFT",
+          "commands": [
+            {"set":{"var":["L:CARLS_PAGE","number"]},"value":0}
+        ]},
+        {"create_event_handler": "MISSION_RADIO_CARLS_L1",
+          "commands": [
+            {"set":{"var":["L:CARLS_PAGE","number"]},"value":0}
+        ]},
+        {"create_event_handler": "MISSION_RADIO_CARLS_L2",
+          "commands": []
+        },
+        {"create_event_handler": "MISSION_RADIO_CARLS_L3",
+          "commands": []
+        },
+        {"create_event_handler": "MISSION_RADIO_CARLS_R1",
+          "commands": []
+        },
+        {"create_event_handler": "MISSION_RADIO_CARLS_R2",
+          "commands": [
+            {"if": {"local":"mpl_state"}, "eq": 1,
+              "then": [
+                {"set":{"local":"cr_want"},"value":0}
+              ],"else": [
+                {"set":{"local":"cr_want"},"value":{"add":[{"global":"GRPIDX"},1]}}
+            ]},
+            {"call_macro":"carls room request"}
+        ]},
+        {"create_event_handler": "MISSION_RADIO_CARLS_R3",
+          "commands": []
+        },
+        {"create_event_handler": "MISSION_RADIO_CARLS_RIGHT",
+          "commands": []
+        }
+    ]},
     {"if": {"var":["L:CARLS_PAGE","number"]}, "eq": 4,
       "then": [
         {"create_event_handler": "MISSION_RADIO_CARLS_LEFT",
@@ -1080,9 +1124,25 @@
         },
         {"create_event_handler": "MISSION_RADIO_CARLS_RIGHT",
           "commands": [
-            {"set":{"global":"GRPNAME"},"value":{"struct":{"static":"GRPID"},"index":{"var":["L:CARLS_LIST_SELECTED_INDEX","number"]}}},
-            {"set":{"global":"GRPNUM"},"value":{"struct":{"static":"GRPN"},"index":{"var":["L:CARLS_LIST_SELECTED_INDEX","number"]}}},
-            {"set":{"global":"GRPIDX"},"value":{"var":["L:CARLS_LIST_SELECTED_INDEX","number"]}},
+            {"#comment":"Rows 0 to 14 are the fixed groups, the following ones the saved rooms in order. Choosing another channel while online leaves the room: MPL joins again."},
+            {"set":{"local":"cr_row"},"value":{"var":["L:CARLS_LIST_SELECTED_INDEX","number"]}},
+            {"if": {"local":"cr_row"}, "lt": 15,
+              "then": [
+                {"set":{"local":"cr_channel"},"value":{"add":[{"local":"cr_row"},1]}}
+              ],"else": [
+                {"set":{"local":"cr_room"},"value":{"struct":{"local":"carls_rooms"},"index":{"subtract":[{"local":"cr_row"},15]}}},
+                {"set":{"local":"cr_channel"},"value":{"struct":{"local":"cr_room"},"path":"number"}}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"mpl_state"},"eq":1},
+                {"require":{"var":["L:HMC_ROOM_CARLS","number"]},"ne":{"local":"cr_channel"}}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"cr_want"},"value":0},
+                {"call_macro":"carls room request"}
+            ]},
+            {"call_macro":"carls room select"},
             {"call_macro":"voice dispatcher publish"},
             {"set":{"var":["L:CARLS_PAGE","number"]},"value":0}
         ]}

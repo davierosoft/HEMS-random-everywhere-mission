@@ -1,4 +1,13 @@
 {"companion mission link start": [
+    {"if": {"local":"mpl_link_running"}, "ne": 1,
+      "then": [
+        {"set":{"local":"mpl_link_running"},"value":1},
+        {"set":{"local":"carls_room_count"},"value":0},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"companion room link loop"}
+        ]}}
+    ]},
     {"#comment":"Started by objective1 at every load, before the wait for the CARLS link. After the reload of an accepted custom second dispatch the scene objects and vehicles are started again (their threads end with the reload)."},
     {"set":{"local":"companion_dispatch_held"},"value":0},
     {"set":{"local":"companion_resveh"},"value":0},
@@ -842,6 +851,206 @@
     {"if": {"struct":{"local":"cam_entry"},"path":"live"}, "eq": 1,
       "then": [
         {"set":{"local":"cam_route"},"value":{"struct":{"local":"cam_entry"},"path":"waypoint"}}
+    ]}
+  ],
+  "carls home connected": [
+    {"#comment":"Home page of a connected CARLS. MPL (multiplayer) shows only while the Companion answers and a channel is selected; Online while the Companion is in a room."},
+    {"if": {
+      "and": [
+        {"require":{"local":"mpl_alive"},"eq":1},
+        {"require":{"global":"GRPIDX"},"gte":0}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {"local":"mpl_state"}, "eq": 1,
+          "then": [
+            {"set_carls_radio":{"LSK":["DF","STS","MSG"],"RSK":["GRP","MPL","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],["&nbsp;","Online"]]}}
+          ],"else": [
+            {"set_carls_radio":{"LSK":["DF","STS","MSG"],"RSK":["GRP","MPL","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],["&nbsp;","Connected "]]}}
+        ]}
+      ],"else": [
+        {"set_carls_radio":{"LSK":["DF","STS","MSG"],"RSK":["GRP","","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],["&nbsp;","Connected "]]}}
+    ]}
+  ],
+  "carls room screen": [
+    {"#comment":"The MPL page: the notice with OK while offline, EXT while online. At most 16 characters a line."},
+    {"if": {"local":"mpl_state"}, "eq": 1,
+      "then": [
+        {"set_carls_radio":{"LSK":["RTN","",""],"RSK":["","EXT",""],"Items":[["ONLINE",{"text":"{0}","params":[{"global":"GRPNAME"}]}],[{"text":"Users: {0}","params":[{"local":"mpl_users"}]},"&nbsp;"],["PUSH EXT","TO LEAVE"]]}}
+      ],"else": [
+        {"if": {"global":"GRPIDX"}, "gte": 15,
+          "then": [
+            {"set_carls_radio":{"LSK":["RTN","",""],"RSK":["","OK",""],"Items":[["PRIVATE ROOM","Server sees your"],["IP. Users see","nick, position"],["and mission","PUSH OK"]]}}
+          ],"else": [
+            {"set_carls_radio":{"LSK":["RTN","",""],"RSK":["","OK",""],"Items":[["PUBLIC CHANNEL","Server sees your"],["IP. Users see","nick, position"],["and mission","PUSH OK"]]}}
+        ]}
+    ]}
+  ],
+  "carls room request": [
+    {"#comment":"Asks the Companion to join the room cr_want (channel number 1 to 30) or to leave (0)."},
+    {"set":{"local":"mpl_req_seq"},"value":{"add":[{"local":"mpl_req_seq"},1]}},
+    {"set":{"var":["L:HMC_ROOM_REQ","number"]},"value":{"local":"cr_want"}},
+    {"set":{"var":["L:HMC_ROOM_SEQ","number"]},"value":{"local":"mpl_req_seq"}}
+  ],
+  "carls room names": [
+    {"#comment":"Saved rooms of the Companion (table R&E_companion_rooms: contract 1, count, rooms of number, name, spoken), kept in order in carls_rooms."},
+    {"open_table":{"static":"Companion_Rooms_Table"}},
+    {"if": {"table":{"static":"Companion_Rooms_Table"},"key":"contract"}, "eq": 1,
+      "then": [
+        {"set":{"local":"carls_rooms"},"value":{"table":{"static":"Companion_Rooms_Table"},"key":"rooms"}},
+        {"set":{"local":"carls_room_count"},"value":{"struct":{"local":"carls_rooms"},"path":"length"}}
+    ]}
+  ],
+  "companion room link loop": [
+    {"#comment":"Multiplayer from the CARLS (contract in the Companion docs/LIVE-MAP.md). The Companion changes L:HMC_ROOM_BEAT every second and gives L:HMC_ROOM_STATE (1 in a room), L:HMC_ROOM_CHANNEL, L:HMC_ROOM_USERS and L:HMC_ROOM_LIST; the mission gives L:HMC_ROOM_CARLS (selected channel) and the requests L:HMC_ROOM_SEQ with L:HMC_ROOM_REQ. Ten rounds without a new beat: no Companion. Groups saved before MPL ONLINE was removed are moved to their new number."},
+    {"if": {"global":"GRPNAME"}, "eq": "MPL ONLINE",
+      "then": [
+        {"set":{"global":"GRPNAME"},"value":"DRF DSPTCH"},
+        {"set":{"global":"GRPNUM"},"value":"CH 01"},
+        {"set":{"global":"GRPIDX"},"value":0}
+    ]},
+    {"if": {"global":"GRPNAME"}, "eq": "FLORIAN CT",
+      "then": [
+        {"set":{"global":"GRPNUM"},"value":"CH 12"},
+        {"set":{"global":"GRPIDX"},"value":11}
+    ]},
+    {"set":{"local":"mpl_alive"},"value":0},
+    {"set":{"local":"mpl_state"},"value":0},
+    {"set":{"local":"mpl_users"},"value":0},
+    {"set":{"local":"mpl_quiet"},"value":10},
+    {"set":{"local":"mpl_list"},"value":0},
+    {"set":{"local":"mpl_followed"},"value":0},
+    {"set":{"local":"mpl_radio"},"value":0},
+    {"set":{"local":"mpl_sig"},"value":""},
+    {"set":{"local":"mpl_beat"},"value":{"var":["L:HMC_ROOM_BEAT","number"]}},
+    {"set":{"local":"mpl_req_seq"},"value":{"var":["L:HMC_ROOM_SEQ","number"]}},
+    {"while": {"local":"mpl_link_running"}, "eq": 1,
+      "do": [
+        {"if": {"var":["L:HMC_ROOM_BEAT","number"]}, "ne": {"local":"mpl_beat"},
+          "then": [
+            {"set":{"local":"mpl_beat"},"value":{"var":["L:HMC_ROOM_BEAT","number"]}},
+            {"set":{"local":"mpl_quiet"},"value":0}
+          ],"else": [
+            {"if": {"local":"mpl_quiet"}, "lt": 10,
+              "then": [
+                {"set":{"local":"mpl_quiet"},"value":{"add":[{"local":"mpl_quiet"},1]}}
+            ]}
+        ]},
+        {"if": {"local":"mpl_quiet"}, "lt": 10,
+          "then": [
+            {"set":{"local":"mpl_alive"},"value":1},
+            {"set":{"local":"mpl_state"},"value":{"var":["L:HMC_ROOM_STATE","number"]}},
+            {"set":{"local":"mpl_users"},"value":{"var":["L:HMC_ROOM_USERS","number"]}}
+          ],"else": [
+            {"set":{"local":"mpl_alive"},"value":0},
+            {"set":{"local":"mpl_state"},"value":0},
+            {"set":{"local":"mpl_list"},"value":0},
+            {"set":{"local":"mpl_followed"},"value":0}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"mpl_alive"},"eq":1},
+            {"require":{"var":["L:HMC_ROOM_LIST","number"]},"ne":{"local":"mpl_list"}}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"mpl_list"},"value":{"var":["L:HMC_ROOM_LIST","number"]}},
+            {"try": [
+                {"call_macro":"carls room names"}
+              ],
+              "catch": [
+                {"set":{"local":"mpl_error"},"value":{"param":"$ERROR"}}
+            ]}
+        ]},
+        {"#comment":"A room chosen on the Companion or the tablet is shown on the CARLS, once for each change."},
+        {"if": {"local":"mpl_state"}, "eq": 1,
+          "then": [
+            {"if": {"var":["L:HMC_ROOM_CHANNEL","number"]}, "ne": {"local":"mpl_followed"},
+              "then": [
+                {"set":{"local":"mpl_followed"},"value":{"var":["L:HMC_ROOM_CHANNEL","number"]}},
+                {"if": {"local":"mpl_followed"}, "gt": 0,
+                  "then": [
+                    {"set":{"local":"cr_channel"},"value":{"local":"mpl_followed"}},
+                    {"call_macro":"carls room select"},
+                    {"call_macro":"voice dispatcher publish"}
+                ]}
+            ]}
+          ],"else": [
+            {"set":{"local":"mpl_followed"},"value":0}
+        ]},
+        {"#comment":"Hang up or radio off: a CARLS that was connected leaves the room."},
+        {"if": {"var":["L:CARLS_CONNECTED","number"]}, "eq": 1,
+          "then": [
+            {"set":{"local":"mpl_radio"},"value":1}
+          ],"else": [
+            {"if": {"var":["L:CARLS_CONNECTED","number"]}, "eq": 0,
+              "then": [
+                {"if": {
+                  "and": [
+                    {"require":{"local":"mpl_radio"},"eq":1},
+                    {"require":{"local":"mpl_state"},"eq":1}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"cr_want"},"value":0},
+                    {"call_macro":"carls room request"}
+                ]},
+                {"set":{"local":"mpl_radio"},"value":0}
+            ]}
+        ]},
+        {"if": {"global":"GRPIDX"}, "gte": 0,
+          "then": [
+            {"set":{"var":["L:HMC_ROOM_CARLS","number"]},"value":{"add":[{"global":"GRPIDX"},1]}}
+          ],"else": [
+            {"set":{"var":["L:HMC_ROOM_CARLS","number"]},"value":0}
+        ]},
+        {"#comment":"Home and MPL page are drawn again only when what they show changes."},
+        {"set":{"local":"mpl_now"},"value":{"text":"{0} {1} {2} {3} {4}","params":[{"local":"mpl_alive"},{"local":"mpl_state"},{"local":"mpl_users"},{"global":"GRPNUM"},{"var":["L:CARLS_PAGE","number"]}]}},
+        {"if": {"local":"mpl_now"}, "ne": {"local":"mpl_sig"},
+          "then": [
+            {"set":{"local":"mpl_sig"},"value":{"local":"mpl_now"}},
+            {"if": {"var":["L:CARLS_CONNECTED","number"]}, "eq": 1,
+              "then": [
+                {"if": {"var":["L:CARLS_PAGE","number"]}, "eq": 0,
+                  "then": [
+                    {"call_macro":"CARLS buttons"},
+                    {"call_macro":"carls home connected"}
+                ]},
+                {"if": {"var":["L:CARLS_PAGE","number"]}, "eq": 5,
+                  "then": [
+                    {"if": {"local":"mpl_alive"}, "eq": 1,
+                      "then": [
+                        {"call_macro":"CARLS buttons"},
+                        {"call_macro":"carls room screen"}
+                      ],"else": [
+                        {"set":{"var":["L:CARLS_PAGE","number"]},"value":0}
+                    ]}
+                ]}
+            ]}
+        ]},
+        {"sleep":0.5}
+    ]}
+  ],
+  "carls room select": [
+    {"#comment":"Selects on the CARLS the channel cr_channel: 1 to 15 a fixed group, 16 to 30 a saved room of carls_rooms."},
+    {"if": {"local":"cr_channel"}, "lte": 15,
+      "then": [
+        {"set":{"local":"cr_index"},"value":{"subtract":[{"local":"cr_channel"},1]}},
+        {"set":{"global":"GRPNAME"},"value":{"struct":{"static":"GRPID"},"index":{"local":"cr_index"}}},
+        {"set":{"global":"GRPNUM"},"value":{"struct":{"static":"GRPN"},"index":{"local":"cr_index"}}},
+        {"set":{"global":"GRPIDX"},"value":{"local":"cr_index"}}
+      ],"else": [
+        {"set":{"local":"cr_k"},"value":0},
+        {"while": {"local":"cr_k"}, "lt": {"local":"carls_room_count"},
+          "do": [
+            {"set":{"local":"cr_room"},"value":{"struct":{"local":"carls_rooms"},"index":{"local":"cr_k"}}},
+            {"if": {"struct":{"local":"cr_room"},"path":"number"}, "eq": {"local":"cr_channel"},
+              "then": [
+                {"set":{"global":"GRPNAME"},"value":{"struct":{"local":"cr_room"},"path":"name"}},
+                {"set":{"global":"GRPNUM"},"value":{"struct":{"local":"cr_room"},"path":"channel"}},
+                {"set":{"global":"GRPSPOKEN"},"value":{"struct":{"local":"cr_room"},"path":"spoken"}},
+                {"set":{"global":"GRPIDX"},"value":{"subtract":[{"local":"cr_channel"},1]}}
+            ]},
+            {"call_macro":"loop yield"},
+            {"set":{"local":"cr_k"},"value":{"add":[{"local":"cr_k"},1]}}
+        ]}
     ]}
   ]
 }

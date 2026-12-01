@@ -1,3 +1,14 @@
+## Release 0.997 170.71
+
+- Actor roster diagnostics (every person and object an operation can wait for, sampled with gates), STOP ESCAPING CREW lists the heli rescuer and the second crew, heli rescuer walk position samples
+- Actor roster diagnostics (every person and object an operation can wait for, sampled with gates), STOP ESCAPING CREW lists the heli rescuer and the second crew, heli rescuer walk position samples
+- Actor roster diagnostics (every person and object an operation can wait for, sampled with gates), STOP ESCAPING CREW lists the heli rescuer and the second crew, heli rescuer walk position samples
+
+## Release 0.997 170.70
+
+- CARLS multiplayer channels, saved rooms and MPL key
+- CARLS multiplayer channels, saved rooms and MPL key
+
 ## Release 0.997 170.69
 
 - Start button renamed to Single Player/ Companion-multi, selection messages updated

@@ -55,6 +55,8 @@ class HpgRegistry {
     if (q['json:stringify']) return JSON.stringify(this.query(q['json:stringify'], p));
     if (q.static) {
       if (q.static === 'Debug_Table') return 'Andrews_debug_snapshots';
+      // Actor roster data lists (diagnostics): no scene objects exist in the harness, so they iterate empty.
+      if (q.static === 'roster_walkers' || q.static === 'roster_things') return [];
       assert.match(q.static, /^Mission_Save_Slot[0-3]$/, `Unexpected static table ${q.static}`);
       return q.static;
     }

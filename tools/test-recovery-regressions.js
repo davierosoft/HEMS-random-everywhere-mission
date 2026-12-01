@@ -175,6 +175,8 @@ class Diagnostics extends Live {
   query(q, p) {
     if (q?.static === 'Debug_Auto_Table') return 'automatic';
     if (q?.static === 'Debug_Prev_Table') return 'previous';
+    // The actor roster lists (data tables) are empty here: no scene objects exist in this harness.
+    if (q?.static === 'roster_walkers' || q?.static === 'roster_things') return [];
     if (q?.fn === 'get_time_string') return '12:00:00';
     // A bare location reference is only meaningful as the value of an LVAR write (see commands below).
     if (q?.location && q.var === undefined && Object.keys(q).length === 1) return this.locations[q.location];

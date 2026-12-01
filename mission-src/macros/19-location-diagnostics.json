@@ -250,6 +250,14 @@
         {"set":{"local":"ground_ops_watch_log"},"value":{"create_array":0}}
     ]},
     {"set":{"table":{"param":"snapshot_table"},"key":"ground_ops_watch_log"},"value":{"json:copy":{"local":"ground_ops_watch_log"}}},
+    {"if": {"local":"actor_roster_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"actor_roster_log"},"value":{"create_array":0}}
+    ]},
+    {"set":{"table":{"param":"snapshot_table"},"key":"actor_roster_log"},"value":{"json:copy":{"local":"actor_roster_log"}}},
+    {"call_macro":"actor roster sample"},
+    {"set":{"table":{"param":"snapshot_table"},"key":"actor_roster_now"},"value":{"local":"actor_roster_now"}},
+    {"set":{"table":{"param":"snapshot_table"},"key":"actor_roster_env"},"value":{"local":"actor_roster_env"}},
     {"call_macro":"sample ground ops state"},
     {"set":{"table":{"param":"snapshot_table"},"key":"ground_ops_state"},"value":{"json:copy":{"local":"ground_ops_state_now"}}},
     {"set":{"table":{"param":"snapshot_table"},"key":"probable_cause"},"value":{"text":"{0}: {1}","params":[{"local":"ground_ops_reason_code"},{"local":"ground_ops_reason"}]}},
@@ -1239,6 +1247,135 @@
       }
     }
   ],
+  "actor roster probe": [
+    {"#comment":"Report Piperdriver 2026-12-01 (mission 45, the heli rescuer jolly walked 1865 m away and no diagnostic showed where): read-only probe of one scene object (param actor, the object name; param walker 1 for people, 0 for vehicles and things). Result: empty text when the object does not exist, else one compact text: distances in metres to the aircraft (ac), the landing spot (ls) and the accident location (acc), velocity x/y/z in m/s (v), the VAR 1 state (s), the WP INDEX (wp) and the word FAR when a person is more than 200 m from the landing spot. A FAR person also sets the local actor_roster_far_hit to 1. Nothing is written to the object; every read is guarded, -1 is a missing value and -2 a failed read."},
+    {"set":{"param":"arp_out"},"value":""},
+    {"if": {"has_object":{"param":"actor"}}, "eq": 1,
+      "then": [
+        {"set":{"param":"arp_ac"},"value":-1},
+        {"set":{"param":"arp_ls"},"value":-1},
+        {"set":{"param":"arp_acc"},"value":-1},
+        {"set":{"param":"arp_vx"},"value":-1},
+        {"set":{"param":"arp_vy"},"value":-1},
+        {"set":{"param":"arp_vz"},"value":-1},
+        {"set":{"param":"arp_v1"},"value":-1},
+        {"set":{"param":"arp_wp"},"value":-1},
+        {"set":{"param":"arp_far"},"value":""},
+        {"try": [
+            {"set":{"param":"arp_ac"},"value":{"round":{"object":{"param":"actor"},"var":"distance:m"},"to":0}}
+          ],
+          "catch": [
+            {"set":{"param":"arp_ac"},"value":-2}
+        ]},
+        {"try": [
+            {"set":{"param":"arp_ls"},"value":{"round":{"location":"landing_spot","var":"distance:m","to":{"param":"actor"}},"to":0}}
+          ],
+          "catch": [
+            {"set":{"param":"arp_ls"},"value":-2}
+        ]},
+        {"try": [
+            {"set":{"param":"arp_acc"},"value":{"round":{"location":"accident_location","var":"distance:m","to":{"param":"actor"}},"to":0}}
+          ],
+          "catch": [
+            {"set":{"param":"arp_acc"},"value":-2}
+        ]},
+        {"try": [
+            {"set":{"param":"arp_vx"},"value":{"round":{"object":{"param":"actor"},"var":"VELOCITY X"},"to":1}},
+            {"set":{"param":"arp_vy"},"value":{"round":{"object":{"param":"actor"},"var":"VELOCITY Y"},"to":1}},
+            {"set":{"param":"arp_vz"},"value":{"round":{"object":{"param":"actor"},"var":"VELOCITY Z"},"to":1}}
+          ],
+          "catch": [
+            {"set":{"param":"arp_vx"},"value":-2}
+        ]},
+        {"try": [
+            {"set":{"param":"arp_v1"},"value":{"object":{"param":"actor"},"var":"VAR 1"}}
+          ],
+          "catch": [
+            {"set":{"param":"arp_v1"},"value":-2}
+        ]},
+        {"try": [
+            {"set":{"param":"arp_wp"},"value":{"object":{"param":"actor"},"var":"WP INDEX"}}
+          ],
+          "catch": [
+            {"set":{"param":"arp_wp"},"value":-2}
+        ]},
+        {"if": {"param":"walker"}, "eq": 1,
+          "then": [
+            {"if": {"param":"arp_ls"}, "gt": 200,
+              "then": [
+                {"set":{"param":"arp_far"},"value":" FAR"},
+                {"set":{"local":"actor_roster_far_hit"},"value":1}
+            ]}
+        ]},
+        {"set":{"param":"arp_out"},"value":{"text":"{0}: ac {1} ls {2} acc {3} v {4}/{5}/{6} s {7} wp {8}{9}","params":[{"param":"actor"},{"param":"arp_ac"},{"param":"arp_ls"},{"param":"arp_acc"},{"param":"arp_vx"},{"param":"arp_vy"},{"param":"arp_vz"},{"param":"arp_v1"},{"param":"arp_wp"},{"param":"arp_far"}]}}
+    ]},
+    {"return":{"param":"arp_out"}}
+  ],
+  "actor roster sample": [
+    {"#comment":"Report Piperdriver 2026-12-01: samples every person and object that a ground operation can wait for or that can wander off (the data lists roster_walkers and roster_things) and the gates the operations wait on. Result in the locals actor_roster_now (the existing ones, one compact text each, see actor roster probe), actor_roster_count, actor_roster_far_hit (1 when a person is more than 200 m from the landing spot) and actor_roster_env (aircraft, hoist, crew and patient gates in one text). Read-only."},
+    {"set":{"local":"actor_roster_now"},"value":""},
+    {"set":{"local":"actor_roster_count"},"value":0},
+    {"set":{"local":"actor_roster_far_hit"},"value":0},
+    {"for_each": {"static":"roster_walkers"},
+      "do": [
+        {"call_macro":"actor roster probe","params":{"actor":{"param":"$item"},"walker":1},"result":"arp_text"},
+        {"if": {"param":"arp_text"}, "ne": "",
+          "then": [
+            {"set":{"local":"actor_roster_now"},"value":{"text":"{0}{1} | ","params":[{"local":"actor_roster_now"},{"param":"arp_text"}]}},
+            {"set":{"local":"actor_roster_count"},"value":{"add":[{"local":"actor_roster_count"},1]}}
+        ]},
+        {"sleep":0.002}
+    ]},
+    {"for_each": {"static":"roster_things"},
+      "do": [
+        {"call_macro":"actor roster probe","params":{"actor":{"param":"$item"},"walker":0},"result":"arp_text"},
+        {"if": {"param":"arp_text"}, "ne": "",
+          "then": [
+            {"set":{"local":"actor_roster_now"},"value":{"text":"{0}{1} | ","params":[{"local":"actor_roster_now"},{"param":"arp_text"}]}},
+            {"set":{"local":"actor_roster_count"},"value":{"add":[{"local":"actor_roster_count"},1]}}
+        ]},
+        {"sleep":0.002}
+    ]},
+    {"set":{"local":"actor_roster_env"},"value":{"text":"phase {0} step {1} hold {2} holdambu {3} holdhoisted {4} pax_hoist {5} hoist_out {6} hoisted {7} deboard {8} ambulance {9} stretcherfull {10} onground {11} radio_ft {12} gs_kt {13} rotor {14} hr_lock {15} hr_boarded {16} abort {17} crewarrived {18} visitended {19} visit_object {20} who {21}","params":[{"local":"MISSION_PHASE"},{"var":["L:STEP","number"]},{"var":["L:HOLD","number"]},{"var":["L:HOLDAMBU","number"]},{"local":"HOLDHOISTED"},{"var":["L:PAX_HOIST","number"]},{"local":"HOIST_OUT"},{"var":["L:HOISTED","number"]},{"var":["L:DEBOARD","number"]},{"var":["L:AMBULANCE","number"]},{"var":["L:AMBUSTRETCHERFULL","number"]},{"var":["SIM ON GROUND","bool"]},{"round":{"var":["RADIO HEIGHT","feet"]},"to":0},{"round":{"var":["GPS GROUND SPEED","knots"]},"to":0},{"round":{"var":["L:{local:HXX}_SDK_ROTOR_RPM","number"]},"to":0},{"local":"HR_HOISTING_LOCK"},{"local":"HELIRESCUER_BOARDED"},{"local":"CREW_OPS_ABORT"},{"local":"crewarrived"},{"local":"crewvisitended"},{"local":"HEMS_VISIT_OBJECT"},{"local":"whobringpatient"}]}}
+  ],
+  "actor roster record": [
+    {"#comment":"Appends one row (time, phase, number of objects found, far flag, gates, the compact actor texts) to the local actor_roster_log, kept to the last 120 rows. The snapshot key actor_roster_log (and actor_roster_now / actor_roster_env, sampled again at the moment of the snapshot) tells which person or object moved, stood still or was missing while an operation waited."},
+    {"if": {"local":"actor_roster_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"actor_roster_log"},"value":{"create_array":0}}
+    ]},
+    {"call_macro":"actor roster sample"},
+    {"modify_array":{"local":"actor_roster_log"},"append":{"create_struct":{"t":{"var":["L:MISSION_TIME","number"]},"pc":{"fn":"get_time_string"},"phase":{"local":"MISSION_PHASE"},"count":{"local":"actor_roster_count"},"far":{"local":"actor_roster_far_hit"},"env":{"local":"actor_roster_env"},"actors":{"local":"actor_roster_now"}}}},
+    {"if": {"struct":{"local":"actor_roster_log"},"path":"length"}, "gt": 120,
+      "then": [
+        {"set":{"local":"ring_trim_cap"},"value":120},
+        {"set":{"local":"ring_trim_src"},"value":{"local":"actor_roster_log"}},
+        {"call_macro":"ring trim"},
+        {"set":{"local":"actor_roster_log"},"value":{"local":"ring_trim_src"}}
+    ]}
+  ],
+  "actor roster watch start": [
+    {"#comment":"Starts the actor roster watcher (one thread per call, a newer call retires the older one): every 15 s (30 s with the basic log) it records the roster until the dispatch ends. Called by ground ops watch start."},
+    {"if": {"local":"actor_roster_generation"}, "eq": null,
+      "then": [
+        {"set":{"local":"actor_roster_generation"},"value":0}
+    ]},
+    {"set":{"local":"actor_roster_generation"},"value":{"add":[{"local":"actor_roster_generation"},1]}},
+    {"create_thread": {
+      "commands": [
+        {"set":{"param":"generation"},"value":{"local":"actor_roster_generation"}},
+        {"while": {
+          "and": [
+            {"require":{"param":"generation"},"eq":{"local":"actor_roster_generation"}},
+            {"require":{"var":["L:DISPATCH_ENDED","number"]},"eq":0}
+          ]}, "eq": 1,
+          "do": [
+            {"call_macro":"actor roster record"},
+            {"set":{"local":"actor_roster_pace"},"value":{"if":{"global":"PERF_LOG_LEVEL"},"eq":"basic","then":30,"else":15}},
+            {"sleep":{"local":"actor_roster_pace"}}
+        ]}
+    ]}}
+  ],
   "ground ops watch start": [
     {"#comment":"Starts the ground ops watcher (one thread per ground ops run). Every 2 s it samples the ground ops state, appends a row to ground_ops_watch_log when the compact signature changes (or every 20 s), and after the rotor gate records a STALL row plus an automatic snapshot when no checkpoint was reached for 60 s. Rows are never used for control flow."},
     {"if": {"local":"ground_ops_watch_log"}, "eq": null,
@@ -1253,6 +1390,7 @@
     {"set":{"local":"ground_ops_post_rotor"},"value":0},
     {"set":{"local":"ground_ops_stall_seq"},"value":-1},
     {"set":{"local":"ground_ops_watch_sig"},"value":""},
+    {"call_macro":"actor roster watch start"},
     {"create_thread": {
       "commands": [
         {"set":{"param":"generation"},"value":{"local":"ground_ops_watch_generation"}},
@@ -1482,6 +1620,9 @@
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"ground_ops_checkpoint_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"ground_ops_checkpoint_log"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"ground_ops_watch_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"ground_ops_watch_log"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"ground_ops_state"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"ground_ops_state"}},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"actor_roster_log"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"actor_roster_log"}},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"actor_roster_now"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"actor_roster_now"}},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"actor_roster_env"},"value":{"table":{"static":"Debug_Auto_Table"},"key":"actor_roster_env"}},
         {"if": {"table":{"static":"Debug_Auto_Table"},"key":"valid"}, "ne": null,
           "then": [
             {"if": {"table":{"static":"Debug_Prev_Table"},"key":"valid"}, "eq": null,
@@ -1839,7 +1980,28 @@
                 {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
             ]}
         ]},
-        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_keys"},"value":51},
+        {"if": {"table":{"static":"Debug_Auto_Table"},"key":"actor_roster_log"}, "ne": null,
+          "then": [
+            {"if": {"table":{"static":"Debug_Prev_Table"},"key":"actor_roster_log"}, "eq": null,
+              "then": [
+                {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
+            ]}
+        ]},
+        {"if": {"table":{"static":"Debug_Auto_Table"},"key":"actor_roster_now"}, "ne": null,
+          "then": [
+            {"if": {"table":{"static":"Debug_Prev_Table"},"key":"actor_roster_now"}, "eq": null,
+              "then": [
+                {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
+            ]}
+        ]},
+        {"if": {"table":{"static":"Debug_Auto_Table"},"key":"actor_roster_env"}, "ne": null,
+          "then": [
+            {"if": {"table":{"static":"Debug_Prev_Table"},"key":"actor_roster_env"}, "eq": null,
+              "then": [
+                {"set":{"local":"prev_copy_missing"},"value":{"add":[{"local":"prev_copy_missing"},1]}}
+            ]}
+        ]},
+        {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_keys"},"value":54},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_missing"},"value":{"local":"prev_copy_missing"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copied_at"},"value":{"fn":"get_time_string"}},
         {"save_table":{"static":"Debug_Prev_Table"}}
