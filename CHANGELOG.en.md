@@ -1,3 +1,8 @@
+## Release 0.997 170.57
+
+- RELEASE_IDENTITY lives in the version check macro
+- Stable patch of 170.56 (the earlier alpha build that used this number was never published and is tagged alpha-v0.997-170.57-original): AUTO-TOGGLE uses service mode 10 in the briefing button, its status text and both query generators; RATUOM OFFLINE keeps 4; nothing else changes from 170.56
+
 ## Release 0.997 170.56
 
 - Settings: winch control and tablet wifi rows moved to their own sections, ULTRAFAST/FAST mark the profile custom

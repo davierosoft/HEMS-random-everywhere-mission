@@ -1095,6 +1095,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Test:** With two patients, give the wrong vasopressor and check the systolic pressure on the tablet can go above 220.
 
 
+### AUTO-TOGGLE and RATUOM OFFLINE no longer interfere
+
+- AUTO-TOGGLE now uses the same service value in the settings page, the briefing page, its status label and both location searches. Choosing RATUOM OFFLINE (offline database) is no longer switched to another OpenStreetMap service before a location is searched, and AUTO-TOGGLE chosen from the briefing page now alternates the services as it does from the settings page.
+- **Build history:** 0.997 170.57.
+- **Test:** Choose RATUOM OFFLINE and request a dispatch: the service stays on RATUOM OFFLINE. Choose AUTO-TOGGLE from the briefing page and check that the "Auto toggle enabled" label appears and the service alternates between the online providers.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message
@@ -2155,6 +2161,7 @@ Every build in the requested coverage has been reviewed. The ledger avoids repea
 - **0.997 170.56 (this release):** Settings entries in the right section (see the entry above).
 - **0.997 170.55:** Settings no longer blank after loading an older saved profile, the factory profiles complete, and the destination that cannot be confirmed twice (see the entries above).
 - **0.997 170.54:** The CALL AMBULANCE button and the third and fourth ambulance (see Call a third and fourth ambulance from the medical page).
+- **0.997 170.57:** AUTO-TOGGLE and RATUOM OFFLINE no longer interfere (see AUTO-TOGGLE and RATUOM OFFLINE no longer interfere).
 - **0.997 170.53:** The systolic pressure ceiling of 230 and the translated status refusal messages (see the entries above).
 - **0.997 170.52:** Recorded crew voices for the chats and the fixed crew lines (see Recorded crew voices for the chats and the fixed crew lines).
 - **0.997 170.51:** Dispatcher status reports that follow lift-off, flight and log-off (see Dispatcher status reports follow the real flight).
