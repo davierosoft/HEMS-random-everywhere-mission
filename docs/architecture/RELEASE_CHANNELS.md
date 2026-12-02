@@ -42,3 +42,4 @@ Publication always needs the owner's order in the current message; an order such
 
 - Stable: release `v0.997-170.57` (170.56 + AUTO-TOGGLE service mode 4 to 10, Roni report), indexed in `channels/stable/ui-texts.json`. Voice packs EN 63, DE 48, FR 47.
 - Candidate: none.
+- Original alpha 0.997 170.57 (the build the stable patch took its number from): never published and dead. Its only identity is the artifact sha256 `2466180ffeed0746154f54768bd47952fbfaecaae831436145838f388bdf3695` and a tag kept in the owner's local repository only. By the owner's decision (2026-12-03) no alpha exists on git until he says so; the tag is pushed together with the alpha work, never before.
