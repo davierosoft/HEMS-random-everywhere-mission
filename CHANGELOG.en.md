@@ -1,3 +1,7 @@
+## Release 0.997 170.72
+
+- AUTO-TOGGLE uses service mode 10 in the briefing button, its status label and both location generators (RATUOM OFFLINE keeps 4); same fix as the stable patch 170.57
+
 ## Release 0.997 170.71
 
 - Actor roster diagnostics (every person and object an operation can wait for, sampled with gates), STOP ESCAPING CREW lists the heli rescuer and the second crew, heli rescuer walk position samples
