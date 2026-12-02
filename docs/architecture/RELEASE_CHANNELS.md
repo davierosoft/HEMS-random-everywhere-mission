@@ -32,7 +32,13 @@ Rules given by the owner on 2026-11-28 (Companion issues 160 and 102) and applie
 
 Publication always needs the owner's order in the current message; an order such as "publish to stable" already contains every step above, no further question about the channel.
 
-## State on 2026-12-02
+## Channel areas in this repository
 
-- Stable: release `v0.997-170.57` (170.56 + AUTO-TOGGLE service mode 4 to 10, Roni report). Index on `main` points to it. Voice packs EN 63, DE 48, FR 47.
-- `channels/stable` and `channels/candidate` folders: not created yet; the installed Companions still read the root index of `main`.
+- `channels/stable/ui-texts.json`: stable index (same schema as the root `ui-texts.json`). Holds the stable mission release; the shared files it names (`uitexts/`, `voicepacks/`, `train`, `basepack/`) stay in their usual place and are verified by size and sha256.
+- `channels/candidate/`: candidate area. Empty until the first integer build is published as a git pre-release.
+- Root of `main` = Alpha. Companions that do not read channels yet (every build before the channel-aware mission reader) still read the root index: do not publish an alpha to the root until the owner says the channel-aware Companion is distributed.
+
+## State on 2026-12-03
+
+- Stable: release `v0.997-170.57` (170.56 + AUTO-TOGGLE service mode 4 to 10, Roni report), indexed in `channels/stable/ui-texts.json`. Voice packs EN 63, DE 48, FR 47.
+- Candidate: none.
