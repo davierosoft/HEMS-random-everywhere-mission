@@ -1,3 +1,13 @@
+## Release 0.997 170.58
+
+- Stable patch of 170.57: the AUTO-TOGGLE switch in both location generators is skipped when the endpoint option is 3 (CICERS OSM)
+- Stable patch 170.58 (published, built from the stable tag, not from this line): the AUTO-TOGGLE switch in both location generators is skipped when the endpoint option is 3 (CICERS OSM). Responsibility: the 170.57 defect (CICERS OSM overwritten by the AUTO-TOGGLE switch) was caused by the AI that prepared and published it (Claude, Anthropic): it changed the service value without auditing every user of that value and published it as stable without the verification the owner required. The AI takes full responsibility
+
+## Release 0.997 170.57
+
+- RELEASE_IDENTITY lives in the version check macro
+- Stable patch of 170.56 (the earlier alpha build that used this number was never published and is tagged alpha-v0.997-170.57-original): AUTO-TOGGLE uses service mode 10 in the briefing button, its status text and both query generators; RATUOM OFFLINE keeps 4; nothing else changes from 170.56
+
 ## Release 0.997 170.56
 
 - Settings: winch control and tablet wifi rows moved to their own sections, ULTRAFAST/FAST mark the profile custom

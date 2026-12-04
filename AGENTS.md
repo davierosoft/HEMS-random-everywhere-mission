@@ -1,8 +1,12 @@
 # HEMS repository contract
 
+## Reporting (binding, 2026-12-03)
+
+- Every reply: recall pending items and end with "Not done" (undone, partial, unverified, declined, with the blocker; or "none"): `docs/REPORTING_RULE.md`.
+
 ## Mandatory start gate
 
-1. Run `node tools/assert-cicers-branch.js` and `node tools/assert-single-worktree.js`; work only on `main`, with hooksPath `.githooks`. There is a single branch: no separate integration branch, no PR merge step.
+1. Run `node tools/assert-cicers-branch.js` and `node tools/assert-single-worktree.js`; hooksPath `.githooks`. Work on `dev` (alpha); `main` is stable only (`docs/architecture/RELEASE_CHANNELS.md`).
 2. Exactly one registered Git worktree may exist: `C:\Users\Andrew\Documents\Codex\progetto hems`. Any second worktree, automatic task worktree, clone, parallel checkout, or alternate mission copy is a blocking violation; do not create, select, or continue in it.
 3. Read `docs/WORKSPACE_MAP.md` and relevant nested `AGENTS.md` files. Inspect `git status --short`, preserve user changes, name semantic scope, and run `node tools/check-mission-scope.js snapshot` before mission edits.
 
@@ -12,7 +16,7 @@
 - Edit `mission-src/` modules, not generated `everywhere_all.json`; rebuild only after explicit authorization.
 - Original-behavior baseline is exactly `starting point/baseline-0.997-original-fully-functional.json`; never edit it or substitute another baseline.
 - `train.json` is independent. Its formatting follows the original custom script layout (`tools/fixtures/train-legacy-0.997.json`, produced by `tools/train-script-format.js`), never the mission formatter's; contract in `docs/architecture/CUSTOM_SCRIPT_TRAIN.md`. `global.json` is not a repository or delivery artifact and must never be written.
-- `train.json` (the "custom mission prototype") must always carry its version as the plain `SCRIPT_BUILD` line written in the script itself (`major*1000+minor`), raised on every published change: the Companion displays exactly that value and never a git hash (user rule of 2026-10-31; `docs/architecture/CUSTOM_SCRIPT_TRAIN.md`).
+- `train.json` (the "custom mission prototype") must always carry its version as the plain `SCRIPT_BUILD` line written in the script itself (`major*1000+minor`), raised on every published change: the Companion displays exactly that value and never a git hash (`docs/architecture/CUSTOM_SCRIPT_TRAIN.md`).
 - Use `mission-workspace.js locate`; inspect each affected caller. Use `apply_patch` for surgical edits; formatting-only normalization may use the official formatter.
 - Fix the primary command/state/prerequisite/destination/movement/ownership defect first. Fallbacks and watchdogs are secondary safeguards, never the solution.
 - `bearing` is helicopter-relative; ground offsets use only cardinal `bearing2` (`0/90/180/270`); ambulance/stretcher rear ingress/egress is `bearing2:180`.
@@ -24,8 +28,8 @@
 - User-supplied drive tests must be edited in place, preserving object creation, objective, `wait_for`, reset, buttons, and result observation. A shortened replacement is invalid.
 - Validate dynamic drive syntax against the original baseline and a minimal matrix; do not infer success from fallback/static behavior. Dynamic-command ambiguity requires a test before changing mission logic.
 - Before `$CREW` create/set/drive, read `docs/architecture/HPG_DYNAMIC_OBJECT_STATES.md`; backpack standing is `VAR1:1`, walking is `VAR1:3`. Unknown state blocks edits.
-- Reset macros (user rule of 2026-11-14): `resetdefault` clears every setting global (tablet button or profile), `resetstats` every statistic (`*_TOTAL`, `COMPLETED_*`, `*_KILLED_*`, `MISSION_COUNT_START`, `CANCELLED_*`); changing such a global changes the macro in the same change; others go in `tools/reset-exempt-globals.json` with a reason (`test-global-reset-sync.js`).
-- Options and presets (user rule of 2026-11-14): a persistent option added or changed updates in the same change the aircraft profiles (factory, custom save/load), `settings first run defaults`, `resetdefault` and docs (`validate-mission.js`, `tools/test-aircraft-profile-presets.js` pass) and opens a numbered Companion issue; new per-profile values come from the user (propose, then wait).
+- Reset macros: `resetdefault` clears every setting global (tablet button or profile), `resetstats` every statistic (`*_TOTAL`, `COMPLETED_*`, `*_KILLED_*`, `MISSION_COUNT_START`, `CANCELLED_*`); changing such a global changes the macro in the same change; others go in `tools/reset-exempt-globals.json` with a reason (`test-global-reset-sync.js`).
+- Options and presets: a persistent option added or changed updates in the same change the aircraft profiles (factory, custom save/load), `settings first run defaults`, `resetdefault` and docs (`validate-mission.js`, `tools/test-aircraft-profile-presets.js` pass) and opens a numbered Companion issue; new per-profile values come from the user (propose, then wait).
 - Crew movement is synchronous; no distance watchdog/fallback may decide completion. Initialize locals before `json:copy`; never serialize `undefined`.
 - `pax3` is the pilot/backpack asset in 3-crew ground operations, not a medical asset: never use its crouch/assessment `VAR1` states there; use the pilot walking/standing states (`VAR1` 16/14) and reset standing before and after each drive. In 4 and 5 crew it is a rear crew member like `hoist_crew`: crew states (`VAR1` 1 standing, 3 walking, 5/6 crouching, with backpack), never a pilot state. Branch on `CREW`, never on the actor name alone.
 
@@ -35,7 +39,7 @@
 2. Before every publication, `tools/release-workflow.js` must inspect all registered worktrees, detectable offline copies, local outputs, and remote Git refs. If any contains a release newer than the candidate, publication stops as incoherent and may not be bypassed.
 3. After an authorized build run `mission-workspace.js check`, then `release-workflow.js static`; run strict mission scope, targeted gates, `npm test` (or `node tools/check-workspace.js`), `git diff --check`, status and diff review.
 4. A numbered local artifact is supplied only when explicitly requested and is always named `everywhere_all.json`. Drafts are internal. Static PASS never proves simulator behavior; runtime status must remain pending until tested.
-5. Publication is local by default (commit only). Pushing to GitHub requires explicit authorization for that specific push; never push opportunistically. `main` is the only branch, so a commit is directly live on it once pushed — treat every push with the same care a PR merge used to require.
+5. Publication is local by default (commit only). Pushing to GitHub requires explicit authorization for that specific push. Orders "pubblica alpha/candidate/stable": follow RELEASE_CHANNELS.md exactly.
 6. Translations, packs and `ui-texts.json` travel with the release (UI_TRANSLATION.md); a missing key or stale index blocks.
 7. Release completeness is blocking: audit every carried requirement against source, artifact, tests, release notes and runtime evidence; omitted, partial, unverified or watchdog-only fixes block unless deferred.
 
