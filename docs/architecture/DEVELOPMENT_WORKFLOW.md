@@ -5,11 +5,11 @@
 - **Development checkpoint:** source, generated mission and tests synchronized on GitHub at the user's explicit request. Static checks pass; simulator validation may remain PENDING. No package, release tag, or claim of simulator success is produced.
 - **Validated mission release:** the same artifact has passed both static checks and the named simulator scenarios. Only this state permits the existing release-workflow package command. A PR merge is not a runtime sign-off.
 
-See [validation status](../testing/VALIDATION_STATUS.md) for the current candidate. Existing release-contract enforcement and the main-only hooks remain mandatory.
+See [validation status](../testing/VALIDATION_STATUS.md) for the current candidate. Existing release-contract enforcement and the branch hooks remain mandatory.
 
 ## Focused implementation
 
-Work directly on `main` with one worktree; there is no separate integration branch. The repository-root `everywhere_all.json` is the sole mission artifact in the source workspace. The canonical-artifact gate rejects parallel copies and repository `global.json`; explicit delivery outputs remain governed by the release workflow.
+Work on `dev` with one worktree; `main` is touched only for stable publications, channel indexes and rules. The repository-root `everywhere_all.json` is the sole mission artifact in the source workspace. The canonical-artifact gate rejects parallel copies and repository `global.json`; explicit delivery outputs remain governed by the release workflow.
 
 1. Check branch, hooks, ownership and dirty files. Read the workspace map and affected subsystem only.
 2. Use the remaining-work list in the relevant architecture document. Reuse implemented helpers; do not repeat SDK smoke tests as a substitute for integration.
@@ -23,12 +23,12 @@ Before editing any AI object choreography, read [HPG dynamic-object state contra
 
 ## Requested GitHub synchronization
 
-There is a single branch (`main`) and no PR/merge step: a pushed commit is live immediately, so treat every push with the care a PR merge used to require.
+Two branches, one worktree: `dev` holds the alpha work, `main` the stable (see `RELEASE_CHANNELS.md`). No PR/merge step; a pushed commit is live.
 
 1. Fetch remote state and inspect the staged diff. Preserve unrelated dirty files. Do not commit local outputs, debug snapshots, credentials, or formatting-only user changes.
-2. Commit on `main` with the mandatory pre-commit checks; push only after explicit authorization for that specific push, with the destination guard enforcing `main`.
+2. Commit with the mandatory pre-commit checks; push only after explicit authorization for that specific push (the push guard allows only `main` and `dev`). Release orders follow `RELEASE_CHANNELS.md`.
 3. Describe active behavior, inactive scaffolding, pending work and actual validation evidence separately in the commit message.
-4. Watch the Windows/Linux static CI jobs on the pushed commit. If a job fails after push, report the condition and land a follow-up commit; do not force-push to rewrite what is already live on `main`.
+4. Watch the Windows/Linux static CI jobs on the pushed commit. If a job fails after push, report the condition and land a follow-up commit; do not force-push to rewrite what is already pushed.
 5. Verify the remote `main` commit matches what was intended. A code checkpoint remains runtime-pending after push.
 
 ## Release assets
@@ -37,7 +37,7 @@ The Mission Companion downloads `everywhere_all.json`, `train.json` and `ui-text
 
 ## CI contract
 
-`.github/workflows/workspace-checks.yml` runs the same dependency-free Node gate on Windows and Linux for every push to `main`. Actions are pinned, permissions are read-only, credentials are not persisted, stale runs are cancelled, and no build or package is generated. The CI-contract test catches missing platforms/gates and privilege escalation.
+`.github/workflows/workspace-checks.yml` runs the same dependency-free Node gate on Windows and Linux for every push to `main` and `dev`. Actions are pinned, permissions are read-only, credentials are not persisted, stale runs are cancelled, and no build or package is generated. The CI-contract test catches missing platforms/gates and privilege escalation.
 
 Compare the tracked-file diff before and after the suite: legacy CRLF blobs can already differ from the checkout's LF policy before tests run. Such baseline differences are not test writes. Do not suppress a filename from the comparison or normalize user content merely to make CI clean.
 

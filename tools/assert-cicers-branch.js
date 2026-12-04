@@ -47,12 +47,11 @@ function assertSingleCanonicalWorktree(repositoryRoot = path.resolve(__dirname, 
   return root;
 }
 
-// Historically this project required a CICERS/* working branch merged into main through a PR;
-// the project now works directly on a single branch (main), so this guard enforces that instead.
+// Two branches (docs/architecture/RELEASE_CHANNELS.md): dev holds the alpha work, main the stable.
 // The exported name is kept to avoid touching every caller across tools/*.js.
 function assertCicersBranch(repositoryRoot = path.resolve(__dirname, '..')) {
   const branch = currentBranch(repositoryRoot);
-  if (branch !== 'main') throw new Error(`expected main, found ${branch || '(detached HEAD)'}`);
+  if (branch !== 'main' && branch !== 'dev') throw new Error(`expected dev or main, found ${branch || '(detached HEAD)'}`);
   assertSingleCanonicalWorktree(repositoryRoot);
   return branch;
 }

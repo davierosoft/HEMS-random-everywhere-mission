@@ -6,7 +6,7 @@
 
 ## Mandatory start gate
 
-1. Run `node tools/assert-cicers-branch.js` and `node tools/assert-single-worktree.js`; work only on `main`, with hooksPath `.githooks`. There is a single branch: no separate integration branch, no PR merge step.
+1. Run `node tools/assert-cicers-branch.js` and `node tools/assert-single-worktree.js`; hooksPath `.githooks`. Work on `dev` (alpha); `main` is stable only (`docs/architecture/RELEASE_CHANNELS.md`).
 2. Exactly one registered Git worktree may exist: `C:\Users\Andrew\Documents\Codex\progetto hems`. Any second worktree, automatic task worktree, clone, parallel checkout, or alternate mission copy is a blocking violation; do not create, select, or continue in it.
 3. Read `docs/WORKSPACE_MAP.md` and relevant nested `AGENTS.md` files. Inspect `git status --short`, preserve user changes, name semantic scope, and run `node tools/check-mission-scope.js snapshot` before mission edits.
 
@@ -39,7 +39,7 @@
 2. Before every publication, `tools/release-workflow.js` must inspect all registered worktrees, detectable offline copies, local outputs, and remote Git refs. If any contains a release newer than the candidate, publication stops as incoherent and may not be bypassed.
 3. After an authorized build run `mission-workspace.js check`, then `release-workflow.js static`; run strict mission scope, targeted gates, `npm test` (or `node tools/check-workspace.js`), `git diff --check`, status and diff review.
 4. A numbered local artifact is supplied only when explicitly requested and is always named `everywhere_all.json`. Drafts are internal. Static PASS never proves simulator behavior; runtime status must remain pending until tested.
-5. Publication is local by default (commit only). Pushing to GitHub requires explicit authorization for that specific push. A pushed commit is live: take PR-merge care.
+5. Publication is local by default (commit only). Pushing to GitHub requires explicit authorization for that specific push. Orders "pubblica alpha/candidate/stable": follow RELEASE_CHANNELS.md exactly.
 6. Translations, packs and `ui-texts.json` travel with the release (UI_TRANSLATION.md); a missing key or stale index blocks.
 7. Release completeness is blocking: audit every carried requirement against source, artifact, tests, release notes and runtime evidence; omitted, partial, unverified or watchdog-only fixes block unless deferred.
 

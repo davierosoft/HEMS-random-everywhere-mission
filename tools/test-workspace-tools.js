@@ -36,7 +36,7 @@ try {
   assert(assertCicersBranch(temporaryRoot) === 'main', 'main branch guard rejected the required branch');
 
   fs.writeFileSync(path.join(gitDirectory, 'HEAD'), 'ref: refs/heads/CICERS/tool-test\n');
-  expectThrow(() => assertCicersBranch(temporaryRoot), /expected main/, 'non-main branch guard');
+  expectThrow(() => assertCicersBranch(temporaryRoot), /expected dev or main/, 'other branch guard');
 
   fs.writeFileSync(path.join(gitDirectory, 'HEAD'), '0123456789abcdef\n');
   expectThrow(() => assertCicersBranch(temporaryRoot), /detached HEAD/, 'detached-head guard');

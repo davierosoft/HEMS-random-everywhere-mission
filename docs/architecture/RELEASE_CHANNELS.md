@@ -1,45 +1,64 @@
-# Release channels (Stable, Candidate, Alpha)
+# Release channels and publication rules (mission)
 
-Rules given by the owner on 2026-11-28 (Companion issues 160 and 102) and applied to the mission on 2026-11-28/12-02. They are the single reference for publishing; the Companion side is in `docs/engineering/APPLICATION-UPDATES.md` of the Companion repository.
+Owner rules; scheme adopted 2026-12-04. This file is the single reference for publishing. It replaces every earlier channel rule (2026-11-28 and 2026-12-03). The Companion side is in `docs/engineering/APPLICATION-UPDATES.md` of the Companion repository.
 
-## Channels
+## Where everything lives
 
-| Channel | Receives | Mission source |
-| --- | --- | --- |
-| Stable | stable builds only | `channels/stable/` of this repository, `Latest` GitHub release |
-| Candidate ("quasi stabile") | stable + candidate | `channels/candidate/`, GitHub pre-release |
-| Alpha | everything | root of `main`, local builds |
+| Channel | Mission sources | Update index (always read from `main`) | Files the index names | GitHub release |
+| --- | --- | --- | --- | --- |
+| Stable | `main` | `ui-texts.json` at the root | root of `main` + release assets | normal release marked `Latest` |
+| Candidate ("quasi stabile") | `dev`, tagged | `channels/candidate/ui-texts.json` | the candidate tag and its assets | pre-release, never `Latest` |
+| Alpha | `dev` | `channels/alpha/ui-texts.json` | one exact commit of `dev` | pre-release or none, never `Latest` |
 
-- The user picks the followed channel in the Companion ("Canale di verifica aggiornamenti:"). One selector for app, mission and packs.
-- Forward only, no backup. The single step back is alpha to stable, when the user judges the alpha unstable.
-- An alpha not updated for more than 4 weeks counts as candidate; the alpha channel then stays empty until a new build. Nothing moves from candidate to stable by itself.
-- Every release of ours goes to Alpha unless the owner says otherwise.
+- The index of Alpha and Candidate carries a `ref` field: the exact commit or tag its file paths belong to. Never a branch name (files on a branch move and the hashes stop matching).
+- Old Companions read only the root of `main` and `Latest`: they always get Stable. Nothing but a stable publication may change the root of `main` or `Latest`.
+- Followed channel: Stable gets stable; Candidate gets stable + candidate; Alpha gets everything. Forward only; the single step back is alpha to stable, chosen by the user. An alpha not updated for 4 weeks counts as candidate. Nothing moves to stable by itself.
+
+## Branches and folder
+
+- Two branches, one worktree (`C:\Users\Andrew\Documents\Codex\progetto hems`). Normal work is on `dev`. Switch to `main` only for a stable publication or an index/rules commit, then switch back.
+- Never merge `dev` into `main` automatically. A fix made on `main` is ported to `dev` in the same task.
+- `dev` is not pushed until the owner orders a publication that needs it.
 
 ## Numbering
 
-- `0.997` is the stable master version; the next stable master is `0.998`. Until then a stable is published as a patch of the last stable.
-- Integer build (`170`, `171.0`) = candidate; decimal build (`170.68`) = alpha. Build numbers never restart and are never reused, except the single case below.
+- `0.997` is the stable master version; the next stable master is `0.998`. Until then a stable is a patch of the last stable.
+- Integer build = candidate; decimal build (`170.73`) = alpha. Numbers never restart and are never reused, except the stable patch below.
 - Packs, translations and `train.json` follow the version of their mission.
 
-## Publishing a patch on a stable
+## The orders
 
-1. Build the patch from the tag of the stable it patches (not from `main`, which holds alpha work). No other change is carried.
-2. Publish it as the GitHub release marked `Latest`. The update check needs a version token with exactly one dot and ignores a third component (`170.56.1` would never be offered), so the patch reuses the next free number; the unpublished original with that number is marked by a unique local tag (`alpha-v0.997-170.57-original`).
-3. Update the stable index (`ui-texts.json`, key `updates.mission`: tag, size, sha256 of the release asset). Keep the `voicepacks`, `languages`, `train` and `basepack` blocks equal to the files actually on `main`; size and sha256 are verified by the Companion, a stale entry blocks the download.
-4. Verify: the asset sha256 equals the index, the raw index on `main` is the committed one, each voice pack sha256 equals its index entry.
-5. Port the same fix to the next alpha build in `main`.
-6. Never push the local alpha commits to publish a stable. Commit only the index (and docs) to `main`.
+An order is valid only in the owner's current message. It includes the pushes listed here and nothing else. `pubblica` after a question about a post means the post, not a release.
 
-Publication always needs the owner's order in the current message; an order such as "publish to stable" already contains every step above, no further question about the channel.
+### "pubblica alpha"
+1. On `dev`: advance one decimal build, build, run all gates, changelogs, commit.
+2. Push `dev`. Optional GitHub pre-release (never `Latest`).
+3. On `main`: write `channels/alpha/ui-texts.json` with `ref` = the pushed commit or tag, sizes and sha256 of those files. Commit only `channels/alpha/`, push `main`.
+4. Verify: root `ui-texts.json` and `Latest` unchanged; every hash of the alpha index matches the files at `ref`.
 
-## Channel areas in this repository
+### "pubblica candidate"
+1. This order authorizes one integer build. On `dev`: build it, gates, changelogs, commit, tag `v0.997-<build>`.
+2. Push `dev` and the tag. Create the GitHub pre-release (never `Latest`) with the assets.
+3. On `main`: write `channels/candidate/ui-texts.json` with `ref` = the tag. Commit only `channels/candidate/`, push `main`.
+4. Verify as for alpha, plus asset sha256 equal to the index.
 
-- `channels/stable/ui-texts.json`: stable index (same schema as the root `ui-texts.json`). Holds the stable mission release; the shared files it names (`uitexts/`, `voicepacks/`, `train`, `basepack/`) stay in their usual place and are verified by size and sha256.
-- `channels/candidate/`: candidate area. Empty until the first integer build is published as a git pre-release.
-- Root of `main` = Alpha. Companions that do not read channels yet (every build before the channel-aware mission reader) still read the root index: do not publish an alpha to the root until the owner says the channel-aware Companion is distributed.
+### "pubblica stable"
+Means a patch of the current stable. To promote a candidate the owner says "promuovi la candidate". If a message could mean either, ask once before doing anything.
+1. On `main`: apply only the ordered fix to the stable sources (never carry `dev` work), advance the build, build, gates, changelogs, commit.
+2. The update check needs a version with exactly one dot and ignores a third component, so the patch reuses the next free number; an unpublished alpha with that number is marked by a unique local tag `alpha-v0.997-<build>-original`.
+3. Push `main` and the tag, create the GitHub release marked `Latest`, update the root `ui-texts.json` (`updates.mission`: tag, size, sha256) keeping packs, languages, `train` and `basepack` entries equal to the files on `main`.
+4. Verify: asset sha256 equals the index; raw index on `main` is the committed one; every pack sha256 equals its entry.
+5. Port the fix to `dev`.
 
-## State on 2026-12-03
+### "promuovi la candidate"
+Build the stable from the candidate tag on `main`, then steps 3 and 4 of "pubblica stable"; empty `channels/candidate/`.
 
-- Stable: release `v0.997-170.57` (170.56 + AUTO-TOGGLE service mode 4 to 10, Roni report), indexed in `channels/stable/ui-texts.json`. Voice packs EN 63, DE 48, FR 47.
-- Candidate: none.
-- Original alpha 0.997 170.57 (the build the stable patch took its number from): never published and dead. Its only identity is the artifact sha256 `2466180ffeed0746154f54768bd47952fbfaecaae831436145838f388bdf3695` and a tag kept in the owner's local repository only. By the owner's decision (2026-12-03) no alpha exists on git until he says so; the tag is pushed together with the alpha work, never before.
+## Never
+- Publish without an order in the current message, or reinterpret one channel as another.
+- Change the root of `main` or `Latest` for an alpha or a candidate.
+- Report as published something not verified from GitHub after the push.
+
+## State on 2026-12-04
+- Stable: `v0.997-170.58`, root index of `main`; users report it works.
+- Candidate: none. Alpha: none published (`channels/alpha/` empty).
+- No released Companion reads `channels/` yet: until one does, alpha and candidate publications reach nobody.
