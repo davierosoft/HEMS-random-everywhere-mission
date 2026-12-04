@@ -60,5 +60,7 @@ Build the stable from the candidate tag on `main`, then steps 3 and 4 of "pubbli
 
 ## State on 2026-12-04
 - Stable: `v0.997-170.58`, root index of `main`; users report it works.
-- Candidate: none. Alpha: none published (`channels/alpha/` empty).
-- No released Companion reads `channels/` yet: until one does, alpha and candidate publications reach nobody.
+- Candidate: none. Alpha: none published.
+- No published Companion reads `channels/` yet (the reading exists in a local Companion commit): until one is released, alpha and candidate publications reach nobody.
+- On GitHub `main` still has `channels/stable/`, and these rules are only on the local `dev`. The same change for `main` (rules, `channels/alpha/`) waits in `outputs/main-channel-rules.patch`: its commit is refused because `ui-texts.json` there names 170.58 while the committed mission files are 170.56.
+- Before the next stable work, `main` needs the 170.58 sources, artifact and release ledger (no new build number); this needs the owner's order.
