@@ -73,7 +73,9 @@ Without these orders packs and Basepack travel with the next alpha, candidate or
 - Change the root of `main` or `Latest` for an alpha or a candidate.
 - Report as published something not verified from GitHub after the push.
 
-## State on 2026-12-04
-- Stable: `v0.997-170.58`, root index of `main`; users report it works.
-- Candidate: none. Alpha: none published (`channels/alpha/` empty).
-- No released Companion reads `channels/` yet: until one does, alpha and candidate publications reach nobody.
+## State on 2026-12-04 (after the publication)
+- Stable: `v0.997-170.58`, root index of `main` (unchanged, `Latest`); `main` also holds the 170.58 sources, artifact and release ledger.
+- Candidate: none.
+- Alpha: `0.997 170.73`, `channels/alpha/ui-texts.json` on `main`, ref `1615d5ff8ef03c29b644a163e9f3f4447fcaffeb` (pre-release `v0.997-170.73`). Simulator test pending.
+- `channels/stable/` no longer exists; `dev` is on GitHub.
+- Companion that reads `channels/`: alpha test build `1.2.64+1425610522` (build 535). The stable Companions do not read it: they get Stable only.
