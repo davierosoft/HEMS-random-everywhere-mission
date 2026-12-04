@@ -1098,7 +1098,9 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 ### AUTO-TOGGLE and RATUOM OFFLINE no longer interfere
 
 - AUTO-TOGGLE now uses the same service value in the settings page, the briefing page, its status label and both location searches. Choosing RATUOM OFFLINE (offline database) is no longer switched to another OpenStreetMap service before a location is searched, and AUTO-TOGGLE chosen from the briefing page now alternates the services as it does from the settings page.
-- **Build history:** 0.997 170.57, 0.997 170.72.
+- **Build history:** 0.997 170.57, 0.997 170.72, 0.997 170.73.
+- 0.997 170.58 (stable patch): CICERS OSM stays selected when AUTO-TOGGLE is the saved service. In 170.57 the toggle switched CICERS away to Overpass DE or Kumi at every location search, causing errors for CICERS users.
+- **Responsibility:** the error in 0.997 170.57 was caused by the AI that prepared and published it (Claude, Anthropic), not by the project owner or by testers. The AI changed the AUTO-TOGGLE service value without checking every place that uses it, published the build as stable without the full verification the owner had required, and so broke CICERS OSM for CICERS users. The AI takes full responsibility for the defect, for the stable release that carried it and for the time and trouble it caused users and the owner.
 - **Test:** Choose RATUOM OFFLINE and request a dispatch: the service stays on RATUOM OFFLINE. Choose AUTO-TOGGLE from the briefing page and check that the "Auto toggle enabled" label appears and the service alternates between the online providers.
 
 ## UI

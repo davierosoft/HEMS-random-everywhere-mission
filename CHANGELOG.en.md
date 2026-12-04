@@ -1,3 +1,9 @@
+## Release 0.997 170.73
+
+- Release build number in version check
+- The AUTO-TOGGLE switch in both location generators is skipped when the endpoint option is 3 (CICERS OSM): the guard of the stable patch 170.58, now built on the alpha line
+- Stable patch 170.58 (published, built from the stable tag, not from this line): the AUTO-TOGGLE switch in both location generators is skipped when the endpoint option is 3 (CICERS OSM). This guard is built on this line from 170.73. Responsibility: the 170.57 defect (CICERS OSM overwritten by the AUTO-TOGGLE switch) was caused by the AI that prepared and published it (Claude, Anthropic): it changed the service value without auditing every user of that value and published it as stable without the verification the owner required. The AI takes full responsibility
+
 ## Release 0.997 170.72
 
 - AUTO-TOGGLE uses service mode 10 in the briefing button, its status label and both location generators (RATUOM OFFLINE keeps 4); same fix as the stable patch 170.57
