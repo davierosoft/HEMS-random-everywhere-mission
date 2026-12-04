@@ -1103,6 +1103,26 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Responsibility:** the error in 0.997 170.57 was caused by the AI that prepared and published it (Claude, Anthropic), not by the project owner or by testers. The AI changed the AUTO-TOGGLE service value without checking every place that uses it, published the build as stable without the full verification the owner had required, and so broke CICERS OSM for CICERS users. The AI takes full responsibility for the defect, for the stable release that carried it and for the time and trouble it caused users and the owner.
 - **Test:** Choose RATUOM OFFLINE and request a dispatch: the service stays on RATUOM OFFLINE. Choose AUTO-TOGGLE from the briefing page and check that the "Auto toggle enabled" label appears and the service alternates between the online providers.
 
+### A forced reservation reaches loading
+
+- A forced reservation of the rescue helicopter now goes on to the loading of the mission.
+- **Build history:** 0.997 170.57.
+- **Test:** Force a reservation and check that loading starts.
+
+
+### The escaping crew button covers everybody
+
+- STOP ESCAPING CREW now also lists the helicopter rescuer and the second crew.
+- **Build history:** 0.997 170.71.
+- **Test:** During a ground operation open STOP ESCAPING CREW and check that the helicopter rescuer is listed.
+
+
+### The online map service CICERS failing is said on screen
+
+- When CICERS OSM cannot be reached and the mission changes to AUTO-TOGGLE, a message now says so.
+- **Build history:** 0.997 170.59.
+- **Test:** Select CICERS OSM without a valid access and request a dispatch: the message appears.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message
@@ -1357,6 +1377,19 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - The destination of the patient is chosen on a dispatch page (no modal), with coordinates in degrees, the page reopens after each choice, BACK from the custom hospitals discards the choice, and only the transported patient with a diagnosis is listed.
 - **Build history:** 0.997 170.35-170.37.
 - **Test:** Choose a hospital on the map and on the custom page, then go back.
+
+### Settings written for beginners
+
+- The settings texts are shorter and clearer. Flight constraints and crew health moved to the medical section, performance comes before the miscellaneous section, and one line shows the patient condition levels for the current choice.
+- **Build history:** 0.997 170.58 (alpha line), 170.73.
+- **Test:** Open the settings pages and check the sections.
+
+
+### Start button and briefing at start
+
+- The first start button is named Single Player/ Companion-multi. The briefing opens after 5 seconds when the radio is not connected, and only once.
+- **Build history:** 0.997 170.63, 170.69.
+- **Test:** Load the mission with the radio off and watch the start page and the briefing.
 
 ## NEW FUNCTIONS
 
@@ -2100,6 +2133,40 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.53.
 - **Test:** With the Companion in French, press the log-off status during a mission and read the message.
 
+### Extend the search of the offline database
+
+- EXTEND SEARCH widens the search area of the offline database when nothing suitable is found.
+- **Build history:** 0.997 170.57.
+- **Test:** Search with the offline database in an empty area and press EXTEND SEARCH.
+
+
+### RescueTrack status lists
+
+- Choose the status list on the dispatch control page: English, German FMS or custom German. Keys for emergency, request to speak and ground flight act on the mission.
+- **Build history:** 0.997 170.59-170.60.
+- **Test:** Choose each list and press the emergency, speak and ground flight keys.
+
+
+### Custom missions sent by the Companion
+
+- A mission prepared in the Mission Companion is offered by the dispatcher when the radio or wifi is connected and the crew is free. You can choose never, only when far, or always to be moved to the start point when you accept.
+- **Build history:** 0.997 170.61-170.62, 170.68. Needs a Mission Companion with custom missions.
+- **Test:** Send a mission from the Companion, accept it and check the start point choice.
+
+
+### Live map with other users
+
+- The mission shares your accepted dispatch, its places and your crew messages with the users of the Companion live map, and shows their messages in RescueTrack.
+- **Build history:** 0.997 170.64-170.67. Needs a Mission Companion with the live map.
+- **Test:** With two users on the live map accept a dispatch and send a message.
+
+
+### Multiplayer channels on the radio
+
+- The MPL key of the radio opens the online channels: channels 01 to 15 are public, 16 to 30 are your saved rooms.
+- **Build history:** 0.997 170.70. Needs a Mission Companion with the live map.
+- **Test:** Connect the radio, press MPL, join a channel and leave it.
+
 ## Build coverage ledger
 
 Every build in the requested coverage has been reviewed. The ledger avoids repeating player-facing descriptions already listed above.
@@ -2196,3 +2263,4 @@ Every build in the requested coverage has been reviewed. The ledger avoids repea
 - **0.997 170.06:** The ambulance of a train station call reaches the scene, no stray hospital marks at the world origin on the map, every step of RETURN TO HOME BASE recorded, and the list of injured models, sex, age and state for the custom script (see The ambulance of a train station call reaches the scene, No stray hospital marks on the map, Every step of RETURN TO HOME BASE is recorded and Custom mission script: choose the injured).
 - **0.997 170.05:** The base selection window at the end of the mission is shown again until you answer it, and the end of the mission is fully recorded for troubleshooting (see The base selection window at the end of the mission cannot get lost).
 - **0.997 170.04:** The copilot message after the engine checks is completed and cleared, and payload weight diagnostics in every phase (see The copilot message after the engine checks is completed and removed).
+- **0.997 170.57-170.73 (alpha line):** Offline search extension, settings wording, RescueTrack lists, custom missions and live map with the Companion, radio multiplayer channels, escaping crew button, CICERS selection fixes; the other changes are troubleshooting records.
