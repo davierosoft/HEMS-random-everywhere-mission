@@ -38,6 +38,9 @@ try {
   fs.writeFileSync(path.join(gitDirectory, 'HEAD'), 'ref: refs/heads/CICERS/tool-test\n');
   expectThrow(() => assertCicersBranch(temporaryRoot), /expected dev or main/, 'other branch guard');
 
+  fs.writeFileSync(path.join(gitDirectory, 'HEAD'), 'ref: refs/heads/pack/de-wording\n');
+  assert(assertCicersBranch(temporaryRoot) === 'pack/de-wording', 'translator branch rejected');
+
   fs.writeFileSync(path.join(gitDirectory, 'HEAD'), '0123456789abcdef\n');
   expectThrow(() => assertCicersBranch(temporaryRoot), /detached HEAD/, 'detached-head guard');
 } finally {

@@ -5,6 +5,21 @@ set -eu
 node tools/assert-cicers-branch.js
 node tools/assert-single-worktree.js
 
+# Translator branches carry only their own pack and screen texts; versions and indexes are made at merge
+# on dev (docs/architecture/RELEASE_CHANNELS.md), so the full gate cannot pass here and is not run.
+case "$(git symbolic-ref --short HEAD)" in
+  pack/*)
+    language=$(git symbolic-ref --short HEAD | sed -n 's|^pack/\([a-z][a-z]\)-.*|\1|p' | tr '[:lower:]' '[:upper:]')
+    if [ "$language" = "EN" ] || git diff --cached --name-only | grep -qvxE "voicepacks/$language\.xml|uitexts/$language\.json"; then
+      echo "pre-commit: a pack branch may change only voicepacks/$language.xml and uitexts/$language.json (English excluded)." >&2
+      exit 1
+    fi
+    [ ! -f "uitexts/$language.json" ] || node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8').replace(/^[^{]+/,''))" "uitexts/$language.json"
+    git diff --cached --check
+    exit 0
+    ;;
+esac
+
 # A commit may skip the full mission workspace suite only when every staged path is one no
 # validator reads for mission correctness (see docs/architecture/CICERS_WORKSPACE_OPTIMIZATION.md,
 # "Pre-commit"). Any deletion, or any staged path outside this exact allowlist, always falls back

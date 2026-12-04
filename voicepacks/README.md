@@ -7,6 +7,8 @@ The text voice packs of the Mission Companion: `EN.xml` (the base pack, every ke
 - Origin of the copy: `davierosoft/HPG-Mission-Companion`, commit `61055f8` (2026-10-28), packs EN 36, DE 24, FR 25.
 - The tests that read the packs (`tools/test-*.js`) use this folder, so the continuous integration checks them too.
 
+Translators: see `docs/architecture/RELEASE_CHANNELS.md` (branch `pack/<language>-<topic>`, pull request to `dev`).
+
 ## Version contract (rule of 2026-11-22)
 
 - One pack version identifies exactly one content. The version is owned by `voicepacks/pack-ledger.json`; never edit `version=""` by hand.

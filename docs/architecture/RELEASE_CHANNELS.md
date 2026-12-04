@@ -53,6 +53,21 @@ Means a patch of the current stable. To promote a candidate the owner says "prom
 ### "promuovi la candidate"
 Build the stable from the candidate tag on `main`, then steps 3 and 4 of "pubblica stable"; empty `channels/candidate/`.
 
+## Voice pack translators (owner order of 2026-12-04; d41k4n maintains DE)
+1. Work on a branch `pack/<language>-<topic>` made from `dev` and open a pull request to `dev`. No push to `main` or `dev`.
+2. Change only `voicepacks/<L>.xml` and `uitexts/<L>.json`. The pre-commit hook refuses any other file on such a branch. English is not a translator language.
+3. Do not touch `voicepacks/pack-ledger.json`, `ui-texts.json` or the `version` attribute. Never rename or reuse a key.
+4. At merge the owner's session runs `node tools/pack-versions.js apply` and `node tools/ui-texts.js sync` on `dev` and the full gate. Versions are given only on `dev`, so one number is one content on both branches; `main` only receives copies.
+
+## Basepack
+- Changes enter on `dev`. A new wav comes with its `sound.xml` or `soundai.xml` entry; a wav named by an entry or a pack message is never renamed.
+- Users get `basepack/` as listed by the index of their channel, read from its `ref` (stable: root of `main`).
+
+## Orders for packs and Basepack
+Without these orders packs and Basepack travel with the next alpha, candidate or stable.
+- "pubblica pack <L>": on `main` copy `voicepacks/<L>.xml` from `dev`, its ledger entry and its index entry, nothing else. Refused if the pack's `basever` is newer than the English pack on `main` (ask the owner). Gates, commit, push `main`, verify the hash from GitHub.
+- "pubblica basepack": the same for `basepack/` and `updates.basepack`. Refused if a changed `sound.xml` needs something the stable mission does not have.
+
 ## Never
 - Publish without an order in the current message, or reinterpret one channel as another.
 - Change the root of `main` or `Latest` for an alpha or a candidate.

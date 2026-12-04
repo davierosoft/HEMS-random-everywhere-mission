@@ -26,14 +26,14 @@ function unsafePushTargets(input) {
   return parsePushLines(input)
     // An all-zero local SHA means the ref is being deleted, not written to; deleting an obsolete
     // branch introduces no content and is always safe, regardless of its name.
-    .filter((entry) => entry.remoteRef !== 'refs/heads/main' && entry.remoteRef !== 'refs/heads/dev' && !/^0+$/.test(entry.localSha))
+    .filter((entry) => entry.remoteRef !== 'refs/heads/main' && entry.remoteRef !== 'refs/heads/dev' && !new RegExp("^refs/heads/pack/[a-z]{2}-[a-z0-9-]+$").test(entry.remoteRef) && !/^0+$/.test(entry.localSha))
     .map((entry) => entry.remoteRef);
 }
 
 function main(input = fs.readFileSync(0, 'utf8')) {
   const branch = assertCicersBranch();
   const blocked = unsafePushTargets(input);
-  if (blocked.length) throw new Error(`refusing branch destination(s) other than main and dev: ${blocked.join(', ')}`);
+  if (blocked.length) throw new Error(`refusing branch destination(s) other than main, dev and pack/*: ${blocked.join(', ')}`);
   console.log(`Push guard PASS (${branch}; ${pushedBranchTargets(input).length} branch destination(s)).`);
 }
 

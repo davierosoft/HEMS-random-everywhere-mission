@@ -49,9 +49,12 @@ function assertSingleCanonicalWorktree(repositoryRoot = path.resolve(__dirname, 
 
 // Two branches (docs/architecture/RELEASE_CHANNELS.md): dev holds the alpha work, main the stable.
 // The exported name is kept to avoid touching every caller across tools/*.js.
+// Translator branches (RELEASE_CHANNELS.md, voice pack translators).
+const PACK_BRANCH = new RegExp("^pack/[a-z]{2}-[a-z0-9-]+$");
+
 function assertCicersBranch(repositoryRoot = path.resolve(__dirname, '..')) {
   const branch = currentBranch(repositoryRoot);
-  if (branch !== 'main' && branch !== 'dev') throw new Error(`expected dev or main, found ${branch || '(detached HEAD)'}`);
+  if (branch !== 'main' && branch !== 'dev' && !PACK_BRANCH.test(branch || '')) throw new Error(`expected dev or main, found ${branch || '(detached HEAD)'}`);
   assertSingleCanonicalWorktree(repositoryRoot);
   return branch;
 }

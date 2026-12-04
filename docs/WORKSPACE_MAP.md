@@ -35,7 +35,7 @@ This repository ships an HPG mission for the H145. The simulator consumes `every
 | `docs/architecture/CICERS_WORKSPACE_OPTIMIZATION.md` | Technical report covering workspace modularization, safeguards, validation, and residual limitations. |
 | `tools/` | Dependency-free assemblers, scope guards, validators, and regression tests. |
 | `standalone-tests/` | Self-contained HPG missions used for isolated runtime checks (e.g. dynamic-object `VAR` probing). Not part of `mission-src/`, not built by `mission-workspace.js`, not covered by release/scope tooling. |
-| `.githooks/` | Local safeguards: pre-commit permits only `main` and `dev` and runs workspace checks (a targeted subset for doc-only commits); pre-push rejects every branch destination other than `main` and `dev`. |
+| `.githooks/` | Local safeguards: pre-commit permits `main`, `dev` and translator branches `pack/*` (own pack only) and runs workspace checks (a targeted subset for doc-only commits); pre-push rejects every branch destination other than `main`, `dev` and `pack/*`. |
 
 ## Macro modules
 
