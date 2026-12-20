@@ -32,6 +32,7 @@ function reads(node, out) {
 // Known today (2026-11-18): read by a section, set nowhere. Reviewed, not proven harmless in the simulator.
 const KNOWN = {
   snapshot_medical: ['CREW_LIFESCORE_ALERT_LEVEL'],
+  snapshot_guidance: ['DF_DBG_STATE'],   // reviewed 2026-12-05: a diagnostic field of the DF trace that no macro writes; read only by the snapshot
   snapshot_ground: ['drive_watchdog_ambulance7_state'],
   snapshot_patients: ['ambulance1_ground_claimed', 'HEMS_DECISION_SUMMARY'],
   snapshot_scene: ['CAMPING_OBJECTS', 'VFXA'],

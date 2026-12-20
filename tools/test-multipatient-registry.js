@@ -308,6 +308,7 @@ for (let count = 1; count <= 5; count++) {
   const legacyMacros = {
     consciousness: [],
     'ground crew runtime trace': [],
+    'med props treatment2': [],   // the medical objects beside the doctor are world objects, no registry effect
     'initialize patient2 physiology': legacySource['initialize patient2 physiology'].filter(c => !c.create_thread),
     'update patient2 physiology': legacySource['update patient2 physiology'].slice(0, -1),
     'apply patient2 medical action effect': legacySource['apply patient2 medical action effect'],

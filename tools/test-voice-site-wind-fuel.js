@@ -112,7 +112,7 @@ assert.deepStrictEqual(pass('voice fuel watch', e), [['FUEL.LOW', '30']], 'flags
   assert.ok(macro.includes('"lt":0.5') && macro.includes('"value":"DSP.TGT"') && macro.includes('"value":"DSP.TGT.F"') && macro.includes('"key":"DSP.TGT.A"'), 'target call at half a mile with plain, hazard and confirmation lines');
   assert.ok(macro.indexOf('voice radio ready') < macro.indexOf('"key":{"local":"vtc_key"}'), 'only with the radio working');
   assert.ok(macro.indexOf('"key":{"local":"vtc_key"}') < macro.indexOf('"key":"DSP.TGT.A"'), 'the call comes before the confirmation');
-  assert.ok(macro.includes('"VFXA"') && macro.includes('"trailer"'), 'hazard (fire or smoke effect, burning trailer) selects the hold-clear call');
+  assert.ok(macro.includes('HMC_VFXA_EXISTS') && macro.includes('"trailer"'), 'hazard (fire or smoke effect, burning trailer) selects the hold-clear call');
   const scene = fs.readFileSync(path.join(root, 'mission-src', 'macros', '06-scene-generation.json'), 'utf8');
   assert.strictEqual((scene.match(/"key":"VVF.GO"/g) || []).length, 3, 'fire service go call at the three fire-out sites');
   for (const L of ['EN', 'DE', 'FR']) {

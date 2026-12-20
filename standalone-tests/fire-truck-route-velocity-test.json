@@ -1,0 +1,1002 @@
+{
+  "title": "FIRE TRUCK ROUTE AND VELOCITY TEST",
+  "id": "fire_truck_route_velocity_test",
+  "start_info": {
+    "icon_src": "",
+    "query": []
+  },
+  "objectives": [
+    {
+      "title": "FIRE TRUCK ROUTE AND VELOCITY TEST",
+      "commands": [
+        {
+          "set": {
+            "local": "t_status"
+          },
+          "value": "READY"
+        },
+        {
+          "set": {
+            "local": "ft_end_lat"
+          },
+          "value": 42.429604
+        },
+        {
+          "set": {
+            "local": "ft_end_lon"
+          },
+          "value": 14.186402
+        },
+        {
+          "set": {
+            "var": [
+              "L:HMC_FT_RUN",
+              "number"
+            ]
+          },
+          "value": 0
+        },
+        {
+          "set": {
+            "var": [
+              "L:HMC_FT_VEL",
+              "number"
+            ]
+          },
+          "value": 0
+        },
+        {
+          "set": {
+            "local": "t_res_1"
+          },
+          "value": ""
+        },
+        {
+          "set": {
+            "local": "t_res_2"
+          },
+          "value": ""
+        },
+        {
+          "set": {
+            "local": "t_res_3"
+          },
+          "value": ""
+        },
+        {
+          "set": {
+            "local": "t_res_4"
+          },
+          "value": ""
+        },
+        {
+          "set": {
+            "local": "t_res_5"
+          },
+          "value": ""
+        },
+        {
+          "set": {
+            "local": "t_res_6"
+          },
+          "value": ""
+        },
+        {
+          "set_briefing_dialog": 1
+        },
+        {
+          "wait_for": 1,
+          "lt": 0
+        }
+      ]
+    }
+  ],
+  "macros": {
+    "ft cleanup": [
+      {
+        "if": {
+          "has_object": "tf1"
+        },
+        "eq": 1,
+        "then": [
+          {
+            "set": {
+              "var": [
+                "L:HMC_FT_RUN",
+                "number"
+              ]
+            },
+            "value": 0
+          },
+          {
+            "try": [
+              {
+                "destroy_object": "tf1"
+              }
+            ],
+            "catch": [
+              {
+                "set": {
+                  "local": "ft_err"
+                },
+                "value": {
+                  "param": "$ERROR"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "ft run route": [
+      {
+        "call_macro": "ft cleanup"
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "ROUTE: creating the truck at the start"
+      },
+      {
+        "create_location": "ft_start",
+        "zones": [
+          {
+            "zone": {
+              "location": {
+                "resolve_location": {
+                  "create_array": [
+                    42.432182,
+                    14.179264
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "create_location": "ft_end",
+        "zones": [
+          {
+            "zone": {
+              "location": {
+                "resolve_location": {
+                  "create_array": [
+                    {
+                      "local": "ft_end_lat"
+                    },
+                    {
+                      "local": "ft_end_lon"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "wait_for": {
+          "has_location": "ft_end"
+        },
+        "eq": 1
+      },
+      {
+        "create_object": {
+          "name": "tf1",
+          "title": "IT Fire Truck 1",
+          "fallback_title": "Airbus H145 Firetruck"
+        }
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "VAR 1"
+        },
+        "value": 1
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "VAR 2"
+        },
+        "value": 2
+      },
+      {
+        "sleep": 1.2
+      },
+      {
+        "move_object": "tf1",
+        "to": {
+          "bearing": 0,
+          "dist": 0,
+          "heading": 25,
+          "object": "ft_start"
+        }
+      },
+      {
+        "sleep": 2
+      },
+      {
+        "create_route": {
+          "name": "ftgo",
+          "query": {
+            "to": "ft_end",
+            "from": "ft_start",
+            "type": "car"
+          }
+        }
+      },
+      {
+        "set": {
+          "local": "ft_dur"
+        },
+        "value": {
+          "param": "$CREATE_ROUTE:DURATION"
+        }
+      },
+      {
+        "set": {
+          "local": "t_res_1"
+        },
+        "value": {
+          "text": "Route made: duration {0} s (null = no route)",
+          "params": [
+            {
+              "local": "ft_dur"
+            }
+          ]
+        }
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "ROUTE: driving to the airport point (same drive as the mission: speed 4, multiplier 1.5)"
+      },
+      {
+        "try": [
+          {
+            "drive_object": {
+              "name": "tf1",
+              "to": "ftgo",
+              "speed": 4,
+              "VAR1": 0,
+              "speedMultiplier": 1.5
+            }
+          },
+          {
+            "set": {
+              "local": "ft_drive"
+            },
+            "value": "arrived"
+          }
+        ],
+        "catch": [
+          {
+            "set": {
+              "local": "ft_err"
+            },
+            "value": {
+              "param": "$ERROR"
+            }
+          },
+          {
+            "set": {
+              "local": "ft_drive"
+            },
+            "value": "error"
+          }
+        ]
+      },
+      {
+        "set": {
+          "local": "t_res_2"
+        },
+        "value": {
+          "text": "Drive ended: {0}. Truck {1} m from the end point, {2} m from the start. VELOCITY Z {3}",
+          "params": [
+            {
+              "local": "ft_drive"
+            },
+            {
+              "floor": {
+                "object": "tf1",
+                "var": "distance:m",
+                "to": "ft_end"
+              }
+            },
+            {
+              "floor": {
+                "object": "tf1",
+                "var": "distance:m",
+                "to": "ft_start"
+              }
+            },
+            {
+              "object": "tf1",
+              "var": "VELOCITY Z"
+            }
+          ]
+        }
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "ROUTE DONE: the truck is stopped at the end. Now TEST A or TEST B"
+      }
+    ],
+    "ft create only": [
+      {
+        "call_macro": "ft cleanup"
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "TEST B: creating the truck at the start, no drive"
+      },
+      {
+        "create_location": "ft_start",
+        "zones": [
+          {
+            "zone": {
+              "location": {
+                "resolve_location": {
+                  "create_array": [
+                    42.432182,
+                    14.179264
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "wait_for": {
+          "has_location": "ft_start"
+        },
+        "eq": 1
+      },
+      {
+        "create_object": {
+          "name": "tf1",
+          "title": "IT Fire Truck 1",
+          "fallback_title": "Airbus H145 Firetruck"
+        }
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "VAR 1"
+        },
+        "value": 1
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "VAR 2"
+        },
+        "value": 2
+      },
+      {
+        "sleep": 1.2
+      },
+      {
+        "move_object": "tf1",
+        "to": {
+          "bearing": 0,
+          "dist": 0,
+          "heading": 25,
+          "object": "ft_start"
+        }
+      },
+      {
+        "sleep": 1
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "TEST B: truck created and standing, no drive. Tell Claude: the tool drives it with SimConnect"
+      }
+    ],
+    "ft release": [
+      {
+        "if": {
+          "has_object": "tf1"
+        },
+        "eq": 0,
+        "then": [
+          {
+            "set": {
+              "local": "t_status"
+            },
+            "value": "No truck: run the route first"
+          },
+          {
+            "return": 0
+          }
+        ]
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "WP INDEX"
+        },
+        "value": 0
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "VELOCITY Z"
+        },
+        "value": 0
+      },
+      {
+        "sleep": 1
+      },
+      {
+        "set": {
+          "local": "t_res_3"
+        },
+        "value": {
+          "text": "WP INDEX 0 and VELOCITY Z 0 set. VELOCITY Z now {0}, {1} m from the end point",
+          "params": [
+            {
+              "object": "tf1",
+              "var": "VELOCITY Z"
+            },
+            {
+              "floor": {
+                "object": "tf1",
+                "var": "distance:m",
+                "to": "ft_end"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "RELEASED (WP INDEX 0, VELOCITY Z 0)"
+      }
+    ],
+    "ft velocity loop": [
+      {
+        "set": {
+          "var": [
+            "L:HMC_FT_RUN",
+            "number"
+          ]
+        },
+        "value": 1
+      },
+      {
+        "while": {
+          "var": [
+            "L:HMC_FT_RUN",
+            "number"
+          ]
+        },
+        "eq": 1,
+        "do": [
+          {
+            "if": {
+              "has_object": "tf1"
+            },
+            "eq": 0,
+            "then": [
+              {
+                "set": {
+                  "var": [
+                    "L:HMC_FT_RUN",
+                    "number"
+                  ]
+                },
+                "value": 0
+              },
+              {
+                "break": 1
+              }
+            ]
+          },
+          {
+            "set": {
+              "object": "tf1",
+              "var": "VELOCITY Z"
+            },
+            "value": {
+              "var": [
+                "L:HMC_FT_VEL",
+                "number"
+              ]
+            }
+          },
+          {
+            "sleep": 0.25
+          }
+        ]
+      }
+    ],
+    "ft speed": [
+      {
+        "if": {
+          "has_object": "tf1"
+        },
+        "eq": 0,
+        "then": [
+          {
+            "set": {
+              "local": "t_status"
+            },
+            "value": "No truck: run the route first"
+          },
+          {
+            "return": 0
+          }
+        ]
+      },
+      {
+        "set": {
+          "object": "tf1",
+          "var": "WP INDEX"
+        },
+        "value": 0
+      },
+      {
+        "set": {
+          "var": [
+            "L:HMC_FT_VEL",
+            "number"
+          ]
+        },
+        "value": {
+          "param": "kmh"
+        }
+      },
+      {
+        "if": {
+          "var": [
+            "L:HMC_FT_RUN",
+            "number"
+          ]
+        },
+        "ne": 1,
+        "then": [
+          {
+            "create_thread": {
+              "commands": [
+                {
+                  "call_macro": "ft velocity loop"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "create_location": "ft_mark",
+        "zones": [
+          {
+            "zone": {
+              "location": {
+                "bearing": 0,
+                "dist": 0,
+                "object": "tf1"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "wait_for": {
+          "has_location": "ft_mark"
+        },
+        "eq": 1
+      },
+      {
+        "sleep": 4
+      },
+      {
+        "set": {
+          "local": "ft_moved"
+        },
+        "value": {
+          "floor": {
+            "object": "tf1",
+            "var": "distance:m",
+            "to": "ft_mark"
+          }
+        }
+      },
+      {
+        "set": {
+          "local": "t_res_4"
+        },
+        "value": {
+          "text": "TEST A: LVAR speed {0} (VELOCITY Z written every 0.25 s): moved {1} m in 4 s, VELOCITY Z read {2}",
+          "params": [
+            {
+              "param": "kmh"
+            },
+            {
+              "local": "ft_moved"
+            },
+            {
+              "object": "tf1",
+              "var": "VELOCITY Z"
+            }
+          ]
+        }
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": {
+          "text": "TEST A speed {0} km/h done: moved {1} m in 4 s (expected about {2} m)",
+          "params": [
+            {
+              "param": "kmh"
+            },
+            {
+              "local": "ft_moved"
+            },
+            {
+              "multiply": [
+                {
+                  "param": "kmh"
+                },
+                1.111
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "ft stop loop": [
+      {
+        "set": {
+          "var": [
+            "L:HMC_FT_VEL",
+            "number"
+          ]
+        },
+        "value": 0
+      },
+      {
+        "sleep": 0.6
+      },
+      {
+        "set": {
+          "var": [
+            "L:HMC_FT_RUN",
+            "number"
+          ]
+        },
+        "value": 0
+      },
+      {
+        "if": {
+          "has_object": "tf1"
+        },
+        "eq": 1,
+        "then": [
+          {
+            "set": {
+              "local": "t_res_5"
+            },
+            "value": {
+              "text": "Loop stopped. Truck {0} m from the end point, VELOCITY Z {1}",
+              "params": [
+                {
+                  "floor": {
+                    "object": "tf1",
+                    "var": "distance:m",
+                    "to": "ft_end"
+                  }
+                },
+                {
+                  "object": "tf1",
+                  "var": "VELOCITY Z"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "set": {
+          "local": "t_status"
+        },
+        "value": "Loop stopped"
+      }
+    ],
+    "ft report": [
+      {
+        "if": {
+          "has_object": "tf1"
+        },
+        "eq": 0,
+        "then": [
+          {
+            "set": {
+              "local": "t_status"
+            },
+            "value": "No truck"
+          },
+          {
+            "return": 0
+          }
+        ]
+      },
+      {
+        "set": {
+          "local": "t_res_6"
+        },
+        "value": {
+          "text": "Now: {0} m from the end point, {1} m from the start, VELOCITY Z {2}",
+          "params": [
+            {
+              "floor": {
+                "object": "tf1",
+                "var": "distance:m",
+                "to": "ft_end"
+              }
+            },
+            {
+              "floor": {
+                "object": "tf1",
+                "var": "distance:m",
+                "to": "ft_start"
+              }
+            },
+            {
+              "object": "tf1",
+              "var": "VELOCITY Z"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "briefing": [
+    {
+      "text": "FIRE TRUCK ROUTE AND VELOCITY TEST",
+      "size": "large",
+      "align": "center"
+    },
+    {
+      "text": "Park the helicopter anywhere and stay still. The truck (IT Fire Truck 1) is created where the mission truck stopped in the Pescara test (42.432182, 14.179264) and drives with the mission query (create_route car, speed 4, multiplier 1.5) to a point at Pescara airport, then stops. TEST A: the mission sets WP INDEX 0 and then writes VELOCITY Z (km/h) from the LVAR L:HMC_FT_VEL every 0.25 s; the buttons give 5, 10 and 20 km/h, and the Companion may write the LVAR itself. TEST B: press 1B (truck only, no drive); FireTruckControl.ps1 then drives the same route with SimConnect (key T, then G). Each result line shows the distance moved. The end point is the first two locals of the objective and can be changed."
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "1 DRIVE THE ROUTE",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft run route"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "1B TEST B: CREATE THE TRUCK ONLY (SimConnect drives it)",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft create only"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "2 RELEASE (WP INDEX 0, TEST B starts here)",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft release"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "TEST A: LVAR SPEED 5 km/h",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft speed",
+                    "params": {
+                      "kmh": 5
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "TEST A: LVAR SPEED 10 km/h",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft speed",
+                    "params": {
+                      "kmh": 10
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "TEST A: LVAR SPEED 20 km/h",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft speed",
+                    "params": {
+                      "kmh": 20
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "STOP THE LVAR LOOP (speed 0)",
+          "commands": [
+            {
+              "create_thread": {
+                "commands": [
+                  {
+                    "call_macro": "ft stop loop"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "REPORT POSITION",
+          "commands": [
+            {
+              "call_macro": "ft report"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttonbar": [
+        {
+          "title": "REMOVE THE TRUCK",
+          "commands": [
+            {
+              "call_macro": "ft cleanup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_status"
+        }
+      ],
+      "color": "green"
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_res_1"
+        }
+      ],
+      "color": "yellow"
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_res_2"
+        }
+      ],
+      "color": "yellow"
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_res_3"
+        }
+      ],
+      "color": "yellow"
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_res_4"
+        }
+      ],
+      "color": "yellow"
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_res_5"
+        }
+      ],
+      "color": "yellow"
+    },
+    {
+      "text": "{0}",
+      "params": [
+        {
+          "local": "t_res_6"
+        }
+      ],
+      "color": "yellow"
+    }
+  ],
+  "data": {}
+}

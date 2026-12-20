@@ -11,9 +11,11 @@
 //    which the start-up threads (Ready dispatch 5/6) can read before the mission init has set it.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { unpad } = require('./unpad');
+const loadSource = (...text) => unpad(JSON.parse(...text));
 const path = require('node:path');
 
-const read = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src', 'macros', file), 'utf8'));
+const read = (file) => loadSource(fs.readFileSync(path.join(__dirname, '..', 'mission-src', 'macros', file), 'utf8'));
 const walk = (value, visit) => {
   if (Array.isArray(value)) value.forEach((item) => walk(item, visit));
   else if (value && typeof value === 'object') {

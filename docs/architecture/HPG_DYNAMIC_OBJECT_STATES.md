@@ -66,3 +66,19 @@ Set `L:WAVING_CIVILIAN_STOP` to `1` to stop the waving animation.
 3. Add or update a structural regression check whenever a mission path relies on a visual state. The check must reject invented titles and verify the required `VAR 1` transition.
 4. Do not use an object state absent from this reference until the current HPG documentation or installed object package proves it.
 5. If repeated analysis cannot isolate a failure and a dynamic `drive_object` field is implicated, create or propose an external minimal matrix before changing production choreography.
+
+## Rescue vehicles: VAR 2 = crew on board (user rule of 2026-12-11, runtime PENDING)
+
+68PonyGT values: 0 empty, 1 driver, 2 driver and passenger, 3 passenger only. A vehicle moves with its driver: every `drive <vehicle> safe` macro sets 1 when the value is 0. When the operator is created outside the vehicle sets 0. Vehicles without this variable ignore it.
+
+RANDE medics (list `medic_titles`, mixed with `Airbus H145 Medic`, user approval in the simulator 2026-12-11 reported by the model chat): `VAR 1` 0 standing, 1 walking, as the HPG medic. RANDE stretchers: same VAR values as `Airbus H145 Medic Stretcher`, no conversion (model H145_Human.xml: VAR 1 0 standing, 1 walking; VAR 2 0 empty, 1 bag, 2 lying patient, 3 packed patient). Mobile alternative to it, 50% when installed.
+
+## RANDE objects: install check (2026-12-11, sources, not tested in the simulator)
+
+Each RANDE object is its own Community package. Macro `rande objects check` (called by `addon check`) fetches the `aircraft.cfg` of every title the mission uses, sets `rande_ok_*` (OK/NO) and lists the missing titles in `RANDE_MISSING`. A new RANDE title needs its own fetch there.
+
+Missing object: public -> `stdcivils`; traffic and crashed cars -> the historic cars; medics -> left out of `rande_medic_pool`; horse -> `30West Horse`; casualty -> `Airbus H145 Injured Human`; medical props and ball -> not created. The sports field mission (`injured_football`) is not offered when neither player casualty is installed.
+
+RANDE stretchers, patient: `VAR 3` (0-32) selects the casualty (list in msfs-model-converter `OBJECTS_2026-12-12.md`). The mission sets it from the casualty of the slot (`rande patient var`) and writes `L:HMC_PAD_PATIENT` for the Companion. RANDE medics include `RANDE Medic Doctor` and `RANDE Medic Surgeon 2` (user order of 2026-12-12).
+
+RANDE stretchers, hidden: `VAR 1` -1 (visibility `THROTTLE > -0.5` in the model). `Airbus H145 Medic Stretcher` shows nodes only near 0 and 1, so it hides with 3 or -1; RANDE with 3 stays visible and walks. Keep writing -1 for every RANDE stretcher to be hidden.

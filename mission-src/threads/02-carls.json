@@ -1,42 +1,78 @@
 {"CARLS STARTUP":     {
       "commands": [
         {"sleep":1},
+        {"wait_for":{"local":"CARLS_BLANKED"},"eq":1},
+        {"call_macro":"ground ops checkpoint","params":{"id":"carls_startup","detail":{"text":"state={0} connected={1} pbit={2}","params":[{"var":["L:CARLS_State","number"]},{"var":["L:CARLS_CONNECTED","number"]},{"global":"CARLSPBIT"}]}}},
+        {"#comment":"User report of 2026-12-13 (radio without any text): the mission can load while the radio is still booting (state 1); wait for the boot to end, or the home page is never drawn."},
+        {"if": {"var":["L:CARLS_State","number"]}, "eq": 1,
+          "then": [
+            {"wait_for":{"var":["L:CARLS_State","number"]},"ne":1}
+        ]},
         {"if": {"var":["L:CARLS_State","number"]}, "eq": 2,
           "then": [
-            {"if": {"var":["L:CUS_CARLS_AUTOCONNECT","number"]}, "ne": 0,
+            {"#comment":"User report of 2026-12-13: an error while drawing the first page must not stop the thread, or the radio stays empty even after switching it off and on."},
+            {"if": {"global":"GRPNAME"}, "eq": null,
               "then": [
-                {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":1},
-                {"sleep":0.5}
+                {"set":{"global":"GRPNAME"},"value":"275.00 FM"}
             ]},
-            {"set":{"var":["L:CARLS_PAGE","number"]},"value":0},
-            {"set_carls_radio":{"LSK":["DF","","MSG"],"RSK":["GRP","","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],{"item":["Push call to","connect"],"show_condition":{"require":{"var":["L:CARLS_CONNECTED","number"]},"eq":0}},{"item":["&nbsp;","Connecting to grp"],"show_condition":{"require":{"var":["L:CARLS_CONNECTED","number"]},"gt":1}}]}},
-            {"call_macro":"CARLS buttons"},
-            {"create_event_handler": "MISSION_RADIO_CARLS_PICK",
-              "commands": [
-                {"if": {"var":["L:CARLS_CONNECTED","number"]}, "ne": 1,
+            {"if": {"global":"GRPNUM"}, "eq": null,
+              "then": [
+                {"set":{"global":"GRPNUM"},"value":"MAN"}
+            ]},
+            {"try": [
+                {"if": {"var":["L:CUS_CARLS_AUTOCONNECT","number"]}, "ne": 0,
                   "then": [
-                    {"set_message":{"text":"CONNECTING TO DOC..."}},
-                    {"set":{"var":["L:CARLS_PAGE","number"]},"value":0},
-                    {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":2},
-                    {"set_carls_radio":{"LSK":["DF","","MSG"],"RSK":["GRP","","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],["&nbsp;","Connecting to grp"]]}},
-                    {"sleep":[3,10]},
-                    {"call_macro":"CARLS buttons"},
-                    {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":1}
+                    {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":1},
+                    {"sleep":0.5}
+                ]},
+                {"set":{"var":["L:CARLS_PAGE","number"]},"value":0},
+                {"set_carls_radio":{"LSK":["DF","","MSG"],"RSK":["GRP","","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],{"item":["Push call to","connect"],"show_condition":{"require":{"var":["L:CARLS_CONNECTED","number"]},"eq":0}},{"item":["",""],"show_condition":{"require":{"var":["L:CARLS_CONNECTED","number"]},"eq":1}},{"item":["&nbsp;","Connecting to grp"],"show_condition":{"require":{"var":["L:CARLS_CONNECTED","number"]},"gt":1}}]}},
+                {"call_macro":"CARLS buttons"},
+                {"create_event_handler": "MISSION_RADIO_CARLS_PICK",
+                  "commands": [
+                    {"if": {"var":["L:CARLS_CONNECTED","number"]}, "ne": 1,
+                      "then": [
+                        {"set_message":{"text":"CONNECTING TO DOC..."}},
+                        {"set":{"var":["L:CARLS_PAGE","number"]},"value":0},
+                        {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":2},
+                        {"set_carls_radio":{"LSK":["DF","","MSG"],"RSK":["GRP","","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],["&nbsp;","Connecting to grp"]]}},
+                        {"sleep":[3,10]},
+                        {"call_macro":"CARLS buttons"},
+                        {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":1}
+                    ]}
                 ]}
+              ],
+              "catch": [
+                {"call_macro":"ground ops checkpoint","params":{"id":"carls_startup_error","detail":"first page failed"}}
             ]}
         ]},
+        {"#comment":"User report of 2026-12-13 (no text also after switching the radio off and on): every switch off is remembered, so a restart that happens while the page is being drawn or before the loop waits again is drawn too."},
+        {"create_thread": {
+          "commands": [
+            {"while": 1, "gt": 0,
+              "do": [
+                {"wait_for":{"var":["L:CARLS_State","number"]},"eq":0},
+                {"set":{"local":"CARLS_OFF_SEEN"},"value":1},
+                {"wait_for":{"var":["L:CARLS_State","number"]},"ne":0}
+            ]}
+        ]}},
         {"while": 1, "gt": 0,
           "do": [
-            {"wait_for":{"var":["L:CARLS_State","number"]},"eq":0},
+            {"wait_for":{"local":"CARLS_OFF_SEEN"},"eq":1},
+            {"call_macro":"ground ops checkpoint","params":{"id":"carls_off_seen","detail":{"text":"state={0} connected={1} pbit={2}","params":[{"var":["L:CARLS_State","number"]},{"var":["L:CARLS_CONNECTED","number"]},{"global":"CARLSPBIT"}]}}},
+            {"set":{"local":"CARLS_OFF_SEEN"},"value":0},
             {"set":{"var":["L:CARLS_CONNECTED","number"]},"value":0},
             {"set":{"var":["L:CARLS_PAGE","number"]},"value":0},
             {"set_carls_radio":{"LSK":["","",""],"RSK":["","",""],"Items":[["",""],["",""],["",""]]}},
-            {"wait_for":{"var":["L:CARLS_State","number"]},"ne":0},
+            {"wait_for":{"var":["L:CARLS_State","number"]},"eq":2},
             {"sleep":1},
+            {"call_macro":"ground ops checkpoint","params":{"id":"carls_on_seen","detail":{"text":"state={0} connected={1} pbit={2}","params":[{"var":["L:CARLS_State","number"]},{"var":["L:CARLS_CONNECTED","number"]},{"global":"CARLSPBIT"}]}}},
             {"set_carls_radio":{"LSK":["","",""],"RSK":["","",""],"Items":[["",""],["","Loading..."],["",""]]}},
             {"sleep":4},
             {"set_carls_radio":{"LSK":["","",""],"RSK":["","",""],"Items":[["","elektronik-labor"],["CARLS","HBE767 M"],[" Radio ctrl sys","PBIT in progress..."]]}},
+            {"call_macro":"ground ops checkpoint","params":{"id":"carls_pbit","detail":{"text":"state={0} connected={1} pbit={2}","params":[{"var":["L:CARLS_State","number"]},{"var":["L:CARLS_CONNECTED","number"]},{"global":"CARLSPBIT"}]}}},
             {"sleep":{"global":"CARLSPBIT"}},
+            {"call_macro":"ground ops checkpoint","params":{"id":"carls_pbit_done","detail":{"text":"state={0} connected={1} pbit={2}","params":[{"var":["L:CARLS_State","number"]},{"var":["L:CARLS_CONNECTED","number"]},{"global":"CARLSPBIT"}]}}},
             {"set":{"var":["L:CARLS_PAGE","number"]},"value":0},
             {"set_carls_radio":{"LSK":["DF","","MSG"],"RSK":["GRP","","STP"],"Items":[["",""],[{"text":"{0}","params":[{"global":"GRPNAME"}]},{"text":"{0}","params":[{"global":"GRPNUM"}]}],["Push call to","connect"]]}},
             {"call_macro":"CARLS buttons"},

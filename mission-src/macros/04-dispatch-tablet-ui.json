@@ -61,10 +61,10 @@
         {"image":"bar"},
         {"buttonbar":[{"title":"Single Player/ Companion-multi","size":"large","select_condition":{"require":{"local":"letsgo"},"ne":"yes"},"color":"green","commands":[{"set":{"local":"letsgo"},"value":"yes"},{"if":{"global":"BOARDING_HOLD_GLOBAL"},"eq":0,"then":[{"set":{"local":"BOARDING_HOLD"},"value":0},{"set":{"local":"player"},"value":"singleplayer"}]}]},{"title":"MP:VIRTUAL AIR RESCUE","size":"large","select_condition":{"require":{"local":"letsgo"},"ne":"yes"},"commands":[{"set":{"local":"player"},"value":"multiplayer"},{"set":{"local":"letsgo"},"value":"yes"},{"if":{"global":"BOARDING_HOLD_GLOBAL"},"eq":0,"then":[{"set":{"local":"BOARDING_HOLD"},"value":0}]},{"wait_for":{"var":["L:HOLD","number"]},"ne":1}],"show_condition":{"require":{"var":["L:INHIBVAR","number"]},"ne":1}}]},
         {"image":"bar"},
-        {"link":"- R&E Mission generator - Description","commands":[{"set":{"local":"prev_page"},"value":"homepage"},{"call_macro":"description"}]},
-        {"link":"- SETTINGS","commands":[{"set":{"local":"prev_page"},"value":"homepage"},{"call_macro":"settings"},{"set_dispatch_dialog":1}]},
+        {"link":"- R&E Mission generator - Description","commands":[{"set":{"local":"prev_page"},"value":"homepage"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"description"}]},
+        {"link":"- SETTINGS","commands":[{"set":{"local":"prev_page"},"value":"homepage"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"settings"},{"set_dispatch_dialog":1}]},
         {"buttonbar":[{"title":"USER SETTINGS PROFILES","commands":[{"set":{"local":"AIRCRAFT_PROFILE_RETURN"},"value":"homepage"},{"call_macro":"aircraft profiles page"},{"set_dispatch_dialog":1}]}]},
-        {"link":"- MISSIONS MANAGEMENT","commands":[{"set":{"local":"prev_page"},"value":"homepage"},{"call_macro":"mission_list_page1"},{"set_dispatch_dialog":1}]},
+        {"link":"- MISSIONS MANAGEMENT","commands":[{"set":{"local":"prev_page"},"value":"homepage"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"mission_list_page1"},{"set_dispatch_dialog":1}]},
         {"text":" "},
         {"text":"Accident maximum range: {0}Km ({1}NM)","params":[{"tofixed":{"convert":{"global":"MISSION_ACCIDENT_MAX_RADIUS"},"from":"m","to":"km"},"digits":2},{"tofixed":{"convert":{"global":"MISSION_ACCIDENT_MAX_RADIUS"},"from":"meter","to":"nautical mile"},"digits":2}]},
         {"slider":{"min":2000,"max":120000,"global":"MISSION_ACCIDENT_MAX_RADIUS","commands":[{"call_macro":"min max rng check"},{"call_macro":"mark aircraft profile custom"}]}},
@@ -79,6 +79,31 @@
     {"scroll_to_dispatch_item":"TOP"}
   ],
   "Mission dispatch": [
+    {"#comment":"User order of 2026-12-13: one address lookup per scene (new place, or an address given by the script or the Companion)."},
+    {"if": {"has_location":"accident_location"}, "eq": 1,
+      "then": [
+        {"if": {
+          "or": [
+            {"require":{"has_location":"scene_addr_loc"},"eq":0},
+            {"require":{"local":"CUS_ADDRESS"},"ne":null}
+          ]},
+          "then": [
+            {"create_thread": {
+              "commands": [
+                {"call_macro":"scene address lookup"}
+            ]}}
+          ],"else": [
+            {"if": {"location":"accident_location","var":"distance:m","to":"scene_addr_loc"}, "gt": 30,
+              "then": [
+                {"create_thread": {
+                  "commands": [
+                    {"call_macro":"scene address lookup"}
+                ]}}
+            ]}
+          ],
+          "eq": 1
+        }
+    ]},
     {"set":{"local":"ckl_has_prev"},"value":0},
     {"set":{"local":"ckl_has_next"},"value":0},
     {"sleep":0.5},
@@ -112,7 +137,7 @@
       "then": [
         {"set":{"local":"medical_page_link_visible"},"value":"yes"}
     ]},
-    {"set":{"local":"prev_page"},"value":"none"},
+    {"set":{"local":"prev_page"},"value":"Mission dispatch"},
     {"set_dispatch": [
         {"text":"TOP","color":"black","show_condition":{"require":{"var":["L:TOPVIEW","number"]},"eq":1}},
         {"image":"sbar00","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":0},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
@@ -221,10 +246,11 @@
         {"progressbar":{"min":0,"max":100,"color":"gray","var":["L:SATISFACTION","number"]},"show_condition":{"and":[{"require":{"local":"ops_progress_active"},"eq":1},{"require":{"local":"timed_bar_active"},"ne":1}],"eq":1}},
         {"text":"ON-SITE OPERATIONS: {0}% - {1}","params":[{"round":{"var":["L:SATISFACTION","number"]},"to":0},{"local":"ops_progress_stage"}],"color":"gray","align":"center","show_condition":{"and":[{"require":{"local":"ops_progress_active"},"eq":1},{"require":{"local":"timed_bar_active"},"ne":1},{"require":{"global":"showaddinfo"},"eq":"show"}],"eq":1}},
         {"text":"{2}: no progress for {0} s after step: {1}","params":[{"local":"ops_progress_stalled_seconds"},{"local":"ops_progress_stage"},{"local":"ground_ops_reason_title"}],"color":"yellow","align":"center","show_condition":{"and":[{"require":{"local":"ops_progress_active"},"eq":1},{"require":{"local":"ops_progress_warning"},"eq":1}],"eq":1}},
-        {"link":"- STUCK? OPEN THE HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"color":"yellow","show_condition":{"and":[{"require":{"local":"ops_progress_active"},"eq":1},{"require":{"local":"ops_progress_warning"},"eq":1}],"eq":1}},
+        {"link":"- STUCK? OPEN THE HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"color":"yellow","show_condition":{"and":[{"require":{"local":"ops_progress_active"},"eq":1},{"require":{"local":"ops_progress_warning"},"eq":1}],"eq":1}},
         {"link":"- Stuck? CAPTURE SNAPSHOT NOW","commands":[{"call_macro":"capture diagnostic snapshot","params":{"snapshot_table":{"static":"Debug_Table"}}},{"set_message":{"text":"Diagnostic snapshot captured. Send the snapshot file of the Debug table."}}],"color":"yellow","show_condition":{"and":[{"require":{"local":"ops_progress_active"},"eq":1},{"require":{"local":"ops_progress_warning"},"eq":1}],"eq":1}},
         {"text":"{1}: no progress for {0} s","params":[{"round":{"local":"phase_stall_seconds"},"to":0},{"local":"phase_stall_title"}],"color":"yellow","align":"center","show_condition":{"require":{"local":"phase_stall_active"},"eq":1}},
-        {"link":"- STUCK? OPEN THE HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"color":"yellow","show_condition":{"require":{"local":"phase_stall_active"},"eq":1}},
+        {"link":"- STUCK? OPEN THE HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"color":"yellow","show_condition":{"require":{"local":"phase_stall_active"},"eq":1}},
+        {"link":"- WAVING MAN BLOCKED THE SCENE: CLICK TO SWITCH IT OFF","color":"yellow","commands":[{"set":{"global":"WAVINGMAN_OFF"},"value":1},{"set":{"local":"WM_STALL"},"value":0},{"call_macro":"capture diagnostic snapshot","params":{"snapshot_table":{"static":"Debug_Table"}}},{"set_message":{"text":"Waving man switched off. Restart the mission; please send the snapshot file of the Debug table."}},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"WM_STALL"},"eq":1}},
         {"progressbar":{"min":0,"max":100,"color":"gray","var":["L:TIMED_LEFT_PCT","number"]},"show_condition":{"and":[{"require":{"local":"timed_bar_active"},"eq":1},{"require":{"var":["L:TIMED_LEFT_PCT","number"]},"gte":30}],"eq":1}},
         {"progressbar":{"min":0,"max":100,"color":"yellow","var":["L:TIMED_LEFT_PCT","number"]},"show_condition":{"and":[{"require":{"local":"timed_bar_active"},"eq":1},{"require":{"var":["L:TIMED_LEFT_PCT","number"]},"lt":30},{"require":{"var":["L:TIMED_LEFT_PCT","number"]},"gte":10}],"eq":1}},
         {"progressbar":{"min":0,"max":100,"color":"red","var":["L:TIMED_LEFT_PCT","number"]},"show_condition":{"and":[{"require":{"local":"timed_bar_active"},"eq":1},{"require":{"var":["L:TIMED_LEFT_PCT","number"]},"lt":10}],"eq":1}},
@@ -233,17 +259,18 @@
         {"text":"{2}: {0} min left ({1}%)","params":[{"local":"timed_bar_min"},{"round":{"var":["L:TIMED_LEFT_PCT","number"]},"to":0},{"local":"timed_bar_label"}],"color":"red","align":"center","show_condition":{"and":[{"require":{"local":"timed_bar_active"},"eq":1},{"require":{"var":["L:TIMED_LEFT_PCT","number"]},"lt":10},{"require":{"global":"showaddinfo"},"eq":"show"}],"eq":1}},
         {"link":"+ Quick links (click to show):","commands":[{"set":{"local":"dtab0"},"value":1},{"set":{"local":"medical_page_link_visible"},"value":"yes"}],"show_condition":{"require":{"local":"dtab0"},"eq":0}},
         {"link":"- Quick links (click to hide):","commands":[{"set":{"local":"dtab0"},"value":0},{"set":{"local":"medical_page_link_visible"},"value":"no"},{"if":{"global":"P1_MANUAL_MEDICAL_MODE"},"eq":"manual","then":[{"set":{"local":"medical_page_link_visible"},"value":"yes"}]}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
-        {"link":"- TECHNICAL PAGE & GROUND OPS","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"techpage"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"var":["SIM ON GROUND","bool"]},"eq":1}},
-        {"link":"- MISSION STUCK? HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
-        {"link":"- HOIST PANEL","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"hoist panel"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"var":["L:H145_SDK_OH_HOIST","number"]},"eq":1}},
-        {"link":"- CHECKLISTS PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"checklist home"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
-        {"link":"- DISPATCH CONTROL PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"dispatch control"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
-        {"link":"- MEDICAL DIAGNOSTIC PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"patient health"},{"set_dispatch_dialog":1}],"show_condition":{"and":[{"require":{"local":"medical_page_link_visible"},"eq":"yes"},{"require":{"local":"MISSION_NUMBER"},"ne":"organ"}],"eq":1}},
-        {"link":"- SAVE OR RELOAD A MISSION","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"savegame page"},{"set_dispatch_dialog":1}]},
-        {"link":"- MULTIPLAYER DEBUG PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"multiplayer page"},{"set_dispatch_dialog":1}],"show_condition":{"and":[{"require":{"local":"dtab0"},"ne":0},{"require":{"local":"player"},"eq":"multiplayer"}],"eq":1}},
-        {"link":"- SETTINGS","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"settings"},{"set_dispatch_dialog":1}]},
-        {"link":"- Debug","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"debug page"},{"set_dispatch_dialog":1}]},
-        {"link":"- CAPTURE DIAGNOSTIC SNAPSHOT","commands":[{"call_macro":"capture diagnostic snapshot","params":{"snapshot_table":{"static":"Debug_Table"}}},{"set_message":{"text":"Diagnostic snapshot captured. Send the snapshot file of the Debug table when you report a problem."}}]},
+        {"link":"- TECHNICAL PAGE & GROUND OPS","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"techpage"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"var":["SIM ON GROUND","bool"]},"eq":1}},
+        {"link":"- MISSION STUCK? HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
+        {"link":"- HOIST PANEL","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"hoist panel"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"var":["L:H145_SDK_OH_HOIST","number"]},"eq":1}},
+        {"link":"- CHECKLISTS PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"checklist home"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
+        {"link":"- DISPATCH CONTROL PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"dispatch control"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"local":"dtab0"},"ne":0}},
+        {"link":"- MEDICAL DIAGNOSTIC PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"patient health"},{"set_dispatch_dialog":1}],"show_condition":{"and":[{"require":{"local":"medical_page_link_visible"},"eq":"yes"},{"require":{"local":"MISSION_NUMBER"},"ne":"organ"}],"eq":1}},
+        {"link":"- SAVE OR RELOAD A MISSION","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"savegame page"},{"set_dispatch_dialog":1}]},
+        {"link":"- MULTIPLAYER DEBUG PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"multiplayer page"},{"set_dispatch_dialog":1}],"show_condition":{"and":[{"require":{"local":"dtab0"},"ne":0},{"require":{"local":"player"},"eq":"multiplayer"}],"eq":1}},
+        {"link":"- SETTINGS","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"settings"},{"set_dispatch_dialog":1}]},
+        {"link":"- Debug","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"debug page"},{"set_dispatch_dialog":1}]},
+        {"link":"- CAPTURE DIAGNOSTIC SNAPSHOT","commands":[{"call_macro":"snapshot run"}],"show_condition":{"require":{"local":"SNAP_BUSY"},"ne":1}},
+        {"text":"- IN PROGRESS","color":"orange","show_condition":{"require":{"local":"SNAP_BUSY"},"eq":1}},
         {"link":"- SUBMIT MISSION REPORT","commands":[{"set_dispatch_dialog":0},{"call_macro":"submit report"},{"set_dispatch_dialog":1}],"color":"green","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"gt":8},{"require":{"local":"SUBMITTED"},"eq":0},{"require":{"local":"dtab0"},"ne":0}],"eq":1}},
         {"link":"- Teleport close to destination","commands":[{"call_macro":"teleport"}],"show_condition":{"and":[{"require":{"var":["GPS GROUND SPEED","knots"]},"gt":60},{"require":{"local":"MISSION_PHASE"},"gt":2},{"require":{"global":"TELEPORT_ASSIST_ENABLED"},"eq":"yes"},{"require":{"local":"dtab0"},"ne":0}],"eq":1}},
         {"image":"bar"},
@@ -256,7 +283,7 @@
         {"text":"Last known position: {0:LOCATION},distance {1}NM","params":["SAR_start_location",{"tofixed":{"object":"SAR_start_location","var":"distance"},"digits":2}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":1},{"require":{"local":"SAR"},"eq":"yes"},{"require":{"local":"sar_page_mode"},"ne":"start"},{"require":{"local":"sar_page_mode"},"ne":"contact"}],"eq":1}},
         {"text":"Last known position: {0:LOCATION},distance {1}NM","params":["sar_route_a",{"tofixed":{"object":"sar_route_a","var":"distance"},"digits":2}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":1},{"require":{"local":"SAR"},"eq":"yes"},{"require":{"local":"sar_page_mode"},"eq":"start"}],"eq":1}},
         {"text":"Last contact: {0:LOCATION},distance {1}NM","params":["sar_last_contact",{"tofixed":{"object":"sar_last_contact","var":"distance"},"digits":2}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":1},{"require":{"local":"SAR"},"eq":"yes"},{"require":{"local":"sar_page_mode"},"eq":"contact"}],"eq":1}},
-        {"buttonbar":[{"title":"Open on map","commands":[{"if":{"local":"SAR"},"eq":"yes","then":[{"set_user_poi":"SAR_start_location"},{"if":{"local":"sar_page_mode"},"eq":"start","then":[{"set_user_poi":"sar_route_a"}]},{"if":{"local":"sar_page_mode"},"eq":"contact","then":[{"set_user_poi":"sar_last_contact"}]}],"else":[{"set_user_poi":"accident_location"}]},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"if":{"local":"SAR"},"eq":"yes","then":[{"open_location":"SAR_start_location"},{"if":{"local":"sar_page_mode"},"eq":"start","then":[{"open_location":"sar_route_a"}]},{"if":{"local":"sar_page_mode"},"eq":"contact","then":[{"open_location":"sar_last_contact"}]}],"else":[{"open_location":"accident_location"}]}]},{"title":"Set HOV/LDG spot on map","color":"green","disabled_condition":{"require":{"local":"police_lz_move_lock"},"eq":"yes"},"commands":[{"call_macro":"landing spot selection"}],"show_condition":{"require":{"local":"MISSION_PHASE"},"gte":4}}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"accident_location"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"ne":1}],"eq":1}},
+        {"buttonbar":[{"title":"Open on map","commands":[{"if":{"local":"SAR"},"eq":"yes","then":[{"set_user_poi":"SAR_start_location"},{"if":{"has_location":"SAR_start_location"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"SAR_start_location","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"SAR_start_location","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"if":{"local":"sar_page_mode"},"eq":"start","then":[{"set_user_poi":"sar_route_a"},{"if":{"has_location":"sar_route_a"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"sar_route_a","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"sar_route_a","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]}]},{"if":{"local":"sar_page_mode"},"eq":"contact","then":[{"set_user_poi":"sar_last_contact"},{"if":{"has_location":"sar_last_contact"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"sar_last_contact","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"sar_last_contact","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]}]}],"else":[{"set_user_poi":"accident_location"},{"if":{"has_location":"accident_location"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"accident_location","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"accident_location","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]}]},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"if":{"local":"SAR"},"eq":"yes","then":[{"open_location":"SAR_start_location"},{"if":{"local":"sar_page_mode"},"eq":"start","then":[{"open_location":"sar_route_a"}]},{"if":{"local":"sar_page_mode"},"eq":"contact","then":[{"open_location":"sar_last_contact"}]}],"else":[{"open_location":"accident_location"}]}]},{"title":"Set HOV/LDG spot on map","color":"green","disabled_condition":{"require":{"local":"police_lz_move_lock"},"eq":"yes"},"commands":[{"call_macro":"landing spot selection"}],"show_condition":{"require":{"local":"MISSION_PHASE"},"gte":4}}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"accident_location"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"ne":1}],"eq":1}},
         {"buttonbar":[{"title":"Request ambulance","commands":[{"set":{"local":"AMBU_AVAIL"},"value":2},{"call_macro":"Ambulance1"}],"disabled_condition":{"require":{"local":"AMBU_AVAIL"},"ne":0}},{"title":"Request fire engine","commands":[{"set":{"local":"FIREENGINE_AVAIL"},"value":2},{"call_macro":"Firetruck1"}],"disabled_condition":{"require":{"local":"FIREENGINE_AVAIL"},"ne":0}},{"title":"Request police","commands":[{"set":{"local":"POLICE_AVAIL"},"value":2},{"call_macro":"Police1"}],"disabled_condition":{"require":{"local":"POLICE_AVAIL"},"ne":0}}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"local":"CLOSEST_AMBULANCE"},"eq":0},{"require":{"local":"MISSION_PHASE"},"gte":4},{"require":{"local":"player"},"ne":"multiplayer"}],"eq":1}},
         {"text":"Patient loading info:","show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"local":"whobringpatient"},"ne":"organ"}],"eq":1}},
         {"text":"Organ pick-up location info:","show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"local":"whobringpatient"},"eq":"organ"}],"eq":1}},
@@ -264,24 +291,25 @@
         {"text":"Pick up hospital: {0}","params":[{"local":"userA_name"}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"has_location":"userA"},"eq":1},{"require":{"has_location":"APT"},"eq":0}],"eq":1}},
         {"text":"Pick up location: {0:LOCATION}","params":["userA"],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"global":"showaddinfo"},"eq":"show"},{"require":{"has_location":"userA"},"eq":1}],"eq":1}},
         {"text":"Pick up distance: {0} NM","params":[{"tofixed":{"object":"userA","var":"distance"},"digits":2}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"has_location":"userA"},"eq":1}],"eq":1}},
-        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"userA"},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"userA"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"has_location":"userA"},"eq":1}],"eq":1}},
+        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"userA"},{"if":{"has_location":"userA"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"userA","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"userA","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"userA"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"has_location":"userA"},"eq":1}],"eq":1}},
         {"text":"Accident site is far away, ambulance crew is available to meet you at mid-way location.","color":"cyan","show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"search_center"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"eq":3}],"eq":1}},
         {"buttonbar":[{"title":"MEET AMBULANCE","select_condition":{"require":{"var":["L:MIDWAY","number"]},"eq":1},"commands":[{"set":{"var":["L:MIDWAY","number"]},"value":1},{"call_macro":"midway"}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"search_center"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"eq":3}],"eq":1}},{"title":"PROCEED TO ACCIDENT SITE","select_condition":{"require":{"var":["L:MIDWAY","number"]},"ne":1},"commands":[{"set":{"var":["L:MIDWAY","number"]},"value":0}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"search_center"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"eq":3}],"eq":1}},{"title":"CHANGE MEETING POINT","commands":[{"call_macro":"Query user position midway"}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"search_center"},"eq":1}],"eq":1}}]},
         {"text":"Meeting point location: {0:LOCATION}","params":["userA"],"color":"cyan","show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"userA"},"eq":1},{"require":{"global":"showaddinfo"},"eq":"show"},{"require":{"var":["L:MIDWAY","number"]},"ne":0}],"eq":1}},
         {"text":"Meeting point distance: {0} NM","params":[{"tofixed":{"object":"userA","var":"distance"},"digits":2}],"color":"cyan","show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"userA"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"ne":0}],"eq":1}},
-        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"userA"},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"userA"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"userA"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"userA"},{"if":{"has_location":"userA"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"userA","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"userA","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"userA"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"ne":4},{"require":{"has_location":"userA"},"eq":1},{"require":{"var":["L:MIDWAY","number"]},"ne":0}],"eq":1}},
         {"text":"Accident site is on mountain. Hoist and expert Heli-rescuers may be required. Do you want to pick them?","color":"cyan","show_condition":{"and":[{"require":{"var":["L:MOUNTAIN","number"]},"eq":2},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
         {"buttonbar":[{"title":"Select Pickup point","select_condition":{"require":{"var":["L:MOUNTAIN","number"]},"eq":2},"commands":[{"set_dispatch_dialog":0},{"call_macro":"Query user heli rescuer"},{"set_dispatch_dialog":1}]},{"title":"Pick heli rescuer","select_condition":{"require":{"location":"heli_rescuer_location","var":"distance","to":"accident_location"},"lt":15},"commands":[{"set":{"var":["L:MOUNTAIN","number"]},"value":1},{"call_macro":"pick heli rescuer"}]},{"title":"Continue without pickup","select_condition":{"require":{"var":["L:MOUNTAIN","number"]},"ne":2},"commands":[{"set":{"var":["L:MOUNTAIN","number"]},"value":0}]}],"show_condition":{"and":[{"require":{"var":["L:MOUNTAIN","number"]},"eq":2},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
         {"buttonbar":[{"title":"Modify Pickup point","select_condition":{"require":{"var":["L:MOUNTAIN","number"]},"eq":1},"commands":[{"set_dispatch_dialog":0},{"call_macro":"Query user heli rescuer"},{"set_dispatch_dialog":1}]},{"title":"Insert HR truck","show_condition":{"and":[{"require":{"global":"HRTruck"},"eq":"no"},{"require":{"has_object":"guardaboschi"},"eq":0}],"eq":1},"select_condition":{"require":{"has_object":"guardaboschi"},"eq":0},"commands":[{"call_macro":"create trace begin","params":{"obj_name":"guardaboschi","obj_title":"Airbus H145 Service Truck"}},{"create_object":{"name":"guardaboschi","title":"Airbus H145 Service Truck","location":{"bearing":150,"dist":16,"heading":{"rand":[300,359]},"object":"heli_rescuer_location"}}},{"call_macro":"create trace end","params":{"obj_name":"guardaboschi"}}]}],"show_condition":{"and":[{"require":{"var":["L:MOUNTAIN","number"]},"eq":1},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
         {"text":"HR Pick-up point location: {0:LOCATION}","params":["heli_rescuer_location"],"color":"cyan","show_condition":{"and":[{"require":{"has_location":"heli_rescuer_location"},"eq":1},{"require":{"global":"showaddinfo"},"eq":"show"},{"require":{"var":["L:MOUNTAIN","number"]},"ne":0},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
         {"text":"HR Pick-up point distance: {0} NM","params":[{"tofixed":{"object":"heli_rescuer_location","var":"distance"},"digits":2}],"color":"cyan","show_condition":{"and":[{"require":{"has_location":"heli_rescuer_location"},"eq":1},{"require":{"var":["L:MOUNTAIN","number"]},"ne":0},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
         {"text":"HR Pick-up point distance from accident site: {0} NM","params":[{"tofixed":{"location":"heli_rescuer_location","var":"distance","to":"accident_location"},"digits":2}],"color":"cyan","show_condition":{"and":[{"require":{"has_location":"heli_rescuer_location"},"eq":1},{"require":{"var":["L:MOUNTAIN","number"]},"ne":0},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
-        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"heli_rescuer_location"},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"heli_rescuer_location"}]}],"show_condition":{"and":[{"require":{"has_location":"heli_rescuer_location"},"eq":1},{"require":{"var":["L:MOUNTAIN","number"]},"ne":0},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
+        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"heli_rescuer_location"},{"if":{"has_location":"heli_rescuer_location"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"heli_rescuer_location","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"heli_rescuer_location","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"heli_rescuer_location"}]}],"show_condition":{"and":[{"require":{"has_location":"heli_rescuer_location"},"eq":1},{"require":{"var":["L:MOUNTAIN","number"]},"ne":0},{"require":{"local":"MISSION_PHASE"},"lt":7},{"require":{"local":"CREW"},"lt":5}],"eq":1}},
+        {"text":"Scene address: {0}","params":[{"local":"scene_address"}],"show_condition":{"and":[{"require":{"local":"scene_address"},"ne":null},{"require":{"local":"scene_address"},"ne":""},{"require":{"local":"MISSION_PHASE"},"lt":8}],"eq":1}},
         {"text":"Destination hospital: {0}","params":[{"local":"hospital_name"}],"show_condition":{"require":{"has_location":"hospital_user"},"eq":1}},
         {"text":"Destination hospital location: {0:LOCATION}","params":["hospital_user"],"show_condition":{"and":[{"require":{"has_location":"hospital_user"},"eq":1},{"require":{"global":"showaddinfo"},"eq":"show"}],"eq":1}},
         {"text":"Destination hospital distance: {0} NM","params":[{"tofixed":{"object":"hospital_user","var":"distance"},"digits":2}],"show_condition":{"require":{"has_location":"hospital_user"},"eq":1}},
-        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"hospital_user"},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"hospital_user"}]},{"title":"Change Hospital","commands":[{"set_dispatch_dialog":0},{"set_user_poi":"hospital_user"},{"call_macro":"Query list hospital destination"},{"set_dispatch_dialog":1}],"disabled_condition":{"require":{"local":"MISSION_PHASE"},"gte":8}}],"show_condition":{"require":{"has_location":"hospital_user"},"eq":1}},
-        {"buttonbar":[{"title":"SET DESTINATION HOSPITAL","commands":[{"set_dispatch_dialog":0},{"set_user_poi":"hospital_user"},{"call_macro":"Query list hospital destination"},{"set_dispatch_dialog":1}],"disabled_condition":{"require":{"local":"MISSION_PHASE"},"gte":8}}],"show_condition":{"and":[{"require":{"has_location":"hospital_user"},"ne":1},{"require":{"local":"MISSION_NUMBER"},"eq":4}],"eq":1}},
+        {"buttonbar":[{"title":"Open on map","commands":[{"set_user_poi":"hospital_user"},{"if":{"has_location":"hospital_user"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"hospital_user","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"hospital_user","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"set_dispatch_dialog":0}]},{"title":"Open on PC","commands":[{"open_location":"hospital_user"}]},{"title":"Change Hospital","commands":[{"set_dispatch_dialog":0},{"set_user_poi":"hospital_user"},{"if":{"has_location":"hospital_user"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"hospital_user","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"hospital_user","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"call_macro":"Query list hospital destination"},{"set_dispatch_dialog":1}],"disabled_condition":{"require":{"local":"MISSION_PHASE"},"gte":8}}],"show_condition":{"require":{"has_location":"hospital_user"},"eq":1}},
+        {"buttonbar":[{"title":"SET DESTINATION HOSPITAL","commands":[{"set_dispatch_dialog":0},{"set_user_poi":"hospital_user"},{"if":{"has_location":"hospital_user"},"eq":1,"then":[{"set":{"var":["L:HMC_MAP_LAT","number"]},"value":{"location":"hospital_user","var":"lat"}},{"set":{"var":["L:HMC_MAP_LON","number"]},"value":{"location":"hospital_user","var":"lon"}},{"set":{"var":["L:HMC_MAP_SEQ","number"]},"value":{"add":[{"var":["L:HMC_MAP_SEQ","number"]},1]}}]},{"call_macro":"Query list hospital destination"},{"set_dispatch_dialog":1}],"disabled_condition":{"require":{"local":"MISSION_PHASE"},"gte":8}}],"show_condition":{"and":[{"require":{"has_location":"hospital_user"},"ne":1},{"require":{"local":"MISSION_NUMBER"},"eq":4}],"eq":1}},
         {"text":"Helipad landing spot distance for hospital stretcher {0}m and medic {1}m","params":[{"var":["L:HSTRCDISTANCE","number"]},{"var":["L:HMEDDISTANCE","number"]}],"show_condition":{"and":[{"require":{"has_location":"hospital_user"},"eq":1},{"require":{"global":"showaddinfo"},"eq":"show"}],"eq":1}},
         {"slider":{"min":3,"max":30,"var":["L:HSTRCDISTANCE","number"]},"show_condition":{"and":[{"require":{"has_location":"hospital_user"},"eq":1},{"require":{"global":"showaddinfo"},"eq":"show"}],"eq":1}},
         {"slider":{"min":3,"max":30,"var":["L:HMEDDISTANCE","number"]},"show_condition":{"and":[{"require":{"has_location":"hospital_user"},"eq":1},{"require":{"global":"showaddinfo"},"eq":"show"}],"eq":1}},
@@ -324,7 +352,7 @@
         {"text":"Organ cooler box status {0}%.Exp. time countdown: {1:TIME}","params":[{"tofixed":{"local":"LIFESCORE"},"digits":1},{"tofixed":{"local":"organcountdown"},"digits":0}],"color":"orange","show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"local":"MISSION_PHASE"},"gt":2},{"require":{"local":"whobringpatient"},"eq":"organ"}],"eq":1}},
         {"slider":{"min":10,"max":100,"local":"LIFESCORE"},"show_condition":{"and":[{"require":{"local":"MISSION_NUMBER"},"eq":4},{"require":{"local":"MISSION_PHASE"},"gt":2},{"require":{"local":"whobringpatient"},"eq":"organ"}],"eq":1}},
         {"text":"CHECK ON-SITE OPERATIONS: no progress detected for more than two minutes. Verify crew, patient, vehicle, or aircraft state.","color":"orange","align":"center","show_condition":{"and":[{"require":{"local":"ops_progress_warning"},"eq":1},{"require":{"local":"ground_ops_reason_code"},"eq":"UNKNOWN"}],"eq":1}},
-        {"link":"- STUCK? OPEN THE HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"color":"yellow","show_condition":{"and":[{"require":{"local":"ops_progress_warning"},"eq":1},{"require":{"local":"ground_ops_reason_code"},"eq":"UNKNOWN"}],"eq":1}}
+        {"link":"- STUCK? OPEN THE HELP PAGE","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"stuck help page"},{"set_dispatch_dialog":1}],"color":"yellow","show_condition":{"and":[{"require":{"local":"ops_progress_warning"},"eq":1},{"require":{"local":"ground_ops_reason_code"},"eq":"UNKNOWN"}],"eq":1}}
     ]},
     {"sleep":0.5}
   ],
@@ -362,7 +390,7 @@
         {"image":"sbar18","show_condition":{"and":[{"require":{"local":"homelock"},"eq":"no"},{"require":{"local":"STATUS_BAR_ID"},"eq":18},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"image":"sbar19","show_condition":{"and":[{"require":{"local":"homelock"},"eq":"no"},{"require":{"local":"STATUS_BAR_ID"},"eq":19},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"and":[{"require":{"local":"homelock"},"eq":"no"},{"require":{"local":"TIP_SHOW"},"eq":1}],"eq":1}},
-        {"link":"Back to main screen","commands":[{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"call_macro":{"local":"prev_page"}}]}]}],"show_condition":{"require":{"local":"homelock"},"eq":"no"}},
+        {"link":"Back to main screen","commands":[{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]}]}]}],"show_condition":{"require":{"local":"homelock"},"eq":"no"}},
         {"buttonbar":[{"title":"USER SETTINGS PROFILES","commands":[{"set":{"local":"AIRCRAFT_PROFILE_RETURN"},"value":"techpage"},{"call_macro":"aircraft profiles page"},{"set_dispatch_dialog":1}]}]},
         {"text":"HEMS R&E Mission generator by Andrewwww ({0} {1} {2})","params":[{"local":"MISSION_VERSION"},{"local":"DEV_TYPE"},{"local":"DEV_VERSION"}],"align":"center","show_condition":{"require":{"local":"homelock"},"ne":"no"}},
         {"image":"bar","show_condition":{"require":{"local":"homelock"},"ne":"no"}},
@@ -515,11 +543,245 @@
         {"image":"bar"}
     ]}
   ],
+  "objtest log row": [
+    {"#comment":"Objects test log: every result of the OBJECTS TEST PAGE is a row of objtest_log (cap 600), copied by capture diagnostic snapshot as objtest_log, with the running build."},
+    {"if": {"local":"objtest_log"}, "eq": null,
+      "then": [
+        {"set":{"local":"objtest_log"},"value":{"create_array":0}}
+    ]},
+    {"modify_array":{"local":"objtest_log"},"append":{"create_struct":{"event":{"param":"lg_event"},"build":{"global":"CUS_LAST_BUILD"},"dir":{"param":"lg_dir"},"title":{"param":"lg_title"},"secs":{"param":"lg_secs"},"ok":{"param":"lg_ok"},"note":{"param":"lg_note"},"mission_timer":{"var":["L:MISSION_TIME","number"]}}}},
+    {"if": {"struct":{"local":"objtest_log"},"path":"length"}, "gt": 600,
+      "then": [
+        {"modify_array":{"local":"objtest_log"},"removeIndex":0}
+    ]}
+  ],
+  "objtest run": [
+    {"set":{"local":"ot_busy"},"value":"yes"},
+    {"set":{"local":"ot_status"},"value":"RUNNING..."},
+    {"set":{"local":"ot_fail"},"value":0},
+    {"set":{"local":"ot_bad"},"value":0},
+    {"set":{"local":"ot_badtitle"},"value":"none"},
+    {"set":{"local":"ot_failtitle"},"value":"none"},
+    {"set":{"local":"ot_last"},"value":"-"},
+    {"set":{"local":"ot_maxsec"},"value":0},
+    {"set":{"param":"ot_i"},"value":0},
+    {"set":{"param":"ot_n"},"value":{"struct":{"static":"objtest_list"},"path":"length"}},
+    {"while": {
+      "and": [
+        {"require":{"param":"ot_i"},"lt":{"param":"ot_n"}},
+        {"require":{"local":"ot_fail"},"eq":0}
+      ]}, "eq": 1,
+      "do": [
+        {"set":{"param":"ot_k"},"value":{"if":{"param":"ot_dir"},"eq":"reverse","then":{"subtract":[{"subtract":[{"param":"ot_n"},1]},{"param":"ot_i"}]},"else":{"param":"ot_i"}}},
+        {"set":{"local":"ot_title"},"value":{"struct":{"struct":{"static":"objtest_list"},"index":{"param":"ot_k"}},"path":"title"}},
+        {"set":{"local":"ot_idx"},"value":{"param":"ot_i"}},
+        {"set":{"local":"ot_done"},"value":"no"},
+        {"set":{"local":"ot_sec"},"value":0},
+        {"set":{"local":"ot_status"},"value":{"text":"Object {0} of {1}: {2}","params":[{"add":[{"param":"ot_i"},1]},{"param":"ot_n"},{"local":"ot_title"}]}},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"create trace begin","params":{"obj_name":"ot_obj","obj_title":{"local":"ot_title"}}},
+            {"create_object":{"name":"ot_obj","title":{"local":"ot_title"},"fallback_title":"Airbus H145 Fiat","location":{"bearing":20,"dist":20,"heading":0}}},
+            {"call_macro":"create trace end","params":{"obj_name":"ot_obj"}},
+            {"set":{"local":"ot_done"},"value":"yes"}
+        ]}},
+        {"while": {
+          "and": [
+            {"require":{"local":"ot_done"},"eq":"no"},
+            {"require":{"local":"ot_sec"},"lt":20}
+          ]}, "eq": 1,
+          "do": [
+            {"sleep":0.5},
+            {"set":{"local":"ot_sec"},"value":{"add":[{"local":"ot_sec"},0.5]}}
+        ]},
+        {"if": {"local":"ot_done"}, "eq": "yes",
+          "then": [
+            {"if": {"local":"ot_sec"}, "gt": {"local":"ot_maxsec"},
+              "then": [
+                {"set":{"local":"ot_maxsec"},"value":{"local":"ot_sec"}}
+            ]},
+            {"set":{"local":"ot_last"},"value":{"text":"{0} ({1} s)","params":[{"local":"ot_title"},{"local":"ot_sec"}]}},
+            {"set":{"local":"ot_ok"},"value":0},
+            {"if": {"has_object":"ot_obj"}, "eq": 1,
+              "then": [
+                {"set":{"local":"ot_w"},"value":0},
+                {"while": {
+                  "and": [
+                    {"require":{"object":"ot_obj","var":"CREATED"},"eq":0},
+                    {"require":{"local":"ot_w"},"lt":5}
+                  ]}, "eq": 1,
+                  "do": [
+                    {"sleep":0.5},
+                    {"set":{"local":"ot_w"},"value":{"add":[{"local":"ot_w"},0.5]}}
+                ]},
+                {"if": {"object":"ot_obj","var":"CREATED"}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"ot_ok"},"value":1}
+                ]}
+            ]},
+            {"if": {"local":"ot_ok"}, "eq": 0,
+              "then": [
+                {"set":{"local":"ot_bad"},"value":{"add":[{"local":"ot_bad"},1]}},
+                {"if": {"local":"ot_badtitle"}, "eq": "none",
+                  "then": [
+                    {"set":{"local":"ot_badtitle"},"value":{"local":"ot_title"}}
+                ]}
+            ]},
+            {"call_macro": "objtest log row",
+              "params": {
+                "lg_event": "RESULT",
+                "lg_dir": {"param":"ot_dir"},
+                "lg_title": {"local":"ot_title"},
+                "lg_secs": {"local":"ot_sec"},
+                "lg_ok": {"local":"ot_ok"},
+                "lg_note": {
+                  "if": {"local":"ot_ok"},
+                  "eq": 1,
+                  "then": "ok (a missing title would show the Fiat as created)",
+                  "else": "NO OBJECT or CREATED not 1"
+                }
+              }
+            },
+            {"if": {"has_object":"ot_obj"}, "eq": 1,
+              "then": [
+                {"destroy_object":"ot_obj"}
+            ]},
+            {"set":{"param":"ot_i"},"value":{"add":[{"param":"ot_i"},1]}}
+          ],"else": [
+            {"set":{"local":"ot_fail"},"value":1},
+            {"set":{"local":"ot_failtitle"},"value":{"text":"{0} (object {1} of {2}) did not return in 20 s","params":[{"local":"ot_title"},{"add":[{"param":"ot_i"},1]},{"param":"ot_n"}]}},
+            {"call_macro":"objtest log row","params":{"lg_event":"TIMEOUT","lg_dir":{"param":"ot_dir"},"lg_title":{"local":"ot_title"},"lg_secs":20,"lg_ok":0,"lg_note":"create_object did not return in 20 s"}}
+        ]}
+    ]},
+    {"if": {"local":"ot_fail"}, "eq": 0,
+      "then": [
+        {"set":{"local":"ot_status"},"value":"FINISHED: all objects returned. Take a screenshot."}
+      ],"else": [
+        {"set":{"local":"ot_status"},"value":"STOPPED at the first object that never returned. Take a screenshot."}
+    ]},
+    {"call_macro": "objtest log row",
+      "params": {
+        "lg_event": "SUMMARY",
+        "lg_dir": {"param":"ot_dir"},
+        "lg_title": "-",
+        "lg_secs": {"local":"ot_maxsec"},
+        "lg_ok": {
+          "if": {"local":"ot_fail"},
+          "eq": 0,
+          "then": 1,
+          "else": 0
+        },
+        "lg_note": {"text":"objects={0} bad={1} first_bad={2} slowest={3}s","params":[{"param":"ot_n"},{"local":"ot_bad"},{"local":"ot_badtitle"},{"local":"ot_maxsec"}]}
+      }
+    },
+    {"set":{"local":"ot_busy"},"value":"no"}
+  ],
+  "objtest custom": [
+    {"if": {"local":"ot_busy"}, "ne": "yes",
+      "then": [
+        {"set":{"local":"ot_busy"},"value":"yes"},
+        {"set":{"local":"ot_custom_status"},"value":"Creating..."},
+        {"if": {"has_object":"ot_custom"}, "eq": 1,
+          "then": [
+            {"destroy_object":"ot_custom"}
+        ]},
+        {"set":{"local":"ot_ctitle"},"value":{"local":"ot_custom_title"}},
+        {"set":{"local":"ot_cdone"},"value":"no"},
+        {"set":{"local":"ot_csec"},"value":0},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"create trace begin","params":{"obj_name":"ot_custom","obj_title":{"local":"ot_ctitle"}}},
+            {"create_object":{"name":"ot_custom","title":{"local":"ot_ctitle"},"fallback_title":"Airbus H145 Fiat","location":{"bearing":20,"dist":20,"heading":0}}},
+            {"call_macro":"create trace end","params":{"obj_name":"ot_custom"}},
+            {"set":{"local":"ot_cdone"},"value":"yes"}
+        ]}},
+        {"while": {
+          "and": [
+            {"require":{"local":"ot_cdone"},"eq":"no"},
+            {"require":{"local":"ot_csec"},"lt":20}
+          ]}, "eq": 1,
+          "do": [
+            {"sleep":0.5},
+            {"set":{"local":"ot_csec"},"value":{"add":[{"local":"ot_csec"},0.5]}}
+        ]},
+        {"if": {"local":"ot_cdone"}, "eq": "no",
+          "then": [
+            {"set":{"local":"ot_custom_status"},"value":{"text":"{0}: did not return in 20 s","params":[{"local":"ot_ctitle"}]}}
+          ],"else": [
+            {"set":{"local":"ot_cw"},"value":0},
+            {"while": {
+              "and": [
+                {"has_object":"ot_custom"},
+                {"require":{"object":"ot_custom","var":"CREATED"},"eq":0},
+                {"require":{"local":"ot_cw"},"lt":5}
+              ]}, "eq": 1,
+              "do": [
+                {"sleep":0.5},
+                {"set":{"local":"ot_cw"},"value":{"add":[{"local":"ot_cw"},0.5]}}
+            ]},
+            {"if": {"has_object":"ot_custom"}, "eq": 1,
+              "then": [
+                {"if": {"object":"ot_custom","var":"CREATED"}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"ot_custom_status"},"value":{"text":"{0}: created (CREATED=1). Press again to replace it.","params":[{"local":"ot_ctitle"}]}}
+                  ],"else": [
+                    {"set":{"local":"ot_custom_status"},"value":{"text":"{0}: object present but CREATED is not 1","params":[{"local":"ot_ctitle"}]}}
+                ]}
+              ],"else": [
+                {"set":{"local":"ot_custom_status"},"value":{"text":"{0}: NO object after create_object returned","params":[{"local":"ot_ctitle"}]}}
+            ]}
+        ]},
+        {"call_macro": "objtest log row",
+          "params": {
+            "lg_event": "CUSTOM",
+            "lg_dir": "custom",
+            "lg_title": {"local":"ot_ctitle"},
+            "lg_secs": {"local":"ot_csec"},
+            "lg_ok": {
+              "if": {"has_object":"ot_custom"},
+              "eq": 1,
+              "then": 1,
+              "else": 0
+            },
+            "lg_note": {"local":"ot_custom_status"}
+          }
+        },
+        {"set":{"local":"ot_busy"},"value":"no"}
+      ],"else": [
+        {"set":{"local":"ot_custom_status"},"value":"Another test is running. Wait for it to finish."}
+    ]}
+  ],
+  "objects test page": [
+    {"if": {"local":"ot_busy"}, "eq": null,
+      "then": [
+        {"set":{"local":"ot_busy"},"value":"no"},
+        {"set":{"local":"ot_status"},"value":"READY"},
+        {"set":{"local":"ot_last"},"value":"-"},
+        {"set":{"local":"ot_maxsec"},"value":0},
+        {"set":{"local":"ot_failtitle"},"value":"none"},
+        {"set":{"local":"ot_bad"},"value":0},
+        {"set":{"local":"ot_badtitle"},"value":"none"}
+    ]},
+    {"set_dispatch": [
+        {"text":"OBJECTS CREATION TEST","color":"green","align":"center"},
+        {"text":"Stay parked on the ground. Every scene object of the mission (the real crew title first) is created 20 m in front of the helicopter, checked (the object exists and its CREATED flag is 1, like the mission does) and removed, one after the other. A title that is not installed is replaced by the default Airbus H145 Fiat and the test goes on. If one does not return in 20 s the test stops and names it. When it finishes take a screenshot of the whole page and send it. Run FORWARD, then REVERSE."},
+        {"buttonbar":[{"title":"FORWARD ORDER","disabled_condition":{"require":{"local":"ot_busy"},"eq":"yes"},"commands":[{"if":{"local":"ot_busy"},"ne":"yes","then":[{"create_thread":{"commands":[{"call_macro":"objtest run","params":{"ot_dir":"forward"}}]}}]}]},{"title":"REVERSE ORDER","disabled_condition":{"require":{"local":"ot_busy"},"eq":"yes"},"commands":[{"if":{"local":"ot_busy"},"ne":"yes","then":[{"create_thread":{"commands":[{"call_macro":"objtest run","params":{"ot_dir":"reverse"}}]}}]}]}]},
+        {"text":"{0}","params":[{"local":"ot_status"}],"color":"green"},
+        {"text":"Last object created: {0}","params":[{"local":"ot_last"}],"color":"yellow"},
+        {"text":"Slowest so far: {0} s","params":[{"local":"ot_maxsec"}],"color":"yellow"},
+        {"text":"First failure: {0}","params":[{"local":"ot_failtitle"}],"color":"red"},
+        {"text":"Created but not really present (no object or CREATED not 1): {0}, first: {1}","params":[{"local":"ot_bad"},{"local":"ot_badtitle"}],"color":"red"},
+        {"text":" "},
+        {"buttonbar":[{"title":"BACK","commands":[{"call_macro":"settings"},{"set_dispatch_dialog":1}]}]}
+    ]},
+    {"set_dispatch_dialog":1}
+  ],
   "settings": [
     {"set":{"local":"timeOSM"},"value":0},
     {"set":{"local":"tab11"},"value":0},
     {"set":{"local":"tab12"},"value":0},
     {"set":{"local":"tab13"},"value":0},
+    {"set":{"local":"tab14"},"value":0},
     {"set":{"local":"prev_page2"},"value":"none"},
     {"set_dispatch": [
         {"image":"sbar00","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":0},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
@@ -544,7 +806,7 @@
         {"image":"sbar19","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":19},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"require":{"local":"TIP_SHOW"},"eq":1}},
         {"title":"R&E MISSION SETTINGS","align":"center"},
-        {"link":"Back to main screen","commands":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"Mission dispatch"},{"sleep":0.3},{"set_dispatch_dialog":0},{"sleep":0.2},{"set_briefing_dialog":1}],"else":[{"call_macro":{"local":"prev_page"}},{"set_dispatch_dialog":1}]}]},
+        {"link":"Back to main screen","commands":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"Mission dispatch"},{"sleep":0.3},{"set_dispatch_dialog":0},{"sleep":0.2},{"set_briefing_dialog":1}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]},{"set_dispatch_dialog":1}]}]},
         {"link":"- TECHNICAL PAGE & GROUND OPS","commands":[{"set":{"local":"prev_page2"},"value":"settings"},{"call_macro":"techpage"},{"set_dispatch_dialog":1}]},
         {"link":"- Debug","commands":[{"set":{"local":"prev_page2"},"value":"settings"},{"call_macro":"debug page"},{"set_dispatch_dialog":1}]},
         {"image":"bar"},
@@ -658,14 +920,31 @@
         {"buttonbar":[{"title":"AUTO","select_condition":{"require":{"global":"NATION_BYPASS"},"eq":100},"commands":[{"set":{"global":"NATION_BYPASS"},"value":100},{"call_macro":"mark aircraft profile custom"}]},{"title":"DEFAULT","select_condition":{"require":{"global":"NATION_BYPASS"},"eq":0},"commands":[{"set":{"global":"NATION_BYPASS"},"value":0},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":0}]},{"title":"US","disabled_condition":{"require":{"local":"68pony_US_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":1},"commands":[{"set":{"global":"NATION_BYPASS"},"value":1},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":1}]},{"title":"UK","disabled_condition":{"require":{"local":"68pony_UK_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":2},"commands":[{"set":{"global":"NATION_BYPASS"},"value":2},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":2}]},{"title":"FR","disabled_condition":{"require":{"local":"batteroulio_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":3},"commands":[{"set":{"global":"NATION_BYPASS"},"value":3},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":3}]},{"title":"DE","disabled_condition":{"require":{"local":"68pony_DE_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":4},"commands":[{"set":{"global":"NATION_BYPASS"},"value":4},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":4}]},{"title":"NL","disabled_condition":{"require":{"local":"68pony_NL_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":5},"commands":[{"set":{"global":"NATION_BYPASS"},"value":5},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":5}]},{"title":"IT","disabled_condition":{"require":{"local":"68pony_IT_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":6},"commands":[{"set":{"global":"NATION_BYPASS"},"value":6},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":6}]},{"title":"PL","disabled_condition":{"require":{"local":"Westereq_PL_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_BYPASS"},"eq":7},"commands":[{"set":{"global":"NATION_BYPASS"},"value":7},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"NATION"},"value":7}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"text":"(P)Custom rescue vehicles nationality(countries not covered by custom packages)","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"global":"NATION_BYPASS"},"eq":100},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"buttonbar":[{"title":"DEFAULT","select_condition":{"require":{"global":"NATION_OTHERS"},"eq":0},"commands":[{"set":{"global":"NATION_OTHERS"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"US","disabled_condition":{"require":{"local":"68pony_US_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":1},"commands":[{"set":{"global":"NATION_OTHERS"},"value":1},{"call_macro":"mark aircraft profile custom"}]},{"title":"UK","disabled_condition":{"require":{"local":"68pony_UK_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":2},"commands":[{"set":{"global":"NATION_OTHERS"},"value":2},{"call_macro":"mark aircraft profile custom"}]},{"title":"FR","disabled_condition":{"require":{"local":"batteroulio_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":3},"commands":[{"set":{"global":"NATION_OTHERS"},"value":3},{"call_macro":"mark aircraft profile custom"}]},{"title":"DE","disabled_condition":{"require":{"local":"68pony_DE_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":4},"commands":[{"set":{"global":"NATION_OTHERS"},"value":4},{"call_macro":"mark aircraft profile custom"}]},{"title":"NL","disabled_condition":{"require":{"local":"68pony_NL_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":5},"commands":[{"set":{"global":"NATION_OTHERS"},"value":5},{"call_macro":"mark aircraft profile custom"}]},{"title":"IT","disabled_condition":{"require":{"local":"68pony_IT_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":6},"commands":[{"set":{"global":"NATION_OTHERS"},"value":6},{"call_macro":"mark aircraft profile custom"}]},{"title":"PL","disabled_condition":{"require":{"local":"Westereq_PL_installed"},"eq":"NO"},"select_condition":{"require":{"global":"NATION_OTHERS"},"eq":7},"commands":[{"set":{"global":"NATION_OTHERS"},"value":7},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"global":"NATION_BYPASS"},"eq":100},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
-        {"text":"(P)Is random traffic generated during RTC missions? (default YES)","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
-        {"buttonbar":[{"title":"YES (DEFAULT)","select_condition":{"require":{"global":"TRAFFIC_DISABLED"},"eq":0},"commands":[{"set":{"global":"TRAFFIC_DISABLED"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"NO TRAFFIC","select_condition":{"require":{"global":"TRAFFIC_DISABLED"},"eq":1},"commands":[{"set":{"global":"TRAFFIC_DISABLED"},"value":1},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"text":"(P)Are police and ambulance randomly present in offroad CUSTOM missions? Ambulance may be used to unload patient to it. (default DISABLED)","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"buttonbar":[{"title":"DISABLED (DEFAULT)","select_condition":{"require":{"global":"closestambu"},"eq":"disabled"},"commands":[{"set":{"global":"closestambu"},"value":"disabled"},{"call_macro":"mark aircraft profile custom"}]},{"title":"ENABLED","select_condition":{"require":{"global":"closestambu"},"eq":"enabled"},"commands":[{"set":{"global":"closestambu"},"value":"enabled"},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"text":"(P)Is the Helirescuer team truck present at helirescuer pick point? (default ALWAYS)","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"buttonbar":[{"title":"ALWAYS (DEFAULT)","select_condition":{"require":{"global":"HRTruck"},"eq":"yes"},"commands":[{"set":{"global":"HRTruck"},"value":"yes"},{"call_macro":"mark aircraft profile custom"}]},{"title":"MANUAL CHOICE","select_condition":{"require":{"global":"HRTruck"},"eq":"no"},"commands":[{"set":{"global":"HRTruck"},"value":"no"},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"text":"(P)Can the mission insert, randomly, fatalities in the scene? (default NO)","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
         {"buttonbar":[{"title":"YES","select_condition":{"require":{"global":"randomdead"},"eq":"yes"},"commands":[{"set":{"global":"randomdead"},"value":"yes"},{"call_macro":"mark aircraft profile custom"}]},{"title":"NO  (DEFAULT)","select_condition":{"require":{"global":"randomdead"},"eq":"no"},"commands":[{"set":{"global":"randomdead"},"value":"no"},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab4"},"ne":0}],"eq":1}},
+        {"image":"bar"},
+        {"link":"+ COMPANION INTEGRATION","commands":[{"set":{"local":"tab14"},"value":1}],"show_condition":{"require":{"local":"tab14"},"eq":0}},
+        {"link":"- COMPANION INTEGRATION","commands":[{"set":{"local":"tab14"},"value":0}],"show_condition":{"require":{"local":"tab14"},"ne":0}},
+        {"text":"COMPANION INTEGRATION","color":"green","align":"center","show_condition":{"require":{"local":"tab14"},"ne":0}},
+        {"text":"What the Mission Companion app makes in place of the mission. When the app does not answer, the mission makes it itself.","show_condition":{"require":{"local":"tab14"},"ne":0}},
+        {"text":"(P)Who makes the random traffic of RTC missions? The Companion app, or the mission when the app does not answer.","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"COMPANION (DEFAULT)","select_condition":{"require":{"global":"TRAFFIC_DISABLED"},"eq":2},"commands":[{"set":{"global":"TRAFFIC_DISABLED"},"value":2},{"call_macro":"mark aircraft profile custom"}]},{"title":"MISSION","select_condition":{"require":{"global":"TRAFFIC_DISABLED"},"eq":0},"commands":[{"set":{"global":"TRAFFIC_DISABLED"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"NO TRAFFIC","select_condition":{"require":{"global":"TRAFFIC_DISABLED"},"eq":1},"commands":[{"set":{"global":"TRAFFIC_DISABLED"},"value":1},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"text":"(P)Who places the medical objects beside the medic during the visits? The Companion app, or the mission when the app does not answer.","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"COMPANION (DEFAULT)","select_condition":{"require":{"global":"MEDPROPS_MODE"},"eq":2},"commands":[{"set":{"global":"MEDPROPS_MODE"},"value":2},{"call_macro":"mark aircraft profile custom"}]},{"title":"MISSION","select_condition":{"require":{"global":"MEDPROPS_MODE"},"eq":0},"commands":[{"set":{"global":"MEDPROPS_MODE"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"NO OBJECTS","select_condition":{"require":{"global":"MEDPROPS_MODE"},"eq":1},"commands":[{"set":{"global":"MEDPROPS_MODE"},"value":1},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"text":"(P)Who drives and parks the fire engines on the scene? The Companion app, or the mission (default).","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"COMPANION","select_condition":{"require":{"global":"FIREENG_MODE"},"eq":2},"commands":[{"set":{"global":"FIREENG_MODE"},"value":2},{"call_macro":"mark aircraft profile custom"}]},{"title":"MISSION (DEFAULT)","select_condition":{"require":{"global":"FIREENG_MODE"},"eq":0},"commands":[{"set":{"global":"FIREENG_MODE"},"value":0},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":4},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"text":"(P)Who makes the onlookers (public) of the scenes? The Companion app, or the mission (default).","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"COMPANION","select_condition":{"require":{"global":"CROWD_MODE"},"eq":2},"commands":[{"set":{"global":"CROWD_MODE"},"value":2},{"call_macro":"mark aircraft profile custom"}]},{"title":"MISSION (DEFAULT)","select_condition":{"require":{"global":"CROWD_MODE"},"eq":0},"commands":[{"set":{"global":"CROWD_MODE"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"NO PUBLIC","select_condition":{"require":{"global":"CROWD_MODE"},"eq":1},"commands":[{"set":{"global":"CROWD_MODE"},"value":1},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"text":"(P)Ambulance medic/paramedic: is a medic on board the ambulance?","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"RANDOM (DEFAULT)","select_condition":{"require":{"global":"AMBU_MEDIC"},"eq":0},"commands":[{"set":{"global":"AMBU_MEDIC"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"PRESENT","select_condition":{"require":{"global":"AMBU_MEDIC"},"eq":1},"commands":[{"set":{"global":"AMBU_MEDIC"},"value":1},{"call_macro":"mark aircraft profile custom"}]},{"title":"ABSENT","select_condition":{"require":{"global":"AMBU_MEDIC"},"eq":2},"commands":[{"set":{"global":"AMBU_MEDIC"},"value":2},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"text":"(P)Largest crowd (people in the vehicles included) the Companion gathers at a scene, 40 by default. Used with the Companion public.","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"10","select_condition":{"require":{"global":"CROWD_MAX"},"eq":10},"commands":[{"set":{"global":"CROWD_MAX"},"value":10},{"call_macro":"mark aircraft profile custom"}]},{"title":"20","select_condition":{"require":{"global":"CROWD_MAX"},"eq":20},"commands":[{"set":{"global":"CROWD_MAX"},"value":20},{"call_macro":"mark aircraft profile custom"}]},{"title":"30","select_condition":{"require":{"global":"CROWD_MAX"},"eq":30},"commands":[{"set":{"global":"CROWD_MAX"},"value":30},{"call_macro":"mark aircraft profile custom"}]},{"title":"40","select_condition":{"require":{"global":"CROWD_MAX"},"eq":40},"commands":[{"set":{"global":"CROWD_MAX"},"value":40},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"text":"(P)Waving man at the scene. It switches itself off only after it blocked a mission.","show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
+        {"buttonbar":[{"title":"ON (DEFAULT)","select_condition":{"require":{"global":"WAVINGMAN_OFF"},"ne":1},"commands":[{"set":{"global":"WAVINGMAN_OFF"},"value":0}]},{"title":"OFF","select_condition":{"require":{"global":"WAVINGMAN_OFF"},"eq":1},"commands":[{"set":{"global":"WAVINGMAN_OFF"},"value":1}]}],"show_condition":{"and":[{"require":{"local":"MISSION_PHASE"},"lt":2},{"require":{"local":"tab14"},"ne":0}],"eq":1}},
         {"image":"bar"},
         {"link":"+ DESTINATION/LOCATION OPTIONS","commands":[{"set":{"local":"tab5"},"value":1}],"show_condition":{"require":{"local":"tab5"},"eq":0}},
         {"link":"- DESTINATION/LOCATION OPTIONS","commands":[{"set":{"local":"tab5"},"value":0}],"show_condition":{"require":{"local":"tab5"},"ne":0}},
@@ -764,8 +1043,8 @@
         {"buttonbar":[{"title":"Homepage (default)","select_condition":{"require":{"global":"startpage"},"eq":"homepage"},"commands":[{"set":{"global":"startpage"},"value":"homepage"},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"startpage"},"value":"homepage"}]},{"title":"Technical page","select_condition":{"require":{"global":"startpage"},"eq":"techpage"},"commands":[{"set":{"global":"startpage"},"value":"techpage"},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"startpage"},"value":"techpage"}]},{"title":"Main screen","select_condition":{"require":{"global":"startpage"},"eq":"mainpage"},"commands":[{"set":{"global":"startpage"},"value":"mainpage"},{"call_macro":"mark aircraft profile custom"},{"set":{"local":"startpage"},"value":"mainpage"}]}],"show_condition":{"require":{"local":"tab9"},"ne":0}},
         {"text":"(P)Easter eggs (1 April and 31 October). AUTO plays each one once per flight session:","show_condition":{"require":{"local":"tab9"},"ne":0}},
         {"buttonbar":[{"title":"ENABLED","select_condition":{"require":{"global":"EASTER_EGGS"},"eq":"enabled"},"commands":[{"set":{"global":"EASTER_EGGS"},"value":"enabled"},{"call_macro":"mark aircraft profile custom"}]},{"title":"DISABLED","select_condition":{"require":{"global":"EASTER_EGGS"},"eq":"disabled"},"commands":[{"set":{"global":"EASTER_EGGS"},"value":"disabled"},{"call_macro":"mark aircraft profile custom"}]},{"title":"AUTO","select_condition":{"require":{"global":"EASTER_EGGS"},"eq":"auto"},"commands":[{"set":{"global":"EASTER_EGGS"},"value":"auto"},{"call_macro":"mark aircraft profile custom"}]}],"show_condition":{"require":{"local":"tab9"},"ne":0}},
-        {"text":"Problems loading missions? It stucks on loading? Verify installed addon by spawning 2 objects in front of the helicopter! Results will be shown below.","show_condition":{"require":{"local":"tab9"},"ne":0}},
-        {"buttonbar":[{"title":"START SPAWN TEST","disabled_condition":{"require":{"local":"testobj"},"ne":"NONE"},"select_condition":{"require":{"local":"testobj"},"eq":"NONE"},"commands":[{"call_macro":"TEST"}]},{"title":"CREW SPAWN TEST","disabled_condition":{"require":{"local":"crewtest"},"eq":"IN PROGR."},"select_condition":{"require":{"local":"crewtest"},"ne":"DONE"},"commands":[{"call_macro":"CREW SPAWN TEST"}]}],"show_condition":{"require":{"local":"tab9"},"ne":0}},
+        {"text":"Problems loading missions? It stucks on loading? Verify installed addons by spawning every scene object of the mission in front of the helicopter (OBJECTS TEST PAGE) or the crew (CREW SPAWN TEST)! Results will be shown on the page.","show_condition":{"require":{"local":"tab9"},"ne":0}},
+        {"buttonbar":[{"title":"OBJECTS TEST PAGE","commands":[{"call_macro":"objects test page"}]},{"title":"CREW SPAWN TEST","disabled_condition":{"require":{"local":"crewtest"},"eq":"IN PROGR."},"select_condition":{"require":{"local":"crewtest"},"ne":"DONE"},"commands":[{"call_macro":"CREW SPAWN TEST"}]}],"show_condition":{"require":{"local":"tab9"},"ne":0}},
         {"text":"Crew spawn test: {0}","color":"yellow","params":[{"local":"crewtest"}],"show_condition":{"require":{"local":"tab9"},"ne":0}},
         {"text":"68PonyGT HEMS obj:{0}/Batteroulio FR obj{1}.Test status:{2}","color":"yellow","params":[{"local":"68pony_installed"},{"local":"batteroulio_installed"},{"local":"testobj"}],"show_condition":{"and":[{"require":{"local":"testobj"},"eq":"DONE"},{"require":{"local":"tab9"},"ne":0}],"eq":1}},
         {"image":"bar","show_condition":{"require":{"local":"tab9"},"ne":0}},
@@ -1006,8 +1285,8 @@
         {"image":"sbar18","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":18},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"image":"sbar19","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":19},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"require":{"local":"TIP_SHOW"},"eq":1}},
-        {"link":"Back to main screen (and keep received dispatch)","commands":[{"call_macro":"flush mission preset"},{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"call_macro":{"local":"prev_page"}}]}]}],"show_condition":{"require":{"local":"Menabledtotal"},"ne":"PLEASE WAIT..."}},
-        {"link":"Back to main screen (and receive new dispatch)","commands":[{"call_macro":"flush mission preset"},{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"call_macro":{"local":"prev_page"}}]}]},{"call_macro":"next_dispatch"}],"show_condition":{"require":{"local":"Menabledtotal"},"ne":"PLEASE WAIT..."}},
+        {"link":"Back to main screen (and keep received dispatch)","commands":[{"call_macro":"flush mission preset"},{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]}]}]}],"show_condition":{"require":{"local":"Menabledtotal"},"ne":"PLEASE WAIT..."}},
+        {"link":"Back to main screen (and receive new dispatch)","commands":[{"call_macro":"flush mission preset"},{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]}]}]},{"call_macro":"next_dispatch"}],"show_condition":{"require":{"local":"Menabledtotal"},"ne":"PLEASE WAIT..."}},
         {"text":"UPDATING {0} MISSION LIST, PLEASE WAIT...","params":[{"local":"MSN_CONFIG_PRESET"}],"color":"yellow","show_condition":{"require":{"local":"Menabledtotal"},"eq":"PLEASE WAIT..."}},
         {"image":"bar"},
         {"text":"AVAILABLE PRESETS. DEFAULT: applies to all liveries. 1 to 5 can be linked to a specific livery."},
@@ -1098,7 +1377,12 @@
                   "then": [
                     {"call_macro":"shared repeated block 023"}
                   ],"else": [
-                    {"call_macro":{"local":"prev_page"}}
+                    {"if": {"local":"prev_page"}, "ne": null,
+                      "then": [
+                        {"call_macro":{"local":"prev_page"}}
+                      ],"else": [
+                        {"call_macro":"shared repeated block 029"}
+                    ]}
                 ]}
             ]}
         ]}
@@ -1190,7 +1474,7 @@
         {"image":"sbar18","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":18},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"image":"sbar19","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":19},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"require":{"local":"TIP_SHOW"},"eq":1}},
-        {"link":"Back to mission selection","commands":[{"if":{"local":"prev_page3"},"ne":null,"then":[{"call_macro":{"local":"prev_page3"}}],"else":[{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"call_macro":{"local":"prev_page"}}]}]}]}],"show_condition":{"require":{"local":"homelock"},"eq":"no"}},
+        {"link":"Back to mission selection","commands":[{"if":{"local":"prev_page3"},"ne":null,"then":[{"call_macro":{"local":"prev_page3"}}],"else":[{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]}]}]}]}],"show_condition":{"require":{"local":"homelock"},"eq":"no"}},
         {"text":"{0}: {1}","params":[{"local":"VAR_MISSION_NUMBER"},{"local":"accident_name"}],"align":"center","size":"large","color":"green"},
         {"image":"bar"},
         {"text":"VARIANT 1: {0}","params":[{"local":"accident_description1"}]},
@@ -1212,7 +1496,7 @@
         {"text":"Fire engine on scene?"},
         {"buttonbar":[{"title":"Auto","select_condition":{"require":{"global":"fire_force"},"eq":100},"commands":[{"set":{"global":"fire_force"},"value":100},{"call_macro":"mark aircraft profile custom"}]},{"title":"Absent","select_condition":{"require":{"global":"fire_force"},"eq":0},"commands":[{"set":{"global":"fire_force"},"value":0},{"call_macro":"mark aircraft profile custom"}]},{"title":"On scene","select_condition":{"require":{"global":"fire_force"},"eq":1},"commands":[{"set":{"global":"fire_force"},"value":1},{"call_macro":"mark aircraft profile custom"}]},{"title":"Arriving","select_condition":{"require":{"global":"fire_force"},"eq":2},"commands":[{"set":{"global":"fire_force"},"value":2},{"call_macro":"mark aircraft profile custom"}]}]},
         {"image":"bar"},
-        {"link":"- MISSIONS MANAGEMENT","commands":[{"set":{"local":"prev_page"},"value":"briefing"},{"call_macro":"mission_list_page1"},{"set_dispatch_dialog":1}]},
+        {"link":"- MISSIONS MANAGEMENT","commands":[{"set":{"local":"prev_page"},"value":"briefing"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"mission_list_page1"},{"set_dispatch_dialog":1}]},
         {"image":"bar"}
     ]}
   ],
@@ -1267,7 +1551,12 @@
                   "then": [
                     {"call_macro":"shared repeated block 023"}
                   ],"else": [
-                    {"call_macro":{"local":"prev_page"}}
+                    {"if": {"local":"prev_page"}, "ne": null,
+                      "then": [
+                        {"call_macro":{"local":"prev_page"}}
+                      ],"else": [
+                        {"call_macro":"shared repeated block 029"}
+                    ]}
                 ]}
             ]}
         ]}
@@ -1409,7 +1698,7 @@
         {"image":"sbar19","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":19},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"require":{"local":"TIP_SHOW"},"eq":1}},
         {"title":"R&E CUSTOM MISSION MENU","align":"center"},
-        {"link":"Back to main screen","commands":[{"set":{"var":["L:SKIP_QUERY","number"]},"value":0},{"set":{"local":"lock_random_dispatch"},"value":0},{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"call_macro":{"local":"prev_page"}}]}]},{"call_macro":"first_dispatch"}]},
+        {"link":"Back to main screen","commands":[{"set":{"var":["L:SKIP_QUERY","number"]},"value":0},{"set":{"local":"lock_random_dispatch"},"value":0},{"if":{"local":"prev_page2"},"ne":"none","then":[{"call_macro":"shared repeated block 025"}],"else":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"shared repeated block 023"}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]}]}]},{"call_macro":"first_dispatch"}]},
         {"image":"bar"},
         {"link":"- CUSTOM LOCATION","commands":[{"set":{"local":"ctab1"},"value":1}],"show_condition":{"require":{"local":"ctab1"},"eq":0}},
         {"link":"+ CUSTOM LOCATION","commands":[{"set":{"local":"ctab1"},"value":0}],"show_condition":{"require":{"local":"ctab1"},"ne":0}},
@@ -1575,6 +1864,10 @@
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"require":{"local":"TIP_SHOW"},"eq":1}},
         {"link":"Back to main screen","commands":[{"call_macro":"shared repeated block 029"}]},
         {"text":"- - - - - - - - - - - - - DISPATCH CONTROL WINDOW - - - - - - - - - - - - -","align":"center"},
+        {"text":"Custom object: type the exact title, then press CREATE. It appears in the usual place (20 m in front). Pressing again removes the previous custom object and creates the new one."},
+        {"textbox":"ot_custom_title"},
+        {"buttonbar":[{"title":"CREATE CUSTOM OBJECT","disabled_condition":{"require":{"local":"ot_busy"},"eq":"yes"},"commands":[{"create_thread":{"commands":[{"call_macro":"objtest custom"}]}}]}]},
+        {"text":"{0}","params":[{"local":"ot_custom_status"}],"color":"yellow"},
         {"text":" "},
         {"text":"{0}","params":[{"local":"rescuetrack_0"}],"color":"white","show_condition":{"require":{"var":["L:DISPATCH_PHASE_RAW","number"]},"ne":0}},
         {"text":"{0}","params":[{"local":"rescuetrack_0"}],"color":"green","show_condition":{"require":{"var":["L:DISPATCH_PHASE_RAW","number"]},"eq":0}},
@@ -2605,7 +2898,7 @@
         {"text":"The crew walks away from the helicopter or from the patient: press STOP ESCAPING CREW below."},
         {"text":" "},
         {"buttonbar":[{"title":"STOP ESCAPING CREW","commands":[{"if":{"has_object":"hoist_crew"},"eq":1,"then":[{"set":{"object":"hoist_crew","var":"WP INDEX"},"value":0},{"set":{"object":"hoist_crew","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"hoist_creww"},"eq":1,"then":[{"set":{"object":"hoist_creww","var":"WP INDEX"},"value":0},{"set":{"object":"hoist_creww","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"pax1"},"eq":1,"then":[{"set":{"object":"pax1","var":"WP INDEX"},"value":0},{"set":{"object":"pax1","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"pax3"},"eq":1,"then":[{"set":{"object":"pax3","var":"WP INDEX"},"value":0},{"set":{"object":"pax3","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"jolly"},"eq":1,"then":[{"set":{"object":"jolly","var":"WP INDEX"},"value":0},{"set":{"object":"jolly","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"hpax1"},"eq":1,"then":[{"set":{"object":"hpax1","var":"WP INDEX"},"value":0},{"set":{"object":"hpax1","var":"VELOCITY Z"},"value":0}]},{"if":{"has_object":"fire_guard"},"eq":1,"then":[{"set":{"object":"fire_guard","var":"WP INDEX"},"value":0},{"set":{"object":"fire_guard","var":"VELOCITY Z"},"value":0}]}]},{"title":"RESET SECOND DISPATCH","show_condition":{"require":{"local":"SECOND_DISPATCH"},"ne":0},"commands":[{"set":{"local":"SECOND_DISPATCH"},"value":0}]},{"title":"CAPTURE SNAPSHOT","commands":[{"call_macro":"capture diagnostic snapshot","params":{"snapshot_table":{"static":"Debug_Table"}}},{"set_message":{"text":"Diagnostic snapshot captured. Send the snapshot file of the Debug table when you report a problem."}}]}]},
-        {"link":"- HOIST PANEL","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"call_macro":"hoist panel"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"var":["L:H145_SDK_OH_HOIST","number"]},"eq":1}},
+        {"link":"- HOIST PANEL","commands":[{"set":{"local":"prev_page"},"value":"Mission dispatch"},{"set":{"local":"prev_page2"},"value":"none"},{"call_macro":"hoist panel"},{"set_dispatch_dialog":1}],"show_condition":{"require":{"var":["L:H145_SDK_OH_HOIST","number"]},"eq":1}},
         {"text":" "},
         {"text":"IF YOU CANNOT SOLVE IT","color":"green","align":"center"},
         {"text":"1. Press CAPTURE SNAPSHOT above: the snapshot is saved in the Debug table."},
@@ -2698,5 +2991,16 @@
         {"set":{"local":"STARTED_TEMP_MISSIONS"},"value":{"add":[{"local":"STARTED_TEMP_MISSIONS"},1]}},
         {"set":{"local":"ringed"},"value":0}
     ]}}
+  ],
+  "snapshot run": [
+    {"#comment":"User order of 2026-12-18: one snapshot at a time. The tablet link is replaced by an amber IN PROGRESS line while the table is written (at least 1 s). Called by the tablet link and by the Companion request L:HMC_SNAPSHOT_REQ."},
+    {"if": {"local":"SNAP_BUSY"}, "ne": 1,
+      "then": [
+        {"set":{"local":"SNAP_BUSY"},"value":1},
+        {"call_macro":"capture diagnostic snapshot","params":{"snapshot_table":{"static":"Debug_Table"}}},
+        {"sleep":1},
+        {"set":{"local":"SNAP_BUSY"},"value":0},
+        {"set_message":{"text":"Diagnostic snapshot captured. Send the snapshot file of the Debug table when you report a problem."}}
+    ]}
   ]
 }

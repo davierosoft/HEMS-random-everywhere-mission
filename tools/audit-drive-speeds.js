@@ -45,7 +45,11 @@ const describe = (v) => (v === undefined ? '(none)' : typeof v === 'object' ? JS
 function wrappersOf(all) {
   const w = {};
   for (const [name, body] of Object.entries(all)) {
+    // the national RANDE medic has a twin drive (walk with bag, VAR1 4) in the other branch of the same if: audited once
+    const twins = new Set();
+    walk(body, (node) => { if (node.if && /^ambu_bag\d$/.test(node.if.local || '')) walk(node.then, (n) => twins.add(n)); });
     walk(body, (node) => {
+      if (twins.has(node)) return;
       const d = node.drive_object;
       if (d && typeof d === 'object' && !Array.isArray(d)) {
         const viaParam = (v) => v && typeof v === 'object' && (v.param || v.local);
@@ -120,7 +124,10 @@ function collect(all, files, wrappers) {
     to: d.to, toKey: JSON.stringify(d.to === undefined ? null : d.to), route: routeInfo(d.to), node: d
   });
   for (const [name, body] of Object.entries(all)) {
+    const twinDrives = new Set();
+    walk(body, (node) => { if (node.if && /^ambu_bag\d$/.test(node.if.local || '')) walk(node.then, (n) => twinDrives.add(n)); });
     walk(body, (node) => {
+      if (twinDrives.has(node)) return;
       const d = node.drive_object;
       if (d && typeof d === 'object' && !Array.isArray(d) && wrappers[name] !== d) add(name, 'direct', d);
       if (typeof node.call_macro === 'string' && wrappers[node.call_macro] && node.params) {

@@ -686,7 +686,7 @@
         {"image":"sbar19","show_condition":{"and":[{"require":{"local":"STATUS_BAR_ID"},"eq":19},{"require":{"local":"TIP_SHOW"},"ne":1}],"eq":1}},
         {"text":"{0}","params":[{"local":"TIP_LINE"}],"monospace":1,"color":"cyan","show_condition":{"require":{"local":"TIP_SHOW"},"eq":1}},
         {"title":"R&E SAVE AND RELOAD PAGE","align":"center"},
-        {"link":"Back to main screen","commands":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"Mission dispatch"},{"sleep":0.3},{"set_dispatch_dialog":0},{"sleep":0.2},{"set_briefing_dialog":1}],"else":[{"call_macro":{"local":"prev_page"}},{"set_dispatch_dialog":1}]}]},
+        {"link":"Back to main screen","commands":[{"if":{"local":"prev_page"},"eq":"briefing","then":[{"call_macro":"Mission dispatch"},{"sleep":0.3},{"set_dispatch_dialog":0},{"sleep":0.2},{"set_briefing_dialog":1}],"else":[{"if":{"local":"prev_page"},"ne":null,"then":[{"call_macro":{"local":"prev_page"}}],"else":[{"call_macro":"shared repeated block 029"}]},{"set_dispatch_dialog":1}]}]},
         {"image":"bar"},
         {"text":" ","show_condition":{"require":{"local":"saveselected"},"gte":0}},
         {"text":"Select one slot for info and options","show_condition":{"require":{"local":"saveselected"},"lt":0}},
@@ -923,6 +923,12 @@
     {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"NATION_BYPASS"},"value":{"global":"NATION_BYPASS"}},
     {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"NATION_OTHERS"},"value":{"global":"NATION_OTHERS"}},
     {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"TRAFFIC_DISABLED"},"value":{"global":"TRAFFIC_DISABLED"}},
+    {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"SETTINGS_MIGRATED"},"value":{"global":"SETTINGS_MIGRATED"}},
+    {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"MEDPROPS_MODE"},"value":{"global":"MEDPROPS_MODE"}},
+    {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"FIREENG_MODE"},"value":{"global":"FIREENG_MODE"}},
+    {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"CROWD_MODE"},"value":{"global":"CROWD_MODE"}},
+    {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"AMBU_MEDIC"},"value":{"global":"AMBU_MEDIC"}},
+    {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"CROWD_MAX"},"value":{"global":"CROWD_MAX"}},
     {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"closestambu"},"value":{"global":"closestambu"}},
     {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"HRTruck"},"value":{"global":"HRTruck"}},
     {"set":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"randomdead"},"value":{"global":"randomdead"}},
@@ -1262,10 +1268,46 @@
             {"set":{"global":"NATION_OTHERS"},"value":{"local":"preset_read"}}
         ]},
         {"set":{"local":"preset_read"},"value":null},
+        {"#comment":"A profile saved before settings migration level 1 holds the old default 0 of the traffic: it means the Companion."},
+        {"set":{"local":"preset_mig"},"value":null},
+        {"set":{"local":"preset_mig"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"SETTINGS_MIGRATED"}},
         {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"TRAFFIC_DISABLED"}},
         {"if": {"local":"preset_read"}, "ne": null,
           "then": [
+            {"if": {"local":"preset_mig"}, "eq": null,
+              "then": [
+                {"if": {"local":"preset_read"}, "eq": 0,
+                  "then": [
+                    {"set":{"local":"preset_read"},"value":2}
+                ]}
+            ]},
             {"set":{"global":"TRAFFIC_DISABLED"},"value":{"local":"preset_read"}}
+        ]},
+        {"set":{"local":"preset_read"},"value":null},
+        {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"MEDPROPS_MODE"}},
+        {"if": {"local":"preset_read"}, "ne": null,
+          "then": [
+            {"set":{"global":"MEDPROPS_MODE"},"value":{"local":"preset_read"}}
+        ]},
+        {"set":{"local":"preset_read"},"value":null},
+        {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"FIREENG_MODE"}},
+        {"if": {"local":"preset_read"}, "ne": null,
+          "then": [
+            {"set":{"global":"FIREENG_MODE"},"value":{"local":"preset_read"}}
+        ]},
+        {"set":{"local":"preset_read"},"value":null},
+        {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"CROWD_MODE"}},
+        {"if": {"local":"preset_read"}, "ne": null,
+          "then": [
+            {"set":{"global":"CROWD_MODE"},"value":{"local":"preset_read"}},
+            {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"AMBU_MEDIC"}},
+            {"set":{"global":"AMBU_MEDIC"},"value":{"local":"preset_read"}}
+        ]},
+        {"set":{"local":"preset_read"},"value":null},
+        {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"CROWD_MAX"}},
+        {"if": {"local":"preset_read"}, "ne": null,
+          "then": [
+            {"set":{"global":"CROWD_MAX"},"value":{"local":"preset_read"}}
         ]},
         {"set":{"local":"preset_read"},"value":null},
         {"set":{"local":"preset_read"},"value":{"table":{"static":{"param":"PROFILE_TABLE"}},"key":"closestambu"}},
@@ -2089,6 +2131,12 @@
     {"set":{"global":"VOICEPACK"},"value":null},
     {"set":{"global":"VAR_DEBUG"},"value":null},
     {"set":{"global":"TRAFFIC_DISABLED"},"value":null},
+    {"set":{"global":"MEDPROPS_MODE"},"value":null},
+    {"set":{"global":"FIREENG_MODE"},"value":null},
+    {"set":{"global":"CROWD_MODE"},"value":null},
+    {"set":{"global":"AMBU_MEDIC"},"value":null},
+    {"set":{"global":"WAVINGMAN_OFF"},"value":null},
+    {"set":{"global":"CROWD_MAX"},"value":null},
     {"set":{"global":"cushos1_name"},"value":null},
     {"set":{"global":"cushos1_lat"},"value":null},
     {"set":{"global":"cushos1_lon"},"value":null},
@@ -2199,6 +2247,15 @@
             {"set":{"local":"preset_fix_bad"},"value":{"add":[{"local":"preset_fix_bad"},1]}}
         ]},
         {"set":{"param":"scene","path":"isRequirementsMet"},"value":true},
+        {"if": {
+          "and": [
+            {"require":{"struct":{"param":"$item"},"path":"injured_type"},"eq":"injured_football"},
+            {"require":{"local":"rande_ok_casualty_footballer"},"eq":"NO"},
+            {"require":{"local":"rande_ok_casualty_soccer_player"},"eq":"NO"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"param":"scene","path":"isRequirementsMet"},"value":false}
+        ]},
         {"if": {"struct":{"param":"$item"},"path":"requirements"}, "ne": null,
           "then": [
             {"for_each": {"struct":{"param":"$item"},"path":"requirements"},
@@ -2254,6 +2311,7 @@
     ]}
   ],
   "load current mission preset": [
+    {"call_macro":"mission preset name sanitize"},
     {"if": {"local":"MSN_CONFIG_PRESET"}, "ne": null,
       "then": [
         {"call_macro":"msn preset loading","params":{"PRESET":{"local":"MSN_CONFIG_PRESET"}}}
@@ -2567,6 +2625,44 @@
             {"call_macro":"load custom aircraft profile","params":{"PROFILE_TABLE":"Aircraft_Profile_Saved_Preset"}},
             {"call_macro":"save custom aircraft profile","params":{"PROFILE_TABLE":"Aircraft_Profile_Table5"}},
             {"call_macro":"load custom aircraft profile","params":{"PROFILE_TABLE":"Aircraft_Profile_Table5"}}
+        ]}
+    ]}
+  ],
+  "mission preset name sanitize": [
+    {"#comment":"2026-12-19 (Discord ticket-0117, error table not found): the saved preset name (global from the simulator profile, local copy) must name one of the six preset tables Config_Table0..5. The original 0.997 used Config_Table1 and 3..7; a saved Config_Table6/7 or any other name has no table, and every lookup of static MSN_CONFIG_PRESET fails with table not found. Any other name returns to the default preset."},
+    {"if": {"global":"MSN_CONFIG_PRESET"}, "eq": null,
+      "then": [
+        {"set":{"global":"MSN_CONFIG_PRESET"},"value":"Config_Table0"}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"global":"MSN_CONFIG_PRESET"},"ne":"Config_Table0"},
+        {"require":{"global":"MSN_CONFIG_PRESET"},"ne":"Config_Table1"},
+        {"require":{"global":"MSN_CONFIG_PRESET"},"ne":"Config_Table2"},
+        {"require":{"global":"MSN_CONFIG_PRESET"},"ne":"Config_Table3"},
+        {"require":{"global":"MSN_CONFIG_PRESET"},"ne":"Config_Table4"},
+        {"require":{"global":"MSN_CONFIG_PRESET"},"ne":"Config_Table5"}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"global":"MSN_CONFIG_PRESET"},"value":"Config_Table0"}
+    ]},
+    {"if": {"local":"MSN_CONFIG_PRESET"}, "eq": null,
+      "then": [
+        {"set":{"local":"MSN_CONFIG_PRESET"},"value":{"global":"MSN_CONFIG_PRESET"}}
+    ]},
+    {"if": {"local":"MSN_CONFIG_PRESET"}, "ne": null,
+      "then": [
+        {"if": {
+          "and": [
+            {"require":{"local":"MSN_CONFIG_PRESET"},"ne":"Config_Table0"},
+            {"require":{"local":"MSN_CONFIG_PRESET"},"ne":"Config_Table1"},
+            {"require":{"local":"MSN_CONFIG_PRESET"},"ne":"Config_Table2"},
+            {"require":{"local":"MSN_CONFIG_PRESET"},"ne":"Config_Table3"},
+            {"require":{"local":"MSN_CONFIG_PRESET"},"ne":"Config_Table4"},
+            {"require":{"local":"MSN_CONFIG_PRESET"},"ne":"Config_Table5"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"MSN_CONFIG_PRESET"},"value":"Config_Table0"}
         ]}
     ]}
   ]

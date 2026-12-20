@@ -1,3 +1,147 @@
+## Release 0.997 170.100
+
+- Scope amendment: back guards, objects test page, ground ops checkpoints
+- Alpha: objects test page, back-button guards, version in logs, V3 fire and police titles, ground ops checkpoints
+
+## Release 0.997 170.99
+
+- Scope: CarDamageByType data
+- Scope completed for the session changes (VFX protocol, preset name safety, scene macros)
+- Local test build: VFX through the Companion, courier/Tesla/medical team missions, GTN TDS option, second dispatch quiet messages, mission preset name safety (ticket-0117)
+
+## Release 0.997 170.98
+
+- waving man with RANDE pose and Companion hand-over, carried scope of the uncommitted releases
+- waving man with RANDE pose and Companion hand-over
+
+## Release 0.997 170.97
+
+- Scope carried from earlier unpublished local builds
+- Local test: scene traffic cleanup, national ambulance crews and medic option, motorbikes, radio text, hoist voices, scene address, custom var3
+
+## Release 0.997 170.97
+
+- Scope of earlier builds carried
+- Scene traffic and public removed 3 NM after departure; scene-clear signal for the Companion
+- National ambulance crews, medic option, medic bag and paramedic rules
+- Wrecked motorbikes, biker woman fix, radio page drawn after clearing, hoist voices, return from debug, scene address, custom objects var3
+
+## Release 0.997 170.96
+
+- Scope of earlier builds carried
+- Helipad and ground walks routed around the helicopter
+
+## Release 0.997 170.95
+
+- Scope of earlier builds carried
+- ATV and swimmer men casualties, rider helmets, buses in traffic, hidden stretcher value
+
+## Release 0.997 170.94
+
+- Scope of earlier builds carried
+- Stretcher patient, onlookers, swimming scenes, rider helmets, HPG stretcher for crew
+
+## Release 0.997 170.93
+
+- Scope of earlier builds carried
+- RANDE stretchers pass HPG VAR values unchanged; crew medic no longer removed
+
+## Release 0.997 170.92
+
+- Scope of earlier builds carried
+- Helipad KIND 5 RANDE hospital stretcher; no duplicate crew medic with it
+
+## Release 0.997 170.91
+
+- Scope of earlier builds carried
+- RANDE stretchers as mobile alternative: Hospital at hospitals, Paramedics with ambulances
+
+## Release 0.997 170.90
+
+- Scope of 170.88 and 170.89 changes carried into this build
+- Missions 80-87, static RANDE stretchers, scene casualties and props, Companion medical tool fields
+
+## Release 0.997 170.89
+
+- Scope of 170.88 changes carried into this build
+- RANDE objects: install check for each object with fallbacks, RANDE medics, more casualties crowd workers bikers and vans
+
+## Release 0.997 170.88
+
+- Rescue vehicles show their driver (VAR 2) when they move and are empty when the crew gets out. The Companion places the crashed vehicle when it can. IV bags, defibrillator and oxygen cylinder beside the patient.
+
+## Release 0.997 170.87
+
+- Declare the release identity macro.
+- Ten RANDE Crowd people added to the civilian lists. The mission makes the traffic or the public when that category is switched off in the Companion (L:HMC_OFF_TRAFFIC, L:HMC_OFF_PUBLIC).
+
+## Release 0.997 170.86
+
+- Helipad scope
+- Helipad actors run by the Mission Companion (medic, stretcher, crew, medical bag); without the Companion unchanged. Runtime pending.
+
+## Release 0.997 170.85
+
+- Carried uncommitted sources since 170.83 (same as 170.84) and category 71 injured type
+- Crouch kept on first patient (visit actor per visit), med props actor per patient, six RANDE casualties, football field scene with players and ball
+
+## Release 0.997 170.84
+
+- Formatter normalization only
+- Carried uncommitted 170.83 sources (options, fire handoff, med props Companion) are part of this local test
+- Fire truck 0,0 teleport request and mission fallback, no double public, fire final distance shortfall correction, RANDE casualties with blanket and lifeless states
+
+## Release 0.997 170.83
+
+- Fire engines and fire fighters handed to the Companion with confirmation, final distance check, CROWD_MAX public option
+- Fire engines and fire fighters handed to the Companion with confirmation, final distance check, CROWD_MAX public option
+- Fire engines and fire fighters handed to the Companion with confirmation, final distance check, CROWD_MAX public option
+- Fire engines and fire fighters handed to the Companion with confirmation, final distance check, CROWD_MAX public option
+
+## Release 0.997 170.82
+
+- Scope completion: settings, profiles, reset, fire engine parking, medical props
+- COMPANION INTEGRATION settings section (traffic, medical objects, fire engines, public), fire engine parking request to the Companion, no Companion parking override of stop at injured, medical tools closer to the medic
+
+## Release 0.997 170.81
+
+- Companion traffic: scene from the accident location when the road query gave no rescue location
+
+## Release 0.997 170.80
+
+- Companion traffic and medical objects: coordinates through locals and trace marks
+- Companion traffic and medical objects: coordinates through locals and trace marks
+
+## Release 0.997 170.79
+
+- Silent settings migration by level: existing users get the Companion as traffic maker once, also from old saved profiles
+- Silent settings migration by level: existing users get the Companion as traffic maker once, also from old saved profiles
+
+## Release 0.997 170.78
+
+- Scope completion: version check and medical treatment prop macros
+- All objects the mission creates from converted add-on packages now carry the RANDE prefix (cars, wrecks, lights, horse, medical props)
+
+## Release 0.997 170.77
+
+- Source formatting of the scene module
+- Rider fallen from a horse: converted horse 10 m from the rider that walks away when the helicopter is within 15 m below 30 ft
+
+## Release 0.997 170.76
+
+- Register new screen texts and version check
+- Companion traffic variety, converted car light and damage variables, cervical collar and draped thermal blanket
+
+## Release 0.997 170.75
+
+- Medical object watcher keeps watching until its objects are removed.
+- Converted cars in traffic and crash scenes plus medical objects beside the medic
+- Medical objects beside the medic during visits, growing with the treatments
+
+## Release 0.997 170.74
+
+- Converted cars in traffic with lamps on VAR 1 and converted damaged cars and wrecks in the crash scenes
+
 ## Release 0.997 170.73
 
 - Release build number in version check

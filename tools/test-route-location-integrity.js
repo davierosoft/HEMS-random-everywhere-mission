@@ -126,7 +126,7 @@ const fireRefresh = findCreatedLocation(ground.Firetruck1, 'FIRE');
 if (fireRefresh?.zones?.[0]?.zone?.location?.object !== 'firetruck1') throw new Error('Firetruck1 must refresh FIRE at the parked fire engine before crew fire response');
 for (const macroName of ['park_firetruck1', 'park_firetruck2']) {
   const parkingText = JSON.stringify(ground[macroName]);
-  if (!parkingText.includes('fire_truck_scene_access')) throw new Error(`${macroName} must retain the route access guard`);
+  if (!(parkingText.includes('fire_truck_scene_access') || parkingText.includes('fire_truck2_scene_access'))) throw new Error(`${macroName} must retain the route access guard`);
   if (parkingText.includes('overlay_watchdog') || parkingText.includes('watchdog_firetruck')) throw new Error(`${macroName} must not reposition a fire engine through an overlay watchdog`);
   if (macroName === 'park_firetruck1' && (!parkingText.includes('"bearing2":90,"dist":4') || !parkingText.includes('"bearing2":270,"dist":6'))) {
     throw new Error('park_firetruck1 must park 4 m on bearing2 90, then realign 6 m on bearing2 270 (user-specified parking lane)');

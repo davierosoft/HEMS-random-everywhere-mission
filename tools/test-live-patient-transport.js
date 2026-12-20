@@ -75,6 +75,7 @@ class Live extends Scene {
   }
   call(name, p = {}) {
     if (name === 'test tracker begin' || name === 'test tracker complete') return;
+    if (/^med props /.test(name)) return;   // the medical objects beside the doctor: world objects with their own watcher thread, no part of the transport transactions
     if (name === 'patient death notice') { this.voiceCalls = (this.voiceCalls || []).concat(name); return; }   // tablet pages, red message, sound and voice (module 03): not part of the transport transactions
     if (/^prepare patient[123] manual treatment phase$/.test(name)) {this.locals[`manual_p${name.match(/patient([123])/)[1]}_state`] = 'choose'; return;}
     if (/^set manual patient[123] procedure duration$/.test(name)) {this.locals[`manual_p${name.match(/patient([123])/)[1]}_action_duration`] = 1; return;}

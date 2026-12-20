@@ -1948,12 +1948,12 @@
       "then": [
         {"if": {"param":"walk"}, "eq": 16,
           "then": [
-            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"local":"patient_crew_visit_actor"},"walk":{"param":"walk"}}}
+            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"param":"actor"},"walk":{"param":"walk"}}}
           ],"else": [
-            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"local":"patient_crew_visit_actor"},"walk":{"param":"walk"}}}
+            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"param":"actor"},"walk":{"param":"walk"}}}
         ]}
       ],"else": [
-        {"call_macro":"multipatient registry crew set ground standing","params":{"actor":{"local":"patient_crew_visit_actor"}}}
+        {"call_macro":"multipatient registry crew set ground standing","params":{"actor":{"param":"actor"}}}
     ]},
     {"if": {"param":"arrived"}, "ne": 1,
       "then": [
@@ -2010,13 +2010,13 @@
             {"set":{"local":"HEMS_PATIENT_NUMBER"},"value":{"param":"patient"}},
             {"set":{"local":"HEMS_PATIENT_OBJECT"},"value":{"param":"visit","path":"object"}},
             {"set":{"local":"HEMS_DECISION_STATE"},"value":"hems_selected"},
-            {"call_macro":"multipatient registry crew set assessment","params":{"actor":{"local":"patient_crew_visit_actor"}}},
+            {"call_macro":"multipatient registry crew set assessment","params":{"actor":{"param":"actor"}}},
             {"call_macro":"multipatient registry scene defibrillator place","params":{"patient":{"param":"patient"}}},
             {"call_macro":"voice hoist visit","params":{"stage":"ARR","patient":{"param":"patient"}}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"multipatient registry crew visit","state":"call_crew_physical_HEMS_assessment"}},
-            {"call_macro":"crew physical HEMS assessment","params":{"patient":{"param":"patient"},"actor":{"local":"patient_crew_visit_actor"}},"result":"assessment"}
+            {"call_macro":"crew physical HEMS assessment","params":{"patient":{"param":"patient"},"actor":{"param":"actor"}},"result":"assessment"}
           ],"else": [
-            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"local":"patient_crew_visit_actor"},"walk":{"param":"walk"}}},
+            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"param":"actor"},"walk":{"param":"walk"}}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"multipatient registry crew visit","state":"call_ambulance_assess_patient"}},
             {"call_macro":"ambulance assess patient","params":{"patient":{"param":"patient"},"provider":{"param":"provider"},"physical_visit":1},"result":"assessment"}
         ]},
@@ -2036,10 +2036,10 @@
         {"if": {"param":"resource"}, "eq": "hems",
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"multipatient registry crew visit","state":"call_multipatient_registry_crew_leave_assessment"}},
-            {"call_macro":"multipatient registry crew leave assessment","params":{"actor":{"local":"patient_crew_visit_actor"}}},
+            {"call_macro":"multipatient registry crew leave assessment","params":{"actor":{"param":"actor"}}},
             {"call_macro":"multipatient registry assistant stand up"},
             {"call_macro":"multipatient registry scene defibrillator remove","params":{"patient":{"param":"patient"}}},
-            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"local":"patient_crew_visit_actor"},"walk":{"param":"walk"}}}
+            {"call_macro":"multipatient registry crew set standing","params":{"actor":{"param":"actor"},"walk":{"param":"walk"}}}
         ]}
       ],
       "catch": [
@@ -3656,6 +3656,38 @@
     {"return":1}
   ],
   "multipatient registry live ground suitability": [
+    {"#comment":"User order of 2026-12-13: with a paramedic on board (AMBU_MEDIC) the ambulance also takes the medium cases (LIFESCORE between the two thresholds) that without one wait for the HEMS treatment. Vitals limits and severe cases are unchanged; without paramedic the rule is the previous one."},
+    {"call_macro":"ambulance medic presence"},
+    {"#comment":"User order of 2026-12-13: with the hospital more than 30 km from the accident the medium case stays for the helicopter, paramedic or not. The user hospital, checked last, wins."},
+    {"set":{"local":"AMBU_MEDIC_COVERS"},"value":{"local":"AMBU_MEDIC_PRESENT"}},
+    {"if": {
+      "and": [
+        {"require":{"has_location":"accident_location"},"eq":1},
+        {"require":{"has_location":"hospital"},"eq":1}
+      ]},
+      "then": [
+        {"set":{"local":"AMBU_MEDIC_COVERS"},"value":{"local":"AMBU_MEDIC_PRESENT"}},
+        {"if": {"location":"accident_location","var":"distance:m","to":"hospital"}, "gt": 30000,
+          "then": [
+            {"set":{"local":"AMBU_MEDIC_COVERS"},"value":0}
+        ]}
+      ],
+      "eq": 1
+    },
+    {"if": {
+      "and": [
+        {"require":{"has_location":"accident_location"},"eq":1},
+        {"require":{"has_location":"hospital_user"},"eq":1}
+      ]},
+      "then": [
+        {"set":{"local":"AMBU_MEDIC_COVERS"},"value":{"local":"AMBU_MEDIC_PRESENT"}},
+        {"if": {"location":"accident_location","var":"distance:m","to":"hospital_user"}, "gt": 30000,
+          "then": [
+            {"set":{"local":"AMBU_MEDIC_COVERS"},"value":0}
+        ]}
+      ],
+      "eq": 1
+    },
     {"#comment":"The transport settings count in the live mode too (tester report 2026-10-16, applied to the three patients: the ambulance loaded and drove off a patient of Life Score 55 whose own status was HEMS handover required): ALWAYS BY HELICOPTER (AMBULOCK 1) and a Life Score up to LIFESCORE_THR_LO keep the patient for HEMS; up to LIFESCORE_THR_HI the ambulance waits for the visit of the HEMS crew (P1_MEDICAL_ACTIONS_COMPLETED); above it the ambulance takes the patient alone. The manual choice of the user stays above all."},
     {"if": {"param":"patient"}, "eq": 1,
       "then": [
@@ -3664,7 +3696,7 @@
             {"require":{"local":"P1_MEDICAL_ASSESSMENT_COMPLETE"},"eq":"yes"},
             {"require":{"local":"LIFESCORE"},"gt":0},
             {"require":{"or":[{"require":{"local":"P1_AMBULANCE_COMPLETED_ACTIONS"},"gte":2},{"require":{"local":"P1_MEDICAL_ACTIONS_COMPLETED"},"eq":1}]},"eq":1},
-            {"require":{"or":[{"require":{"local":"manual_p1_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"global":"AMBULOCK"},"ne":1},{"require":{"local":"LIFESCORE"},"gt":{"global":"LIFESCORE_THR_LO"}},{"require":{"or":[{"require":{"local":"LIFESCORE"},"gt":{"global":"LIFESCORE_THR_HI"}},{"require":{"local":"P1_MEDICAL_ACTIONS_COMPLETED"},"eq":1}]},"eq":1}]},"eq":1}]},"eq":1},
+            {"require":{"or":[{"require":{"local":"manual_p1_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"global":"AMBULOCK"},"ne":1},{"require":{"local":"LIFESCORE"},"gt":{"global":"LIFESCORE_THR_LO"}},{"require":{"or":[{"require":{"local":"LIFESCORE"},"gt":{"global":"LIFESCORE_THR_HI"}},{"require":{"local":"P1_MEDICAL_ACTIONS_COMPLETED"},"eq":1},{"require":{"local":"AMBU_MEDIC_COVERS"},"eq":1}]},"eq":1}]},"eq":1}]},"eq":1},
             {"require":{"or":[{"require":{"local":"manual_p1_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"local":"SPO2"},"gte":90},{"require":{"local":"BPM"},"gte":50},{"require":{"local":"BPM"},"lte":120},{"require":{"local":"GCS_TOTAL"},"gte":8},{"require":{"var":["L:HEALTH","number"]},"ne":1}]},"eq":1}]},"eq":1},
             {"require":{"local":"manual_p1_transport_choice"},"ne":"helicopter"}
           ]}, "eq": 1,
@@ -3680,7 +3712,7 @@
             {"require":{"local":"P2_MEDICAL_ASSESSMENT_COMPLETE"},"eq":"yes"},
             {"require":{"local":"LIFESCORE2"},"gt":0},
             {"require":{"or":[{"require":{"local":"P2_AMBULANCE_COMPLETED_ACTIONS"},"gte":2},{"require":{"local":"P2_MEDICAL_ACTIONS_COMPLETED"},"eq":1}]},"eq":1},
-            {"require":{"or":[{"require":{"local":"manual_p2_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"global":"AMBULOCK"},"ne":1},{"require":{"local":"LIFESCORE2"},"gt":{"global":"LIFESCORE_THR_LO"}},{"require":{"or":[{"require":{"local":"LIFESCORE2"},"gt":{"global":"LIFESCORE_THR_HI"}},{"require":{"local":"P2_MEDICAL_ACTIONS_COMPLETED"},"eq":1}]},"eq":1}]},"eq":1}]},"eq":1},
+            {"require":{"or":[{"require":{"local":"manual_p2_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"global":"AMBULOCK"},"ne":1},{"require":{"local":"LIFESCORE2"},"gt":{"global":"LIFESCORE_THR_LO"}},{"require":{"or":[{"require":{"local":"LIFESCORE2"},"gt":{"global":"LIFESCORE_THR_HI"}},{"require":{"local":"P2_MEDICAL_ACTIONS_COMPLETED"},"eq":1},{"require":{"local":"AMBU_MEDIC_COVERS"},"eq":1}]},"eq":1}]},"eq":1}]},"eq":1},
             {"require":{"or":[{"require":{"local":"manual_p2_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"local":"P2_SPO2"},"gte":90},{"require":{"local":"P2_BPM"},"gte":50},{"require":{"local":"P2_BPM"},"lte":120},{"require":{"local":"P2_GCS_TOTAL"},"gte":8},{"require":{"var":["L:HEALTH2","number"]},"ne":1}]},"eq":1}]},"eq":1},
             {"require":{"local":"manual_p2_transport_choice"},"ne":"helicopter"}
           ]}, "eq": 1,
@@ -3696,7 +3728,7 @@
             {"require":{"local":"P3_MEDICAL_ASSESSMENT_COMPLETE"},"eq":"yes"},
             {"require":{"local":"LIFESCORE3"},"gt":0},
             {"require":{"or":[{"require":{"local":"P3_AMBULANCE_COMPLETED_ACTIONS"},"gte":2},{"require":{"local":"P3_MEDICAL_ACTIONS_COMPLETED"},"eq":1}]},"eq":1},
-            {"require":{"or":[{"require":{"local":"manual_p3_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"global":"AMBULOCK"},"ne":1},{"require":{"local":"LIFESCORE3"},"gt":{"global":"LIFESCORE_THR_LO"}},{"require":{"or":[{"require":{"local":"LIFESCORE3"},"gt":{"global":"LIFESCORE_THR_HI"}},{"require":{"local":"P3_MEDICAL_ACTIONS_COMPLETED"},"eq":1}]},"eq":1}]},"eq":1}]},"eq":1},
+            {"require":{"or":[{"require":{"local":"manual_p3_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"global":"AMBULOCK"},"ne":1},{"require":{"local":"LIFESCORE3"},"gt":{"global":"LIFESCORE_THR_LO"}},{"require":{"or":[{"require":{"local":"LIFESCORE3"},"gt":{"global":"LIFESCORE_THR_HI"}},{"require":{"local":"P3_MEDICAL_ACTIONS_COMPLETED"},"eq":1},{"require":{"local":"AMBU_MEDIC_COVERS"},"eq":1}]},"eq":1}]},"eq":1}]},"eq":1},
             {"require":{"or":[{"require":{"local":"manual_p3_transport_choice"},"eq":"ambulance"},{"require":{"and":[{"require":{"local":"P3_SPO2"},"gte":90},{"require":{"local":"P3_BPM"},"gte":50},{"require":{"local":"P3_BPM"},"lte":120},{"require":{"local":"P3_GCS_TOTAL"},"gte":8},{"require":{"var":["L:HEALTH3","number"]},"ne":1}]},"eq":1}]},"eq":1},
             {"require":{"local":"manual_p3_transport_choice"},"ne":"helicopter"}
           ]}, "eq": 1,
@@ -7101,7 +7133,23 @@
         {"if": {"has_object":"ambustretcher7"}, "eq": 0,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher7","obj_title":"Airbus H145 Medic Stretcher"}},
-            {"create_object":{"name":"ambustretcher7","title":"Airbus H145 Medic Stretcher","location":{"bearing2":180,"dist":3,"object":"ambulance1"}}},
+            {"if": {"local":"rstr_mission"}, "eq": null,
+              "then": [
+                {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+            ]},
+            {"set":{"local":"rstr_ambustretcher7"},"value":{"local":"rstr_mission"}},
+            {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+              "then": [
+                {"set":{"local":"rstr_ambustretcher7"},"value":0}
+            ]},
+            {"if": {"local":"rstr_ambustretcher7"}, "eq": 1,
+              "then": [
+                {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+                {"create_object":{"name":"ambustretcher7","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance1"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+              ],"else": [
+                {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+                {"create_object":{"name":"ambustretcher7","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance1"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+            ]},
             {"call_macro":"create trace end","params":{"obj_name":"ambustretcher7"}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher7","target":"multipatient registry live ensure stretcher","state":"created"}}
         ]},
@@ -7114,7 +7162,23 @@
             {"if": {"has_object":"ambustretcher2"}, "eq": 0,
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher2","obj_title":"Airbus H145 Medic Stretcher"}},
-                {"create_object":{"name":"ambustretcher2","title":"Airbus H145 Medic Stretcher","location":{"bearing2":180,"dist":3,"object":"ambulance2"}}},
+                {"if": {"local":"rstr_mission"}, "eq": null,
+                  "then": [
+                    {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+                ]},
+                {"set":{"local":"rstr_ambustretcher2"},"value":{"local":"rstr_mission"}},
+                {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+                  "then": [
+                    {"set":{"local":"rstr_ambustretcher2"},"value":0}
+                ]},
+                {"if": {"local":"rstr_ambustretcher2"}, "eq": 1,
+                  "then": [
+                    {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+                    {"create_object":{"name":"ambustretcher2","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance2"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+                  ],"else": [
+                    {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+                    {"create_object":{"name":"ambustretcher2","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance2"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"ambustretcher2"}},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"multipatient registry live ensure stretcher","state":"created"}}
             ]},
@@ -7127,7 +7191,23 @@
                 {"if": {"has_object":"ambustretcher8"}, "eq": 0,
                   "then": [
                     {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher8","obj_title":"Airbus H145 Medic Stretcher"}},
-                    {"create_object":{"name":"ambustretcher8","title":"Airbus H145 Medic Stretcher","location":{"bearing2":180,"dist":3,"object":"ambulance3"}}},
+                    {"if": {"local":"rstr_mission"}, "eq": null,
+                      "then": [
+                        {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+                    ]},
+                    {"set":{"local":"rstr_ambustretcher8"},"value":{"local":"rstr_mission"}},
+                    {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+                      "then": [
+                        {"set":{"local":"rstr_ambustretcher8"},"value":0}
+                    ]},
+                    {"if": {"local":"rstr_ambustretcher8"}, "eq": 1,
+                      "then": [
+                        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu3_vehicle_title"},"unit":8}},
+                        {"create_object":{"name":"ambustretcher8","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance3"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+                      ],"else": [
+                        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu3_vehicle_title"},"unit":8}},
+                        {"create_object":{"name":"ambustretcher8","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance3"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+                    ]},
                     {"call_macro":"create trace end","params":{"obj_name":"ambustretcher8"}},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher8","target":"multipatient registry live ensure stretcher","state":"created"}}
                 ]},
@@ -7140,7 +7220,23 @@
                     {"if": {"has_object":"ambustretcher9"}, "eq": 0,
                       "then": [
                         {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher9","obj_title":"Airbus H145 Medic Stretcher"}},
-                        {"create_object":{"name":"ambustretcher9","title":"Airbus H145 Medic Stretcher","location":{"bearing2":180,"dist":3,"object":"ambulance4"}}},
+                        {"if": {"local":"rstr_mission"}, "eq": null,
+                          "then": [
+                            {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+                        ]},
+                        {"set":{"local":"rstr_ambustretcher9"},"value":{"local":"rstr_mission"}},
+                        {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+                          "then": [
+                            {"set":{"local":"rstr_ambustretcher9"},"value":0}
+                        ]},
+                        {"if": {"local":"rstr_ambustretcher9"}, "eq": 1,
+                          "then": [
+                            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu4_vehicle_title"},"unit":9}},
+                            {"create_object":{"name":"ambustretcher9","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance4"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+                          ],"else": [
+                            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu4_vehicle_title"},"unit":9}},
+                            {"create_object":{"name":"ambustretcher9","title":{"local":"crew_stretcher_title"},"location":{"bearing2":180,"dist":3,"object":"ambulance4"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+                        ]},
                         {"call_macro":"create trace end","params":{"obj_name":"ambustretcher9"}},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher9","target":"multipatient registry live ensure stretcher","state":"created"}}
                     ]},
@@ -7224,15 +7320,35 @@
             {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":1,"target":{"param":"object"}}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive closest","state":"drive_start"}},
             {"call_macro":"crew walk speed","params":{"actor":"ambumedic7","vmin":4,"vmax":5},"result":"cws_sp"},
-            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":6,"object":"ambulance1"},{"bearing":0,"dist":0,"object":{"local":"AMBU1_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":6,"object":"ambulance1"},{"bearing":0,"dist":0,"object":{"local":"AMBU1_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":6,"object":"ambulance1"},{"bearing":0,"dist":0,"object":{"local":"AMBU1_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive closest","state":"drive_done"}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]}
           ],"else": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive closest","state":"drive_start"}},
             {"call_macro":"crew walk speed","params":{"actor":"ambumedic7","vmin":4,"vmax":7},"result":"cws_sp"},
-            {"drive_object":{"name":"ambumedic7","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive closest","state":"drive_done"}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]}
         ]}
       ],"else": [
         {"if": {"param":"actor"}, "eq": "ambumedic2",
@@ -7242,15 +7358,35 @@
                 {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":2,"target":{"param":"object"}}},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive closest","state":"drive_start"}},
                 {"call_macro":"crew walk speed","params":{"actor":"ambumedic2","vmin":4,"vmax":5},"result":"cws_sp"},
-                {"drive_object":{"name":"ambumedic2","to":[{"bearing2":180,"dist":6,"object":"ambulance2"},{"bearing":0,"dist":0,"object":{"local":"AMBU2_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":180,"dist":6,"object":"ambulance2"},{"bearing":0,"dist":0,"object":{"local":"AMBU2_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":180,"dist":6,"object":"ambulance2"},{"bearing":0,"dist":0,"object":{"local":"AMBU2_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive closest","state":"drive_done"}},
-                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                ]}
               ],"else": [
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive closest","state":"drive_start"}},
                 {"call_macro":"crew walk speed","params":{"actor":"ambumedic2","vmin":4,"vmax":7},"result":"cws_sp"},
-                {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive closest","state":"drive_done"}},
-                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                ]}
             ]}
           ],"else": [
             {"if": {"param":"actor"}, "eq": "ambumedic8",
@@ -7260,15 +7396,35 @@
                     {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":2,"target":{"param":"object"}}},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive closest","state":"drive_start"}},
                     {"call_macro":"crew walk speed","params":{"actor":"ambumedic8","vmin":4,"vmax":5},"result":"cws_sp"},
-                    {"drive_object":{"name":"ambumedic8","to":[{"bearing2":180,"dist":6,"object":"ambulance3"},{"bearing":0,"dist":0,"object":{"local":"AMBU3_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":180,"dist":6,"object":"ambulance3"},{"bearing":0,"dist":0,"object":{"local":"AMBU3_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":180,"dist":6,"object":"ambulance3"},{"bearing":0,"dist":0,"object":{"local":"AMBU3_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive closest","state":"drive_done"}},
-                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    ]}
                   ],"else": [
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive closest","state":"drive_start"}},
                     {"call_macro":"crew walk speed","params":{"actor":"ambumedic8","vmin":4,"vmax":7},"result":"cws_sp"},
-                    {"drive_object":{"name":"ambumedic8","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive closest","state":"drive_done"}},
-                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    ]}
                 ]}
               ],"else": [
                 {"if": {"param":"actor"}, "eq": "ambumedic9",
@@ -7278,15 +7434,35 @@
                         {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":2,"target":{"param":"object"}}},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive closest","state":"drive_start"}},
                         {"call_macro":"crew walk speed","params":{"actor":"ambumedic9","vmin":4,"vmax":5},"result":"cws_sp"},
-                        {"drive_object":{"name":"ambumedic9","to":[{"bearing2":180,"dist":6,"object":"ambulance4"},{"bearing":0,"dist":0,"object":{"local":"AMBU4_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":180,"dist":6,"object":"ambulance4"},{"bearing":0,"dist":0,"object":{"local":"AMBU4_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":180,"dist":6,"object":"ambulance4"},{"bearing":0,"dist":0,"object":{"local":"AMBU4_X"}},{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive closest","state":"drive_done"}},
-                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        ]}
                       ],"else": [
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive closest","state":"drive_start"}},
                         {"call_macro":"crew walk speed","params":{"actor":"ambumedic9","vmin":4,"vmax":7},"result":"cws_sp"},
-                        {"drive_object":{"name":"ambumedic9","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive closest","state":"drive_done"}},
-                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        ]}
                     ]}
                   ],"else": [
                     {"if": {"param":"actor"}, "eq": "hoist_crew",
@@ -7341,46 +7517,126 @@
         {"if": {"param":"actor"}, "eq": "ambumedic7",
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_start"}},
-            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_done"}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_start"}},
-            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_done"}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]}
           ],"else": [
             {"if": {"param":"actor"}, "eq": "ambumedic2",
               "then": [
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_start"}},
-                {"drive_object":{"name":"ambumedic2","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_done"}},
-                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_start"}},
-                {"drive_object":{"name":"ambumedic2","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_done"}},
-                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                ]}
               ],"else": [
                 {"if": {"param":"actor"}, "eq": "ambumedic8",
                   "then": [
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_start"}},
-                    {"drive_object":{"name":"ambumedic8","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_done"}},
-                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_start"}},
-                    {"drive_object":{"name":"ambumedic8","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_done"}},
-                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    ]}
                   ],"else": [
                     {"if": {"param":"actor"}, "eq": "ambumedic9",
                       "then": [
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_start"}},
-                        {"drive_object":{"name":"ambumedic9","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":270,"dist":3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_done"}},
-                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_start"}},
-                        {"drive_object":{"name":"ambumedic9","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":270,"dist":0.3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_done"}},
-                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        ]}
                       ],"else": [
                         {"if": {"param":"actor"}, "eq": "hoist_crew",
                           "then": [
@@ -7413,46 +7669,126 @@
         {"if": {"param":"actor"}, "eq": "ambumedic7",
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_start"}},
-            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_done"}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_start"}},
-            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU7_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry crew drive side","state":"drive_done"}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]}
           ],"else": [
             {"if": {"param":"actor"}, "eq": "ambumedic2",
               "then": [
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_start"}},
-                {"drive_object":{"name":"ambumedic2","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_done"}},
-                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_start"}},
-                {"drive_object":{"name":"ambumedic2","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic2","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU2_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry crew drive side","state":"drive_done"}},
-                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                ]}
               ],"else": [
                 {"if": {"param":"actor"}, "eq": "ambumedic8",
                   "then": [
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_start"}},
-                    {"drive_object":{"name":"ambumedic8","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_done"}},
-                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_start"}},
-                    {"drive_object":{"name":"ambumedic8","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic8","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU3_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry crew drive side","state":"drive_done"}},
-                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                    ]}
                   ],"else": [
                     {"if": {"param":"actor"}, "eq": "ambumedic9",
                       "then": [
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_start"}},
-                        {"drive_object":{"name":"ambumedic9","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":90,"dist":3,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_done"}},
-                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_start"}},
-                        {"drive_object":{"name":"ambumedic9","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}},
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":4,"speed":5}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic9","to":[{"bearing2":90,"dist":1,"object":{"local":"AMBU4_MOVE_TARGET"}}],"VAR1":1,"speed":5}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry crew drive side","state":"drive_done"}},
-                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                        ]}
                       ],"else": [
                         {"if": {"param":"actor"}, "eq": "hoist_crew",
                           "then": [
@@ -8064,6 +8400,10 @@
         {"call_macro":"multipatient registry live load patient","params":{"slot":{"param":"ticket","path":"slot"}}},
         {"set":{"object":"ambustretcher7","var":"VAR 1"},"value":0},
         {"set":{"object":"ambustretcher7","var":"VAR 2"},"value":3},
+        {"if": {"local":"rstr_ambustretcher7"}, "eq": 1,
+          "then": [
+            {"call_macro":"rande patient var","params":{"slot":{"param":"ticket","path":"slot"},"object":"ambustretcher7"}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_crew","actor":"ambustretcher7","target":"ambulance1","state":"patient_packed_stretcher_var2_3"}},
         {"set":{"object":"ambulance1","var":"VAR 2"},"value":1},
         {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":1,"target":"ambustretcher7"}},
@@ -8096,7 +8436,12 @@
             {"try": [
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry live ground load objects","state":"drive_start"}},
                 {"call_macro":"crew walk speed","params":{"actor":"ambumedic7","vmin":4,"vmax":5},"result":"cws_sp"},
-                {"drive_object":{"name":"ambumedic7","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"},{"bearing":0,"dist":0,"object":{"local":"AMBU1_X"}},{"bearing2":180,"dist":6,"object":"ambulance1"},"ambulance1"],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic7","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"},{"bearing":0,"dist":0,"object":{"local":"AMBU1_X"}},{"bearing2":180,"dist":6,"object":"ambulance1"},"ambulance1"],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic7","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic7"},{"bearing":0,"dist":0,"object":{"local":"AMBU1_X"}},{"bearing2":180,"dist":6,"object":"ambulance1"},"ambulance1"],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"multipatient registry live ground load objects","state":"drive_done"}}
               ],
               "catch": [
@@ -8104,7 +8449,12 @@
             ]},
             {"if": {"has_object":"ambumedic7"}, "eq": 1,
               "then": [
-                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                ]}
             ]}
         ]}
       ],"else": [
@@ -8126,6 +8476,10 @@
             {"call_macro":"multipatient registry live load patient","params":{"slot":{"param":"ticket","path":"slot"}}},
             {"set":{"object":"ambustretcher2","var":"VAR 1"},"value":0},
             {"set":{"object":"ambustretcher2","var":"VAR 2"},"value":3},
+            {"if": {"local":"rstr_ambustretcher2"}, "eq": 1,
+              "then": [
+                {"call_macro":"rande patient var","params":{"slot":{"param":"ticket","path":"slot"},"object":"ambustretcher2"}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_crew","actor":"ambustretcher2","target":"ambulance2","state":"patient_packed_stretcher_var2_3"}},
             {"set":{"object":"ambulance2","var":"VAR 2"},"value":1},
             {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":2,"target":"ambustretcher2"}},
@@ -8158,7 +8512,12 @@
                 {"try": [
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry live ground load objects","state":"drive_start"}},
                     {"call_macro":"crew walk speed","params":{"actor":"ambumedic2","vmin":4,"vmax":5},"result":"cws_sp"},
-                    {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"},{"bearing":0,"dist":0,"object":{"local":"AMBU2_X"}},{"bearing2":180,"dist":6,"object":"ambulance2"},"ambulance2"],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                    {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"},{"bearing":0,"dist":0,"object":{"local":"AMBU2_X"}},{"bearing2":180,"dist":6,"object":"ambulance2"},"ambulance2"],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic2"},{"bearing":0,"dist":0,"object":{"local":"AMBU2_X"}},{"bearing2":180,"dist":6,"object":"ambulance2"},"ambulance2"],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"multipatient registry live ground load objects","state":"drive_done"}}
                   ],
                   "catch": [
@@ -8166,7 +8525,12 @@
                 ]},
                 {"if": {"has_object":"ambumedic2"}, "eq": 1,
                   "then": [
-                    {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                    ]}
                 ]}
             ]}
           ],"else": [
@@ -8188,6 +8552,10 @@
                 {"call_macro":"multipatient registry live load patient","params":{"slot":{"param":"ticket","path":"slot"}}},
                 {"set":{"object":"ambustretcher8","var":"VAR 1"},"value":0},
                 {"set":{"object":"ambustretcher8","var":"VAR 2"},"value":3},
+                {"if": {"local":"rstr_ambustretcher8"}, "eq": 1,
+                  "then": [
+                    {"call_macro":"rande patient var","params":{"slot":{"param":"ticket","path":"slot"},"object":"ambustretcher8"}}
+                ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_crew","actor":"ambustretcher8","target":"ambulance3","state":"patient_packed_stretcher_var2_3"}},
                 {"set":{"object":"ambulance3","var":"VAR 2"},"value":1},
                 {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":2,"target":"ambustretcher8"}},
@@ -8220,7 +8588,12 @@
                     {"try": [
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry live ground load objects","state":"drive_start"}},
                         {"call_macro":"crew walk speed","params":{"actor":"ambumedic8","vmin":4,"vmax":5},"result":"cws_sp"},
-                        {"drive_object":{"name":"ambumedic8","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"},{"bearing":0,"dist":0,"object":{"local":"AMBU3_X"}},{"bearing2":180,"dist":6,"object":"ambulance3"},"ambulance3"],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                        {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                          "then": [
+                            {"drive_object":{"name":"ambumedic8","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"},{"bearing":0,"dist":0,"object":{"local":"AMBU3_X"}},{"bearing2":180,"dist":6,"object":"ambulance3"},"ambulance3"],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                          ],"else": [
+                            {"drive_object":{"name":"ambumedic8","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic8"},{"bearing":0,"dist":0,"object":{"local":"AMBU3_X"}},{"bearing2":180,"dist":6,"object":"ambulance3"},"ambulance3"],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                        ]},
                         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic8","target":"multipatient registry live ground load objects","state":"drive_done"}}
                       ],
                       "catch": [
@@ -8228,7 +8601,12 @@
                     ]},
                     {"if": {"has_object":"ambumedic8"}, "eq": 1,
                       "then": [
-                        {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                        {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                        ]}
                     ]}
                 ]}
               ],"else": [
@@ -8250,6 +8628,10 @@
                     {"call_macro":"multipatient registry live load patient","params":{"slot":{"param":"ticket","path":"slot"}}},
                     {"set":{"object":"ambustretcher9","var":"VAR 1"},"value":0},
                     {"set":{"object":"ambustretcher9","var":"VAR 2"},"value":3},
+                    {"if": {"local":"rstr_ambustretcher9"}, "eq": 1,
+                      "then": [
+                        {"call_macro":"rande patient var","params":{"slot":{"param":"ticket","path":"slot"},"object":"ambustretcher9"}}
+                    ]},
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_crew","actor":"ambustretcher9","target":"ambulance4","state":"patient_packed_stretcher_var2_3"}},
                     {"set":{"object":"ambulance4","var":"VAR 2"},"value":1},
                     {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":2,"target":"ambustretcher9"}},
@@ -8282,7 +8664,12 @@
                         {"try": [
                             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry live ground load objects","state":"drive_start"}},
                             {"call_macro":"crew walk speed","params":{"actor":"ambumedic9","vmin":4,"vmax":5},"result":"cws_sp"},
-                            {"drive_object":{"name":"ambumedic9","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"},{"bearing":0,"dist":0,"object":{"local":"AMBU4_X"}},{"bearing2":180,"dist":6,"object":"ambulance4"},"ambulance4"],"VAR1":1,"speed":{"param":"cws_sp"}}},
+                            {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                              "then": [
+                                {"drive_object":{"name":"ambumedic9","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"},{"bearing":0,"dist":0,"object":{"local":"AMBU4_X"}},{"bearing2":180,"dist":6,"object":"ambulance4"},"ambulance4"],"VAR1":4,"speed":{"param":"cws_sp"}}}
+                              ],"else": [
+                                {"drive_object":{"name":"ambumedic9","to":[{"closest":["LUP","RUP","RDWN","LDWN"],"to":"ambumedic9"},{"bearing":0,"dist":0,"object":{"local":"AMBU4_X"}},{"bearing2":180,"dist":6,"object":"ambulance4"},"ambulance4"],"VAR1":1,"speed":{"param":"cws_sp"}}}
+                            ]},
                             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic9","target":"multipatient registry live ground load objects","state":"drive_done"}}
                           ],
                           "catch": [
@@ -8290,7 +8677,12 @@
                         ]},
                         {"if": {"has_object":"ambumedic9"}, "eq": 1,
                           "then": [
-                            {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                            {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                              "then": [
+                                {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                              ],"else": [
+                                {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                            ]}
                         ]}
                     ]}
                 ]}
@@ -8315,27 +8707,47 @@
           ],"else": [
             {"if": {"param":"actor"}, "eq": "ambumedic7",
               "then": [
-                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                ]}
               ],"else": [
                 {"if": {"param":"actor"}, "eq": "ambumedic2",
                   "then": [
                     {"if": {"param":"actor"}, "eq": "ambumedic2",
                       "then": [
-                        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+                          "then": [
+                            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+                          ],"else": [
+                            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+                        ]}
                     ]}
                   ],"else": [
                     {"if": {"param":"actor"}, "eq": "ambumedic8",
                       "then": [
                         {"if": {"param":"actor"}, "eq": "ambumedic8",
                           "then": [
-                            {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                            {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                              "then": [
+                                {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                              ],"else": [
+                                {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                            ]}
                         ]}
                       ],"else": [
                         {"if": {"param":"actor"}, "eq": "ambumedic9",
                           "then": [
                             {"if": {"param":"actor"}, "eq": "ambumedic9",
                               "then": [
-                                {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                                {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                                  "then": [
+                                    {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                                  ],"else": [
+                                    {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                                ]}
                             ]}
                         ]}
                     ]}
@@ -8347,19 +8759,39 @@
   "multipatient registry crew set ground standing": [
     {"if": {"param":"actor"}, "eq": "ambumedic7",
       "then": [
-        {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+        {"if": {"local":"ambu_bag7"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+        ]}
       ],"else": [
         {"if": {"param":"actor"}, "eq": "ambumedic2",
           "then": [
-            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+            ]}
           ],"else": [
             {"if": {"param":"actor"}, "eq": "ambumedic8",
               "then": [
-                {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag8"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic8","var":"VAR 1"},"value":0}
+                ]}
               ],"else": [
                 {"if": {"param":"actor"}, "eq": "ambumedic9",
                   "then": [
-                    {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag9"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic9","var":"VAR 1"},"value":0}
+                    ]}
                   ],"else": [
                     {"if": {"param":"actor"}, "eq": "hoist_crew",
                       "then": [
@@ -8376,6 +8808,7 @@
     ]}
   ],
   "multipatient registry crew set assessment": [
+    {"call_macro":"rande helmet off"},
     {"if": {"param":"actor"}, "eq": "hoist_crew",
       "then": [
         {"sleep":[0.5,1.5]},

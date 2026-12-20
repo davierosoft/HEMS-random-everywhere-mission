@@ -22,7 +22,7 @@ const script = JSON.parse(read('train.json'));
 const { formatTrainScript } = require('./train-script-format');
 assert.strictEqual(fs.readFileSync(path.join(root, 'train.json'), 'utf8'), formatTrainScript(script), 'train.json layout differs from the original script layout (node tools/sync-train-accidents.js rewrites it)');
 const commands = script.objectives[0].commands;
-const fields = ['title', 'lat', 'lon', 'var1', 'var2', 'aim', 'aimlat', 'aimlon', 'fallback', 'heading'];
+const fields = ['title', 'lat', 'lon', 'var1', 'var2', 'var3', 'aim', 'aimlat', 'aimlon', 'fallback', 'heading'];
 
 const objects = commands.filter((c) => c.modify_array && c.modify_array.local === 'CUS_OBJECTS');
 assert(objects.length <= 30, 'at most 30 custom objects');

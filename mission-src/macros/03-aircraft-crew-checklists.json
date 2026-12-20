@@ -2634,7 +2634,8 @@
         {"if": {"local":"vhi_w"}, "eq": 99,
           "then": [
             {"call_macro":"ground ops checkpoint","params":{"id":"voice_inside_said","detail":{"text":"door {0} hoist switch {1}","params":[{"var":["L:{local:HXX}_SDK_DOOR_PAX_R","number"]},{"var":["L:H145_SDK_OH_HOIST","number"]}]}}},
-            {"speak":"<actor4><say:PAX1.INS>"}
+            {"call_macro":"hoist operator actor","result":"hop_actor"},
+            {"call_macro":"voice say","params":{"key":"PAX1.INS","actor":{"param":"hop_actor"}}}
           ],"else": [
             {"call_macro":"ground ops checkpoint","params":{"id":"voice_inside_timeout","detail":{"text":"door {0} hoist switch {1} cable ft {2} status {3}","params":[{"var":["L:{local:HXX}_SDK_DOOR_PAX_R","number"]},{"var":["L:H145_SDK_OH_HOIST","number"]},{"var":["L:{local:HXX}_SDK_HOIST_CABLE_FT","number"]},{"var":["L:{local:HXX}_SDK_HOIST_STATUS","number"]}]}}}
         ]}
@@ -2651,7 +2652,8 @@
         {"set":{"var":["L:{local:VCP}18","number"]},"value":{"add":[{"var":["L:{local:VCP}18","number"]},1]}},
         {"return":0}
     ]},
-    {"speak":"<actor4><say:PAX1.OUT>"}
+    {"call_macro":"hoist operator actor","result":"hop_actor"},
+    {"call_macro":"voice say","params":{"key":"PAX1.OUT","actor":{"param":"hop_actor"}}}
   ],
   "voice briefing chat": [
     {"#comment":"Crew briefing after the dispatcher read the dispatch (pack EN group brief). New LVAR numbers PLT 49-50, CPL 66, PAX3 39, 91. Starts with voice dispatch exchange (the pilot asks the dispatcher for an update, the dispatcher answers by mission class). Also starts the reminder to switch the radio on (voice radio reminder, user request of 2026-10-20)."},
@@ -3655,6 +3657,11 @@
     {"if": {"local":"AMBU_AVAIL"}, "gt": 0,
       "then": [
         {"set":{"local":"vb_amb"},"value":"A"},
+        {"call_macro":"ambulance medic presence"},
+        {"if": {"local":"AMBU_MEDIC_PRESENT"}, "eq": 1,
+          "then": [
+            {"set":{"local":"vb_amb"},"value":"P"}
+        ]},
         {"if": {
           "or": [
             {"require":{"local":"AMBU_AVAIL"},"eq":1},
@@ -3877,6 +3884,10 @@
                 {"set":{"var":["L:CPL{local:VCP}70","number"]},"value":{"add":[{"var":["L:CPL{local:VCP}70","number"]},1]}}
             ]},
             {"if": {"param":"key"}, "eq": "APR.DOC.A",
+              "then": [
+                {"set":{"var":["L:PAX3{local:VCP}46","number"]},"value":{"add":[{"var":["L:PAX3{local:VCP}46","number"]},1]}}
+            ]},
+            {"if": {"param":"key"}, "eq": "APR.DOC.P",
               "then": [
                 {"set":{"var":["L:PAX3{local:VCP}46","number"]},"value":{"add":[{"var":["L:PAX3{local:VCP}46","number"]},1]}}
             ]},
@@ -6417,11 +6428,19 @@
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":{"param":"truckerf_title"}}},
                 {"create_object":{"name":"truckerf","title":{"param":"truckerf_title"},"location":{"bearing2":270,"dist":2.5,"heading":0,"object":"ftruck"}}},
+                {"if": {"has_object":"ftruck"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"truckerf"}},
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
               ],"else": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":{"param":"truckerf_title"}}},
                 {"create_object":{"name":"truckerf","title":{"param":"truckerf_title"},"location":{"bearing2":270,"dist":2.5,"heading":70,"object":"ftruck"}}},
+                {"if": {"has_object":"ftruck"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"truckerf"}},
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
             ]},
@@ -6481,11 +6500,19 @@
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":"Airbus H145 Engineer 1"}},
                 {"create_object":{"name":"truckerf","title":"Airbus H145 Engineer 1","location":{"bearing2":270,"dist":2.5,"heading":0,"object":"ftruck"}}},
+                {"if": {"has_object":"ftruck"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"truckerf"}},
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
               ],"else": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":"Airbus H145 Engineer 2"}},
                 {"create_object":{"name":"truckerf","title":"Airbus H145 Engineer 2","location":{"bearing2":270,"dist":2.5,"heading":70,"object":"ftruck"}}},
+                {"if": {"has_object":"ftruck"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"truckerf"}},
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
             ]},
@@ -6552,11 +6579,19 @@
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":"Airbus H145 Engineer 1"}},
                 {"create_object":{"name":"truckerf","title":"Airbus H145 Engineer 1","location":{"bearing2":270,"dist":2.5,"heading":0,"object":"ftruck"}}},
+                {"if": {"has_object":"ftruck"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"truckerf"}},
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
               ],"else": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":"Airbus H145 Engineer 2"}},
                 {"create_object":{"name":"truckerf","title":"Airbus H145 Engineer 2","location":{"bearing2":270,"dist":2.5,"heading":70,"object":"ftruck"}}},
+                {"if": {"has_object":"ftruck"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
+                ]},
                 {"call_macro":"create trace end","params":{"obj_name":"truckerf"}},
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
             ]},
@@ -6926,7 +6961,12 @@
     {"set":{"global":"ambu_route_mode"},"value":"normal"},
     {"set":{"global":"NATION_BYPASS"},"value":100},
     {"set":{"global":"NATION_OTHERS"},"value":0},
-    {"set":{"global":"TRAFFIC_DISABLED"},"value":0},
+    {"set":{"global":"TRAFFIC_DISABLED"},"value":2},
+    {"set":{"global":"MEDPROPS_MODE"},"value":2},
+    {"set":{"global":"FIREENG_MODE"},"value":0},
+    {"set":{"global":"CROWD_MODE"},"value":0},
+    {"set":{"global":"AMBU_MEDIC"},"value":0},
+    {"set":{"global":"CROWD_MAX"},"value":40},
     {"set":{"global":"closestambu"},"value":"disabled"},
     {"set":{"global":"HRTruck"},"value":"yes"},
     {"set":{"global":"randomdead"},"value":"no"},
@@ -6983,7 +7023,6 @@
     {"set":{"global":"BOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"DEBOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"CREW_CHATTER"},"value":0},
-    {"set":{"global":"CREW_PROFILE"},"value":1},
     {"set":{"global":"CREW_TIPS"},"value":0},
     {"set":{"global":"TIPS_LANG"},"value":0},
     {"set":{"global":"EASTER_EGGS"},"value":"auto"},
@@ -7034,7 +7073,12 @@
     {"set":{"global":"ambu_route_mode"},"value":"normal"},
     {"set":{"global":"NATION_BYPASS"},"value":100},
     {"set":{"global":"NATION_OTHERS"},"value":0},
-    {"set":{"global":"TRAFFIC_DISABLED"},"value":0},
+    {"set":{"global":"TRAFFIC_DISABLED"},"value":2},
+    {"set":{"global":"MEDPROPS_MODE"},"value":2},
+    {"set":{"global":"FIREENG_MODE"},"value":0},
+    {"set":{"global":"CROWD_MODE"},"value":0},
+    {"set":{"global":"AMBU_MEDIC"},"value":2},
+    {"set":{"global":"CROWD_MAX"},"value":40},
     {"set":{"global":"closestambu"},"value":"disabled"},
     {"set":{"global":"HRTruck"},"value":"yes"},
     {"set":{"global":"randomdead"},"value":"no"},
@@ -7091,7 +7135,6 @@
     {"set":{"global":"BOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"DEBOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"CREW_CHATTER"},"value":0},
-    {"set":{"global":"CREW_PROFILE"},"value":1},
     {"set":{"global":"CREW_TIPS"},"value":0},
     {"set":{"global":"TIPS_LANG"},"value":0},
     {"set":{"global":"EASTER_EGGS"},"value":"auto"},
@@ -7142,7 +7185,12 @@
     {"set":{"global":"ambu_route_mode"},"value":"normal"},
     {"set":{"global":"NATION_BYPASS"},"value":100},
     {"set":{"global":"NATION_OTHERS"},"value":0},
-    {"set":{"global":"TRAFFIC_DISABLED"},"value":0},
+    {"set":{"global":"TRAFFIC_DISABLED"},"value":2},
+    {"set":{"global":"MEDPROPS_MODE"},"value":2},
+    {"set":{"global":"FIREENG_MODE"},"value":0},
+    {"set":{"global":"CROWD_MODE"},"value":0},
+    {"set":{"global":"AMBU_MEDIC"},"value":0},
+    {"set":{"global":"CROWD_MAX"},"value":40},
     {"set":{"global":"closestambu"},"value":"enabled"},
     {"set":{"global":"HRTruck"},"value":"yes"},
     {"set":{"global":"randomdead"},"value":"no"},
@@ -7199,7 +7247,6 @@
     {"set":{"global":"BOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"DEBOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"CREW_CHATTER"},"value":0},
-    {"set":{"global":"CREW_PROFILE"},"value":1},
     {"set":{"global":"CREW_TIPS"},"value":0},
     {"set":{"global":"TIPS_LANG"},"value":0},
     {"set":{"global":"EASTER_EGGS"},"value":"auto"},
@@ -7250,7 +7297,12 @@
     {"set":{"global":"ambu_route_mode"},"value":"normal"},
     {"set":{"global":"NATION_BYPASS"},"value":100},
     {"set":{"global":"NATION_OTHERS"},"value":0},
-    {"set":{"global":"TRAFFIC_DISABLED"},"value":0},
+    {"set":{"global":"TRAFFIC_DISABLED"},"value":2},
+    {"set":{"global":"MEDPROPS_MODE"},"value":2},
+    {"set":{"global":"FIREENG_MODE"},"value":0},
+    {"set":{"global":"CROWD_MODE"},"value":0},
+    {"set":{"global":"AMBU_MEDIC"},"value":0},
+    {"set":{"global":"CROWD_MAX"},"value":40},
     {"set":{"global":"closestambu"},"value":"enabled"},
     {"set":{"global":"HRTruck"},"value":"no"},
     {"set":{"global":"randomdead"},"value":"yes"},
@@ -7307,7 +7359,6 @@
     {"set":{"global":"BOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"DEBOARDING_MAINTENANCE_PRESENCE"},"value":"yes"},
     {"set":{"global":"CREW_CHATTER"},"value":0},
-    {"set":{"global":"CREW_PROFILE"},"value":1},
     {"set":{"global":"CREW_TIPS"},"value":0},
     {"set":{"global":"TIPS_LANG"},"value":0},
     {"set":{"global":"EASTER_EGGS"},"value":"auto"},
@@ -7605,6 +7656,13 @@
         {"call_macro":"create trace end","params":{"obj_name":"servicetruck"}}
     ]},
     {"set":{"object":"servicetruck","var":"VAR 1"},"value":1},
+    {"if": {"has_object":"servicetruck"}, "eq": 1,
+      "then": [
+        {"if": {"object":"servicetruck","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"servicetruck","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"drive_object":{"name":"servicetruck","to":[{"closest":[{"bearing":235,"dist":30},{"bearing":125,"dist":30}],"to":"hangar"},{"closest":[{"bearing":215,"dist":22},{"bearing":145,"dist":22}],"to":"hangar"}],"VAR1":1,"speed":40}},
     {"set":{"object":"servicetruck","var":"VAR 1"},"value":1},
     {"call_macro":"voice say","params":{"key":"SVC.ARR"}}
@@ -8301,13 +8359,11 @@
         {"return":0}
     ]},
     {"set":{"local":"HPC_DONE"},"value":1},
-    {"create_thread": {
-      "commands": [
-        {"call_macro":"hoist operator actor","result":"hpc_actor"},
-        {"call_macro":"voice say","params":{"key":"HPC.Q","declut":1,"actor":{"param":"hpc_actor"}}},
-        {"sleep":4.5},
-        {"call_macro":"voice say","params":{"key":"HPC.A","declut":1}}
-    ]}}
+    {"#comment":"Report MPR 2026-12-13: not in a thread, so that \"hoist going down\" (PAX1.11) is never queued before the pilot answer HPC.A."},
+    {"call_macro":"hoist operator actor","result":"hpc_actor"},
+    {"call_macro":"voice say","params":{"key":"HPC.Q","declut":1,"actor":{"param":"hpc_actor"}}},
+    {"sleep":4.5},
+    {"call_macro":"voice say","params":{"key":"HPC.A","declut":1}}
   ],
   "voice hoist height": [
     {"#comment":"User request of 2026-11-05 (audit, item H4, pack EN 37, key HCL.H): the hoist operator calls the height of the hook above the ground while the cable goes down (called by hoist down at about 10 m and at about 3 m, the cable slows down at 10 m). The height is read from the engine (hoist_get_distance_from_ground, feet), rounded to 5 feet and said only between 4 and 45 feet, so a hook that is still high when the reel limit stops the first wait is not given a wrong height. The heli rescuer going down has his own lines (HRS.*) and is not called. These calls are about the hook; the guidance call play_guidance_message is about the helicopter over the landing spot or the patient and stays as it is. Mission Companion only (voice say), chatter."},
@@ -8325,6 +8381,82 @@
         {"set":{"local":"vhh_r"},"value":{"multiply":[{"round":{"divide":[{"local":"vhh_ft"},5]},"to":0},5]}},
         {"call_macro":"hoist operator actor","result":"hch_actor"},
         {"call_macro":"voice say","params":{"key":"HCL.H","declut":1,"a":{"text":"{0}","params":[{"local":"vhh_r"}]},"actor":{"param":"hch_actor"}}}
+    ]}
+  ],
+  "scene address lookup": [
+    {"#comment":"User order of 2026-12-13: street address of the scene. CUS_ADDRESS (custom script train.json or the Companion table) wins; otherwise OSM around accident_location: street and house number within about 60 m, else the name of a near road, else nothing. Runs in its own thread, never blocks the mission. Simulator runtime to verify (OSM tag paths)."},
+    {"create_location": "scene_addr_loc",
+      "zones": [
+        {"zone":{"location":"accident_location"}}
+    ]},
+    {"set":{"local":"scene_address"},"value":""},
+    {"if": {"local":"CUS_ADDRESS"}, "ne": null,
+      "then": [
+        {"set":{"local":"scene_address"},"value":{"local":"CUS_ADDRESS"}},
+        {"set":{"local":"CUS_ADDRESS"},"value":""}
+    ]},
+    {"set":{"local":"sa_kind"},"value":""},
+    {"if": {"local":"scene_address"}, "eq": "",
+      "then": [
+        {"try": [
+            {"osm_query_data":"[out:json];nwr({{bbox}})[\"addr:street\"][\"addr:housenumber\"];out tags 1;","location":"scene_addr_loc","size":120,"result":"sa_data"},
+            {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
+              "then": [
+                {"set":{"local":"scene_address"},"value":{"text":"{0} {1}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.addr:street"},{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.addr:housenumber"}]}},
+                {"set":{"local":"sa_kind"},"value":"house"}
+            ]},
+            {"if": {"local":"scene_address"}, "eq": "",
+              "then": [
+                {"osm_query_data":"[out:json];way({{bbox}})[highway][name];out tags 1;","location":"scene_addr_loc","size":120,"result":"sa_data"},
+                {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
+                  "then": [
+                    {"set":{"local":"scene_address"},"value":{"text":"{0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.name"}]}},
+                    {"set":{"local":"sa_kind"},"value":"road"}
+                ]}
+            ]},
+            {"if": {"local":"scene_address"}, "eq": "",
+              "then": [
+                {"osm_query_data":"[out:json];way({{bbox}})[highway][name];out tags 1;","location":"scene_addr_loc","size":600,"result":"sa_data"},
+                {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
+                  "then": [
+                    {"set":{"local":"scene_address"},"value":{"text":"{0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.name"}]}},
+                    {"set":{"local":"sa_kind"},"value":"road"}
+                ]}
+            ]}
+          ],
+          "catch": [
+            {"set":{"local":"scene_address"},"value":""}
+        ]}
+    ]},
+    {"#comment":"User order of 2026-12-19: without a street address say where the scene is. A named road is followed by the km of the nearest milestone within 1500 m (\"Via X km 23\"); with nothing at all, \"near <place>\" from the closest named place within 4 km. Own try, so a failure never clears the address found above. Simulator runtime to verify (OSM milestone tags)."},
+    {"try": [
+        {"if": {"local":"sa_kind"}, "eq": "road",
+          "then": [
+            {"osm_query_data":"[out:json];node[\"highway\"=\"milestone\"][\"distance\"]({{bbox}});out tags 1;","location":"scene_addr_loc","size":1500,"result":"sa_data"},
+            {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
+              "then": [
+                {"set":{"local":"scene_address"},"value":{"text":"{0} km {1}","params":[{"local":"scene_address"},{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.distance"}]}}
+            ]}
+        ]},
+        {"if": {"local":"scene_address"}, "eq": "",
+          "then": [
+            {"osm_query_data":"[out:json];node[\"place\"][\"name\"]({{bbox}});out tags 1;","location":"scene_addr_loc","size":4000,"result":"sa_data"},
+            {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
+              "then": [
+                {"set":{"local":"scene_address"},"value":{"text":"near {0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.name"}]}}
+            ]}
+        ]}
+      ],
+      "catch": [
+        {"set":{"local":"sa_err"},"value":{"param":"$ERROR"}}
+    ]},
+    {"call_macro":"ground ops checkpoint","params":{"id":"scene_address","detail":{"text":"{0}","params":[{"local":"scene_address"}]}}},
+    {"if": {"local":"scene_address"}, "ne": "",
+      "then": [
+        {"if": {"local":"MISSION_PHASE"}, "lt": 5,
+          "then": [
+            {"call_macro":"voice say","params":{"key":"DSP.ADDR","a":{"text":"{0}","params":[{"local":"scene_address"}]},"actor":0}}
+        ]}
     ]}
   ],
   "voice target call": [
@@ -8355,8 +8487,8 @@
                     {"#comment":"Hazard visible (user request of 2026-11-15, unsafe scene): a fire or smoke effect active (VFXA state 2 or more) or a burning trailer: the crew reports that it holds clear (DSP.TGT.F) instead of the plain target call; the dispatcher answers the same way."},
                     {"if": {
                       "and": [
-                        {"require":{"has_object":"VFXA"},"eq":1},
-                        {"require":{"object":"VFXA","var":"VAR 1"},"gte":2}
+                        {"require":{"var":["L:HMC_VFXA_EXISTS","number"]},"eq":1},
+                        {"require":{"var":["L:HMC_VFX_VAR1","number"]},"gte":2}
                       ]}, "eq": 1,
                       "then": [
                         {"set":{"local":"vtc_key"},"value":"DSP.TGT.F"}

@@ -1,0 +1,550 @@
+{"pad begin": [
+    {"#comment":"User request of 2026-12-10. Decides once whether the Companion runs the helipad actors (docs/architecture/COMPANION_HELIPAD.md): the beat must change in 2.5 s and a probe create on slot 12 must answer. Otherwise pad_on stays 0 and the mission uses its own objects."},
+    {"if": {"local":"pad_on"}, "ne": 1,
+      "then": [
+        {"set":{"local":"pad_beat0"},"value":{"var":["L:HMC_PAD_BEAT","number"]}},
+        {"sleep":2.5},
+        {"if": {"var":["L:HMC_PAD_BEAT","number"]}, "ne": {"local":"pad_beat0"},
+          "then": [
+            {"create_location": "pad_probe",
+              "zones": [
+                {"zone":{"location":{"bearing":0,"dist":15}}}
+            ]},
+            {"sleep":0.2},
+            {"wait_for":{"has_location":"pad_probe"},"eq":1},
+            {"call_macro":"pad send 12","params":{"cmd":1,"kind":4,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_probe","var":"lat"},"lon":{"location":"pad_probe","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}},
+            {"if": {"var":["L:HMC_PAD12_DONE","number"]}, "eq": {"var":["L:HMC_PAD12_SEQ","number"]},
+              "then": [
+                {"set":{"local":"pad_on"},"value":1},
+                {"set":{"local":"rstr_pad"},"value":{"floor":{"rand":[0,2]}}},
+                {"if": {"local":"rande_ok_stretcher_hospital"}, "ne": "OK",
+                  "then": [
+                    {"set":{"local":"rstr_pad"},"value":0}
+                ]}
+            ]},
+            {"call_macro":"pad send 12","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+        ]}
+    ]},
+    {"call_macro":"rande patient var","params":{"slot":1,"object":""}}
+  ],
+  "pad reset": [
+    {"set":{"local":"pad_on"},"value":0},
+    {"set":{"var":["L:HMC_PAD_CLEAR","number"]},"value":{"add":[{"var":["L:HMC_PAD_CLEAR","number"]},1]}},
+    {"set":{"local":"pad1_has"},"value":0},
+    {"set":{"local":"pad1_v1"},"value":0},
+    {"set":{"local":"pad1_v2"},"value":0},
+    {"set":{"local":"pad2_has"},"value":0},
+    {"set":{"local":"pad2_v1"},"value":0},
+    {"set":{"local":"pad2_v2"},"value":0},
+    {"set":{"local":"pad3_has"},"value":0},
+    {"set":{"local":"pad3_v1"},"value":0},
+    {"set":{"local":"pad3_v2"},"value":0},
+    {"set":{"local":"pad4_has"},"value":0},
+    {"set":{"local":"pad4_v1"},"value":0},
+    {"set":{"local":"pad4_v2"},"value":0},
+    {"set":{"local":"pad5_has"},"value":0},
+    {"set":{"local":"pad5_v1"},"value":0},
+    {"set":{"local":"pad5_v2"},"value":0},
+    {"set":{"local":"pad6_has"},"value":0},
+    {"set":{"local":"pad6_v1"},"value":0},
+    {"set":{"local":"pad6_v2"},"value":0},
+    {"set":{"local":"pad7_has"},"value":0},
+    {"set":{"local":"pad7_v1"},"value":0},
+    {"set":{"local":"pad7_v2"},"value":0},
+    {"set":{"local":"pad8_has"},"value":0},
+    {"set":{"local":"pad8_v1"},"value":0},
+    {"set":{"local":"pad8_v2"},"value":0},
+    {"set":{"local":"pad9_has"},"value":0},
+    {"set":{"local":"pad9_v1"},"value":0},
+    {"set":{"local":"pad9_v2"},"value":0},
+    {"set":{"local":"pad10_has"},"value":0},
+    {"set":{"local":"pad10_v1"},"value":0},
+    {"set":{"local":"pad10_v2"},"value":0},
+    {"set":{"local":"pad11_has"},"value":0},
+    {"set":{"local":"pad11_v1"},"value":0},
+    {"set":{"local":"pad11_v2"},"value":0},
+    {"set":{"local":"pad12_has"},"value":0},
+    {"set":{"local":"pad12_v1"},"value":0},
+    {"set":{"local":"pad12_v2"},"value":0}
+  ],
+  "pad send 1": [
+    {"set":{"var":["L:HMC_PAD1_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD1_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD1_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD1_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD1_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD1_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD1_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD1_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD1_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD1_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD1_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD1_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD1_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD1_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD1_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD1_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD1_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD1_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD1_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 2": [
+    {"set":{"var":["L:HMC_PAD2_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD2_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD2_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD2_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD2_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD2_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD2_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD2_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD2_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD2_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD2_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD2_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD2_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD2_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD2_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD2_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD2_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD2_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD2_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 3": [
+    {"set":{"var":["L:HMC_PAD3_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD3_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD3_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD3_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD3_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD3_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD3_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD3_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD3_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD3_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD3_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD3_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD3_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD3_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD3_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD3_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD3_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD3_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD3_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 4": [
+    {"set":{"var":["L:HMC_PAD4_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD4_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD4_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD4_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD4_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD4_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD4_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD4_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD4_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD4_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD4_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD4_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD4_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD4_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD4_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD4_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD4_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD4_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD4_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 5": [
+    {"set":{"var":["L:HMC_PAD5_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD5_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD5_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD5_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD5_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD5_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD5_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD5_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD5_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD5_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD5_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD5_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD5_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD5_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD5_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD5_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD5_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD5_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD5_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 6": [
+    {"set":{"var":["L:HMC_PAD6_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD6_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD6_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD6_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD6_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD6_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD6_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD6_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD6_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD6_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD6_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD6_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD6_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD6_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD6_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD6_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD6_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD6_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD6_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 7": [
+    {"set":{"var":["L:HMC_PAD7_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD7_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD7_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD7_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD7_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD7_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD7_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD7_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD7_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD7_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD7_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD7_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD7_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD7_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD7_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD7_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD7_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD7_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD7_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 8": [
+    {"set":{"var":["L:HMC_PAD8_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD8_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD8_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD8_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD8_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD8_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD8_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD8_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD8_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD8_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD8_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD8_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD8_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD8_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD8_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD8_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD8_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD8_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD8_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 9": [
+    {"set":{"var":["L:HMC_PAD9_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD9_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD9_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD9_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD9_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD9_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD9_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD9_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD9_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD9_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD9_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD9_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD9_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD9_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD9_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD9_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD9_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD9_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD9_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 10": [
+    {"set":{"var":["L:HMC_PAD10_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD10_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD10_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD10_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD10_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD10_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD10_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD10_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD10_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD10_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD10_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD10_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD10_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD10_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD10_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD10_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD10_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD10_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD10_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 11": [
+    {"set":{"var":["L:HMC_PAD11_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD11_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD11_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD11_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD11_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD11_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD11_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD11_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD11_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD11_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD11_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD11_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD11_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD11_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD11_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD11_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD11_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD11_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD11_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ],
+  "pad send 12": [
+    {"set":{"var":["L:HMC_PAD12_CMD","number"]},"value":{"param":"cmd"}},
+    {"set":{"var":["L:HMC_PAD12_KIND","number"]},"value":{"param":"kind"}},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":2},
+        {"require":{"local":"rstr_pad"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_PAD12_KIND","number"]},"value":5}
+    ]},
+    {"set":{"var":["L:HMC_PAD12_REF","number"]},"value":{"param":"ref"}},
+    {"set":{"var":["L:HMC_PAD12_BRG","number"]},"value":{"param":"brg"}},
+    {"set":{"var":["L:HMC_PAD12_DIST","number"]},"value":{"param":"dist"}},
+    {"set":{"var":["L:HMC_PAD12_LAT","number"]},"value":{"param":"lat"}},
+    {"set":{"var":["L:HMC_PAD12_LON","number"]},"value":{"param":"lon"}},
+    {"set":{"var":["L:HMC_PAD12_FLAT","number"]},"value":{"param":"flat"}},
+    {"set":{"var":["L:HMC_PAD12_FLON","number"]},"value":{"param":"flon"}},
+    {"set":{"var":["L:HMC_PAD12_HDG","number"]},"value":{"param":"hdg"}},
+    {"set":{"var":["L:HMC_PAD12_SPD","number"]},"value":{"param":"spd"}},
+    {"set":{"var":["L:HMC_PAD12_VAR1","number"]},"value":{"param":"v1"}},
+    {"set":{"var":["L:HMC_PAD12_VAR2","number"]},"value":{"param":"v2"}},
+    {"set":{"var":["L:HMC_PAD12_END","number"]},"value":{"param":"end"}},
+    {"set":{"param":"seq"},"value":{"add":[{"var":["L:HMC_PAD12_SEQ","number"]},1]}},
+    {"set":{"var":["L:HMC_PAD12_SEQ","number"]},"value":{"param":"seq"}},
+    {"set":{"param":"waited"},"value":0},
+    {"while": {"param":"waited"}, "lt": {"param":"wait"},
+      "do": [
+        {"sleep":0.25},
+        {"set":{"param":"waited"},"value":{"add":[{"param":"waited"},0.25]}},
+        {"if": {"var":["L:HMC_PAD12_DONE","number"]}, "eq": {"param":"seq"},
+          "then": [
+            {"return":0}
+        ]},
+        {"if": {"var":["L:HMC_PAD12_ACK","number"]}, "eq": {"subtract":[0,{"param":"seq"}]},
+          "then": [
+            {"return":0}
+        ]}
+    ]}
+  ]
+}

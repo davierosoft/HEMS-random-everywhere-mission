@@ -6,11 +6,13 @@
 // this proves command order, branching and ownership only; the simulator test stays pending.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { unpad } = require('./unpad');
+const loadSource = (...text) => unpad(JSON.parse(...text));
 const path = require('node:path');
 
 const macroDirectory = path.join(__dirname, '..', 'mission-src', 'macros');
 const macros = {};
-for (const file of fs.readdirSync(macroDirectory).filter((name) => name.endsWith('.json'))) Object.assign(macros, JSON.parse(fs.readFileSync(path.join(macroDirectory, file), 'utf8')));
+for (const file of fs.readdirSync(macroDirectory).filter((name) => name.endsWith('.json'))) Object.assign(macros, loadSource(fs.readFileSync(path.join(macroDirectory, file), 'utf8')));
 const text = (name) => JSON.stringify(macros[name]);
 const collect = (value, predicate, found = []) => {
   if (Array.isArray(value)) value.forEach((item) => collect(item, predicate, found));

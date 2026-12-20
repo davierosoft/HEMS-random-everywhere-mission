@@ -149,7 +149,7 @@ class Machine {
   }
   call(name, params = {}) {
     const stubs = ['ground crew runtime trace', 'sync medical patient display', 'consciousness'];
-    if (stubs.includes(name) || /^update patient\d physiology$/.test(name)) return null;
+    if (stubs.includes(name) || /^update patient\d physiology$/.test(name) || /^med props /.test(name)) return null;
     assert.ok(macros[name], `macro ${name} exists`);
     try { this.run(macros[name], { ...params }); } catch (e) { if (e instanceof Returned) return e.value; throw e; }
     return null;

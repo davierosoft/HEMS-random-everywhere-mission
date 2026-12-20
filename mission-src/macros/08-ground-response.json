@@ -17,7 +17,23 @@
             {"zone":{"location":{"bearing2":180,"dist":3,"object":"ambulance1"}}}
         ]},
         {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher7","obj_title":"Airbus H145 Medic Stretcher"}},
-        {"create_object":{"name":"ambustretcher7","title":"Airbus H145 Medic Stretcher","location":"ambustretcher7_rear_exit"}},
+        {"if": {"local":"rstr_mission"}, "eq": null,
+          "then": [
+            {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+        ]},
+        {"set":{"local":"rstr_ambustretcher7"},"value":{"local":"rstr_mission"}},
+        {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+          "then": [
+            {"set":{"local":"rstr_ambustretcher7"},"value":0}
+        ]},
+        {"if": {"local":"rstr_ambustretcher7"}, "eq": 1,
+          "then": [
+            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+            {"create_object":{"name":"ambustretcher7","title":{"local":"crew_stretcher_title"},"location":"ambustretcher7_rear_exit","fallback_title":"Airbus H145 Medic Stretcher"}}
+          ],"else": [
+            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+            {"create_object":{"name":"ambustretcher7","title":{"local":"crew_stretcher_title"},"location":"ambustretcher7_rear_exit","fallback_title":"Airbus H145 Medic Stretcher"}}
+        ]},
         {"call_macro":"create trace end","params":{"obj_name":"ambustretcher7"}},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher7","target":"prepare ambulance stretcher for HEMS loading","state":"created"}},
         {"set":{"local":"HEMS_LOADING_STRETCHER_CREATED"},"value":"yes"},
@@ -37,6 +53,10 @@
             {"destroy_object":"injured_human"}
         ]},
         {"set":{"object":"ambustretcher7","var":"VAR 2"},"value":3},
+        {"if": {"local":"rstr_ambustretcher7"}, "eq": 1,
+          "then": [
+            {"call_macro":"rande patient var","params":{"slot":1,"object":"ambustretcher7"}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher7","target":"prepare ambulance stretcher for HEMS loading","state":"drive_start"}},
         {"drive_object":{"name":"ambustretcher7","to":[{"closest":[{"bearing2":0,"dist":2,"object":"hoist_crew"},{"bearing2":90,"dist":2,"object":"hoist_crew"}],"to":"ambustretcher7"}],"VAR1":1,"speed":5}},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher7","target":"prepare ambulance stretcher for HEMS loading","state":"drive_done"}},
@@ -77,7 +97,10 @@
   ],
   "rescue vehicles": [
     {"set":{"var":["L:LOAD","number"]},"value":91},
-    {"set_message":{"text":"Cabin preparation, 91% completed... please wait, it can take a while"}},
+    {"if": {"var":["L:HMC_LOAD_QUIET","number"]}, "ne": 1,
+      "then": [
+        {"set_message":{"text":"Cabin preparation, 91% completed... please wait, it can take a while"}}
+    ]},
     {"if": {"var":["L:RELOADSAVED","number"]}, "eq": 1,
       "then": [
         {"set":{"local":"FIREENGINE_AVAIL"},"value":{"local":"TEMPFIREENGINE_AVAIL"}},
@@ -103,7 +126,10 @@
         ]},
         {"sleep":0.5},
         {"set":{"var":["L:LOAD","number"]},"value":93},
-        {"set_message":{"text":"Cabin preparation, 93% completed... please wait, it can take a while"}},
+        {"if": {"var":["L:HMC_LOAD_QUIET","number"]}, "ne": 1,
+          "then": [
+            {"set_message":{"text":"Cabin preparation, 93% completed... please wait, it can take a while"}}
+        ]},
         {"call_macro":"Firetruck1"},
         {"if": {"local":"ambu_allowed"}, "eq": "yes",
           "then": [
@@ -120,7 +146,10 @@
         ]},
         {"sleep":0.5},
         {"set":{"var":["L:LOAD","number"]},"value":95},
-        {"set_message":{"text":"Cabin preparation, 95% completed... please wait, it can take a while"}},
+        {"if": {"var":["L:HMC_LOAD_QUIET","number"]}, "ne": 1,
+          "then": [
+            {"set_message":{"text":"Cabin preparation, 95% completed... please wait, it can take a while"}}
+        ]},
         {"call_macro":"Ambulance1"},
         {"if": {"local":"poli_allowed"}, "eq": "yes",
           "then": [
@@ -136,7 +165,10 @@
             {"set":{"local":"POLICE_AVAIL"},"value":1}
         ]},
         {"set":{"var":["L:LOAD","number"]},"value":96},
-        {"set_message":{"text":"Cabin preparation, 96% completed... please wait, it can take a while"}},
+        {"if": {"var":["L:HMC_LOAD_QUIET","number"]}, "ne": 1,
+          "then": [
+            {"set_message":{"text":"Cabin preparation, 96% completed... please wait, it can take a while"}}
+        ]},
         {"sleep":0.5},
         {"call_macro":"Police1"}
       ],"else": [
@@ -294,7 +326,7 @@
       "then": [
         {"set":{"local":"ambulance_previsit_forced"},"value":1}
     ]},
-    {"if": {"has_object":"VFXA"}, "eq": 1,
+    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
       "then": [
         {"set":{"local":"ambulance_previsit_forced"},"value":1},
         {"if": {"local":"ambulance_shelter_need"}, "eq": "none",
@@ -564,8 +596,18 @@
     {"#comment":"A crew member goes to the sheltered patient (crew move, sheltered branch). The direct line from where the visitor is could cross the ambulance, so the first waypoint is the closest of three points around it: its right side (bearing2 90, 5 m), its left side (bearing2 270, 5 m) or behind it (bearing2 180, 10 m); then the waypoint behind the rear doors (bearing2 180, 6 m). Then the normal side movement of crew move follows: the anchor lies perpendicular to the ambulance axis (the shelter drive ends with a leg toward the right side), so its bearing2 90 side is the rear doors: 3 m from the patient is the doorway, then 0.3 m (1 m for the ambulance medic) inside next to the patient. The assistant (side 270, the pilot of a 3 crew helicopter) would go to the cab side of the patient: it stops outside the rear doors instead (bearing2 180, 3.5 m) and faces the ambulance. Returns 1 (go on with the side movement) or 2 (finished here)."},
     {"if": {"param":"actor"}, "eq": "ambumedic7",
       "then": [
-        {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":90,"dist":5,"object":"ambulance1"},{"bearing2":270,"dist":5,"object":"ambulance1"},{"bearing2":180,"dist":10,"object":"ambulance1"}],"to":"ambumedic7"},{"bearing2":180,"dist":6,"object":"ambulance1"}],"VAR1":1,"speed":5}},
-        {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+        {"if": {"local":"ambu_bag7"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":90,"dist":5,"object":"ambulance1"},{"bearing2":270,"dist":5,"object":"ambulance1"},{"bearing2":180,"dist":10,"object":"ambulance1"}],"to":"ambumedic7"},{"bearing2":180,"dist":6,"object":"ambulance1"}],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":90,"dist":5,"object":"ambulance1"},{"bearing2":270,"dist":5,"object":"ambulance1"},{"bearing2":180,"dist":10,"object":"ambulance1"}],"to":"ambumedic7"},{"bearing2":180,"dist":6,"object":"ambulance1"}],"VAR1":1,"speed":5}}
+        ]},
+        {"if": {"local":"ambu_bag7"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"if": {"param":"actor"}, "eq": "hoist_crew",
       "then": [
@@ -595,8 +637,18 @@
       "then": [
         {"if": {"param":"actor"}, "eq": "ambumedic7",
           "then": [
-            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":3.5,"object":"ambulance1"}],"VAR1":1,"speed":5}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":3.5,"object":"ambulance1"}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":3.5,"object":"ambulance1"}],"VAR1":1,"speed":5}}
+            ]},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]}
         ]},
         {"if": {"param":"actor"}, "eq": "hoist_crew",
           "then": [
@@ -725,6 +777,10 @@
         {"set":{"object":"injured_human","var":"VAR 1"},"value":-1},
         {"set":{"object":"ambustretcher7","var":"VAR 1"},"value":0},
         {"set":{"object":"ambustretcher7","var":"VAR 2"},"value":3},
+        {"if": {"local":"rstr_ambustretcher7"}, "eq": 1,
+          "then": [
+            {"call_macro":"rande patient var","params":{"slot":1,"object":"ambustretcher7"}}
+        ]},
         {"set":{"object":"ambulance1","var":"VAR 2"},"value":1},
         {"call_macro":"ambulance shelter log","params":{"step":"patient_on_stretcher","detail":"anchor hidden"}},
         {"call_macro":"multipatient registry ambulance scene point","params":{"vehicle":1,"target":"ambustretcher7"}},
@@ -827,7 +883,7 @@
     {"move_object":"policeman","to":{"bearing2":270,"dist":1.5,"heading":100,"object":"police"}},
     {"sleep":[2,5]},
     {"drive_object":{"name":"policeman","to":["POLMAN1"],"VAR1":1,"speed":5}},
-    {"set":{"object":"policeman","var":"VAR 1"},"value":0},
+    {"call_macro":"responder pose","params":{"obj":"policeman","pose":3,"kind":"police"}},
     {"point_object":"policeman","to":"accident_location"},
     {"if": {"has_object":"civilian1"}, "eq": 1,
       "then": [
@@ -836,8 +892,22 @@
     ]}
   ],
   "ambu_5_route_and_start_travel_to_hospital": [
-    {"wait_for":{"has_object":"ambumedic"},"eq":0},
-    {"wait_for":{"has_object":"ambustretcher"},"eq":0},
+    {"wait_for": {
+        "if": {"local":"pad_on"},
+        "eq": 1,
+        "then": {"local":"pad1_has"},
+        "else": {"has_object":"ambumedic"}
+      },
+      "eq": 0
+    },
+    {"wait_for": {
+        "if": {"local":"pad_on"},
+        "eq": 1,
+        "then": {"local":"pad2_has"},
+        "else": {"has_object":"ambustretcher"}
+      },
+      "eq": 0
+    },
     {"call_macro":"drive ambulance5 safe","params":{"to":[{"bearing":0,"dist":70}],"fallback":{"bearing":0,"dist":70},"speed":{"param":"departure_speed"},"var1":1,"timeout":420}},
     {"if": {"var":["L:BACK_TO_HOSPITAL","number"]}, "eq": 1,
       "then": [
@@ -2302,6 +2372,252 @@
         ]}}
     ]}
   ],
+  "companion fire request": [
+    {"#comment":"User request of 2026-12-06 (COMPANION INTEGRATION). FIREENG_MODE 2: the Companion chooses where fire engine \"engine\" parks. The mission keeps its own object (map marker, crew logic) and drives it; only the stop place changes. The mission publishes the scene (L:HMC_FIRE_LAT/LON accident, L:HMC_FIRE_ILAT/ILON injured, L:HMC_FIRE_DIST the stop distance of the scene, L:HMC_FIRE_N 1 or 2), a new number in L:HMC_FIRE_SEQ and L:HMC_FIRE_STATE 1. The Companion answers with L:HMC_FIRE_PLAT/PLON (parking place) and then L:HMC_FIRE_ACK with the number (taken) or its negative (it cannot). With no answer in 8 seconds or a refusal the mission keeps its own stop place and STATE goes back to 0. Runtime PENDING; contract in docs/architecture/COMPANION_FIRE_PUBLIC.md."},
+    {"if": {"param":"engine"}, "eq": 2,
+      "then": [
+        {"set":{"local":"fire2_companion_place"},"value":"no"}
+      ],"else": [
+        {"set":{"local":"fire1_companion_place"},"value":"no"}
+    ]},
+    {"if": {"has_location":"accident_location"}, "eq": 1,
+      "then": [
+        {"create_location": "fire_req_scene",
+          "zones": [
+            {"zone":{"location":{"bearing2":0,"dist":0,"object":"accident_location"}}}
+        ]},
+        {"if": {"has_object":"injured_human"}, "eq": 1,
+          "then": [
+            {"create_location": "fire_req_injured",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"injured_human"}}}
+            ]}
+          ],"else": [
+            {"create_location": "fire_req_injured",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"accident_location"}}}
+            ]}
+        ]},
+        {"wait_for":{"has_location":"fire_req_injured"},"eq":1},
+        {"set":{"local":"fire_req_seq"},"value":{"add":[{"var":["L:HMC_FIRE_SEQ","number"]},1]}},
+        {"set":{"var":["L:HMC_FIRE_LAT","number"]},"value":{"location":"fire_req_scene","var":"lat"}},
+        {"set":{"var":["L:HMC_FIRE_LON","number"]},"value":{"location":"fire_req_scene","var":"lon"}},
+        {"if": {"param":"engine"}, "eq": 2,
+          "then": [
+            {"create_location": "fire_req_truck",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"firetruck2"}}}
+            ]}
+          ],"else": [
+            {"create_location": "fire_req_truck",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"firetruck1"}}}
+            ]}
+        ]},
+        {"wait_for":{"has_location":"fire_req_truck"},"eq":1},
+        {"set":{"var":["L:HMC_FIRE_TLAT","number"]},"value":{"location":"fire_req_truck","var":"lat"}},
+        {"set":{"var":["L:HMC_FIRE_TLON","number"]},"value":{"location":"fire_req_truck","var":"lon"}},
+        {"set":{"local":"fire_req_tele_state"},"value":"none"},
+        {"if": {
+          "and": [
+            {"require":{"var":["L:HMC_FIRE_TLAT","number"]},"gt":-1},
+            {"require":{"var":["L:HMC_FIRE_TLAT","number"]},"lt":1},
+            {"require":{"var":["L:HMC_FIRE_TLON","number"]},"gt":-1},
+            {"require":{"var":["L:HMC_FIRE_TLON","number"]},"lt":1}
+          ]}, "eq": 1,
+          "then": [
+            {"#comment":"User request of 2026-12-07. The truck was spawned at 0,0 (seen at times, cause never found). Ask the Companion to teleport it to the fire station (else the scene) and wait for the answer, at most 8 s. L:HMC_FIRE_TELE = request number, TELE_LAT/TELE_LON = target, Companion answers L:HMC_FIRE_TELE_ACK = number (done) or its negative (cannot). Then TLAT/TLON are read again. No answer: trace only, the request goes on as before."},
+            {"if": {"has_location":"fire_station"}, "eq": 1,
+              "then": [
+                {"set":{"var":["L:HMC_FIRE_TELE_LAT","number"]},"value":{"location":"fire_station","var":"lat"}},
+                {"set":{"var":["L:HMC_FIRE_TELE_LON","number"]},"value":{"location":"fire_station","var":"lon"}}
+              ],"else": [
+                {"set":{"var":["L:HMC_FIRE_TELE_LAT","number"]},"value":{"location":"fire_req_scene","var":"lat"}},
+                {"set":{"var":["L:HMC_FIRE_TELE_LON","number"]},"value":{"location":"fire_req_scene","var":"lon"}}
+            ]},
+            {"set":{"var":["L:HMC_FIRE_N","number"]},"value":{"param":"engine"}},
+            {"set":{"local":"fire_req_tele_seq"},"value":{"add":[{"var":["L:HMC_FIRE_TELE","number"]},1]}},
+            {"set":{"var":["L:HMC_FIRE_TELE","number"]},"value":{"local":"fire_req_tele_seq"}},
+            {"set":{"local":"fire_req_tele_wait"},"value":0},
+            {"while": {
+              "and": [
+                {"require":{"var":["L:HMC_FIRE_TELE_ACK","number"]},"ne":{"local":"fire_req_tele_seq"}},
+                {"require":{"var":["L:HMC_FIRE_TELE_ACK","number"]},"ne":{"subtract":[0,{"local":"fire_req_tele_seq"}]}},
+                {"require":{"local":"fire_req_tele_wait"},"lt":8}
+              ]}, "eq": 1,
+              "do": [
+                {"sleep":1},
+                {"set":{"local":"fire_req_tele_wait"},"value":{"add":[{"local":"fire_req_tele_wait"},1]}}
+            ]},
+            {"if": {"var":["L:HMC_FIRE_TELE_ACK","number"]}, "eq": {"local":"fire_req_tele_seq"},
+              "then": [
+                {"set":{"local":"fire_req_tele_state"},"value":"done"},
+                {"sleep":1},
+                {"if": {"param":"engine"}, "eq": 2,
+                  "then": [
+                    {"create_location": "fire_req_truck",
+                      "zones": [
+                        {"zone":{"location":{"bearing2":0,"dist":0,"object":"firetruck2"}}}
+                    ]}
+                  ],"else": [
+                    {"create_location": "fire_req_truck",
+                      "zones": [
+                        {"zone":{"location":{"bearing2":0,"dist":0,"object":"firetruck1"}}}
+                    ]}
+                ]},
+                {"wait_for":{"has_location":"fire_req_truck"},"eq":1},
+                {"set":{"var":["L:HMC_FIRE_TLAT","number"]},"value":{"location":"fire_req_truck","var":"lat"}},
+                {"set":{"var":["L:HMC_FIRE_TLON","number"]},"value":{"location":"fire_req_truck","var":"lon"}}
+              ],"else": [
+                {"set":{"local":"fire_req_tele_state"},"value":"failed"},
+                {"#comment":"Companion could not or did not answer: the mission moves the truck itself (fire station, else beside the scene) and reads the position again."},
+                {"if": {"param":"engine"}, "eq": 2,
+                  "then": [
+                    {"if": {"has_location":"fire_station"}, "eq": 1,
+                      "then": [
+                        {"move_object":"firetruck2","to":{"bearing":90,"dist":20,"heading":{"rand":[10,30]},"object":"fire_station"}}
+                      ],"else": [
+                        {"move_object":"firetruck2","to":{"bearing":90,"dist":30,"heading":0,"object":"accident_location"}}
+                    ]},
+                    {"sleep":1},
+                    {"create_location": "fire_req_truck",
+                      "zones": [
+                        {"zone":{"location":{"bearing2":0,"dist":0,"object":"firetruck2"}}}
+                    ]}
+                  ],"else": [
+                    {"if": {"has_location":"fire_station"}, "eq": 1,
+                      "then": [
+                        {"move_object":"firetruck1","to":{"bearing":0,"dist":1,"heading":{"rand":[10,30]},"object":"fire_station"}}
+                      ],"else": [
+                        {"move_object":"firetruck1","to":{"bearing":255,"dist":20,"heading":10,"object":"accident_location"}}
+                    ]},
+                    {"sleep":1},
+                    {"create_location": "fire_req_truck",
+                      "zones": [
+                        {"zone":{"location":{"bearing2":0,"dist":0,"object":"firetruck1"}}}
+                    ]}
+                ]},
+                {"wait_for":{"has_location":"fire_req_truck"},"eq":1},
+                {"set":{"var":["L:HMC_FIRE_TLAT","number"]},"value":{"location":"fire_req_truck","var":"lat"}},
+                {"set":{"var":["L:HMC_FIRE_TLON","number"]},"value":{"location":"fire_req_truck","var":"lon"}}
+            ]},
+            {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck","target":"companion fire request","state":"zero_position_teleport {local:fire_req_tele_state} wait={local:fire_req_tele_wait}"}}
+        ]},
+        {"set":{"var":["L:HMC_FIRE_ILAT","number"]},"value":{"location":"fire_req_injured","var":"lat"}},
+        {"set":{"var":["L:HMC_FIRE_ILON","number"]},"value":{"location":"fire_req_injured","var":"lon"}},
+        {"if": {"param":"engine"}, "eq": 2,
+          "then": [
+            {"set":{"var":["L:HMC_FIRE_DIST","number"]},"value":{"local":"fire2stopdistance"}}
+          ],"else": [
+            {"set":{"var":["L:HMC_FIRE_DIST","number"]},"value":{"local":"fire1stopdistance"}}
+        ]},
+        {"set":{"var":["L:HMC_FIRE_N","number"]},"value":{"param":"engine"}},
+        {"if": {"param":"engine"}, "eq": 2,
+          "then": [
+            {"set":{"local":"fire2_req_seq"},"value":{"local":"fire_req_seq"}}
+          ],"else": [
+            {"set":{"local":"fire1_req_seq"},"value":{"local":"fire_req_seq"}}
+        ]},
+        {"set":{"var":["L:HMC_FIRE_SEQ","number"]},"value":{"local":"fire_req_seq"}},
+        {"set":{"var":["L:HMC_FIRE_STATE","number"]},"value":1},
+        {"set":{"local":"fire_req_wait"},"value":0},
+        {"while": {
+          "and": [
+            {"require":{"var":["L:HMC_FIRE_ACK","number"]},"ne":{"local":"fire_req_seq"}},
+            {"require":{"var":["L:HMC_FIRE_ACK","number"]},"ne":{"subtract":[0,{"local":"fire_req_seq"}]}},
+            {"require":{"local":"fire_req_wait"},"lt":8}
+          ]}, "eq": 1,
+          "do": [
+            {"sleep":1},
+            {"set":{"local":"fire_req_wait"},"value":{"add":[{"local":"fire_req_wait"},1]}}
+        ]},
+        {"if": {"var":["L:HMC_FIRE_ACK","number"]}, "eq": {"local":"fire_req_seq"},
+          "then": [
+            {"set":{"local":"fire_req_lat"},"value":{"var":["L:HMC_FIRE_PLAT","number"]}},
+            {"set":{"local":"fire_req_lon"},"value":{"var":["L:HMC_FIRE_PLON","number"]}},
+            {"if": {"param":"engine"}, "eq": 2,
+              "then": [
+                {"create_location": "fire_truck2_scene_access",
+                  "zones": [
+                    {"zone":{"location":{"resolve_location":{"create_array":[{"local":"fire_req_lat"},{"local":"fire_req_lon"}]}}}}
+                ]},
+                {"wait_for":{"has_location":"fire_truck2_scene_access"},"eq":1},
+                {"set":{"local":"fire2stopdistance"},"value":3},
+                {"set":{"local":"fire2_companion_place"},"value":"yes"}
+              ],"else": [
+                {"create_location": "fire_truck_scene_access",
+                  "zones": [
+                    {"zone":{"location":{"resolve_location":{"create_array":[{"local":"fire_req_lat"},{"local":"fire_req_lon"}]}}}}
+                ]},
+                {"wait_for":{"has_location":"fire_truck_scene_access"},"eq":1},
+                {"set":{"local":"fire1stopdistance"},"value":3},
+                {"set":{"local":"fire1_companion_place"},"value":"yes"}
+            ]}
+          ],"else": [
+            {"set":{"var":["L:HMC_FIRE_STATE","number"]},"value":0}
+        ]}
+    ]}
+  ],
+  "companion fire handoff": [
+    {"#comment":"User request of 2026-12-06 (second round). Hand the parked truck over to the Companion: the truck is already released (WP INDEX 0, VELOCITY Z 0 by the stop of park_firetruck). The mission writes L:HMC_FIRE_CTRL = request number and WAITS FOR THE COMPANION CONFIRMATION in L:HMC_FIRE_CTRL_ACK (= the same number, at most 5 s): without it the mission keeps the control (fireN_companion_drives stays no and park_firetruck makes its own jogs). With the confirmation the mission writes nothing to the truck until L:HMC_FIRE_DONE = the number (parked and clear, at most 60 s), then CTRL goes back to 0. fireN_handoff_result: done, timeout, noack. FIREENGINE_AVAIL and L:VARFIREAVAIL are NOT touched here: park_firetruck sets them after the handoff as for a mission drive, so the rescuetrack messages and the multiplayer value do not change. Companion driven or not, the truck is measured afterwards by fire final distance check. Runtime PENDING."},
+    {"if": {"param":"engine"}, "eq": 2,
+      "then": [
+        {"set":{"local":"fire_ctrl_seq"},"value":{"local":"fire2_req_seq"}},
+        {"set":{"local":"fire2_companion_drives"},"value":"no"},
+        {"set":{"local":"fire2_handoff_result"},"value":"noack"}
+      ],"else": [
+        {"set":{"local":"fire_ctrl_seq"},"value":{"local":"fire1_req_seq"}},
+        {"set":{"local":"fire1_companion_drives"},"value":"no"},
+        {"set":{"local":"fire1_handoff_result"},"value":"noack"}
+    ]},
+    {"set":{"var":["L:HMC_FIRE_CTRL","number"]},"value":{"local":"fire_ctrl_seq"}},
+    {"set":{"local":"fire_ctrl_wait"},"value":0},
+    {"while": {
+      "and": [
+        {"require":{"var":["L:HMC_FIRE_CTRL_ACK","number"]},"ne":{"local":"fire_ctrl_seq"}},
+        {"require":{"local":"fire_ctrl_wait"},"lt":5}
+      ]}, "eq": 1,
+      "do": [
+        {"sleep":0.5},
+        {"set":{"local":"fire_ctrl_wait"},"value":{"add":[{"local":"fire_ctrl_wait"},0.5]}}
+    ]},
+    {"if": {"var":["L:HMC_FIRE_CTRL_ACK","number"]}, "eq": {"local":"fire_ctrl_seq"},
+      "then": [
+        {"if": {"param":"engine"}, "eq": 2,
+          "then": [
+            {"set":{"local":"fire2_companion_drives"},"value":"yes"}
+          ],"else": [
+            {"set":{"local":"fire1_companion_drives"},"value":"yes"}
+        ]},
+        {"set":{"local":"fire_ctrl_wait"},"value":0},
+        {"while": {
+          "and": [
+            {"require":{"var":["L:HMC_FIRE_DONE","number"]},"ne":{"local":"fire_ctrl_seq"}},
+            {"require":{"local":"fire_ctrl_wait"},"lt":60}
+          ]}, "eq": 1,
+          "do": [
+            {"sleep":1},
+            {"set":{"local":"fire_ctrl_wait"},"value":{"add":[{"local":"fire_ctrl_wait"},1]}}
+        ]},
+        {"if": {"var":["L:HMC_FIRE_DONE","number"]}, "eq": {"local":"fire_ctrl_seq"},
+          "then": [
+            {"if": {"param":"engine"}, "eq": 2,
+              "then": [
+                {"set":{"local":"fire2_handoff_result"},"value":"done"}
+              ],"else": [
+                {"set":{"local":"fire1_handoff_result"},"value":"done"}
+            ]}
+          ],"else": [
+            {"if": {"param":"engine"}, "eq": 2,
+              "then": [
+                {"set":{"local":"fire2_handoff_result"},"value":"timeout"}
+              ],"else": [
+                {"set":{"local":"fire1_handoff_result"},"value":"timeout"}
+            ]}
+        ]}
+    ]},
+    {"set":{"var":["L:HMC_FIRE_CTRL","number"]},"value":0}
+  ],
   "park_firetruck1": [
     {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"called parked={local:fire1_parked} parking={local:fire1_parking}"}},
     {"if": {
@@ -2340,6 +2656,7 @@
         ]},
         {"or": [
           {"wait_for":{"location":"firetruck1","var":"distance:m","to":"fire_truck_scene_access"},"lte":{"local":"fire1stopdistance"}},
+          {"wait_for":{"object":"injured_human","var":"distance:m","to":"firetruck1"},"lte":{"local":"fire1stopdistance"}},
           {"wait_for":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0}
         ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"waitstop_done"}},
@@ -2353,12 +2670,22 @@
             {"return":0}
         ]},
         {"sleep":0.5},
-        {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"park_move_east_4"}},
-        {"drive_object":{"name":"firetruck1","to":[{"bearing2":90,"dist":4,"object":"firetruck1"}],"VAR1":1,"speed":5}},
-        {"set":{"object":"firetruck1","var":"VAR 1"},"value":1},
-        {"wait_for":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
-        {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"park_move_west_5"}},
-        {"drive_object":{"name":"firetruck1","to":[{"bearing2":270,"dist":6,"object":"firetruck1"}],"VAR1":1,"speed":5}},
+        {"set":{"local":"fire1_companion_drives"},"value":"no"},
+        {"if": {"local":"fire1_companion_place"}, "eq": "yes",
+          "then": [
+            {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"companion_handoff"}},
+            {"call_macro":"companion fire handoff","params":{"engine":1}}
+        ]},
+        {"if": {"local":"fire1_companion_drives"}, "ne": "yes",
+          "then": [
+            {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"park_move_east_4"}},
+            {"drive_object":{"name":"firetruck1","to":[{"bearing2":90,"dist":4,"object":"firetruck1"}],"VAR1":1,"speed":5}},
+            {"set":{"object":"firetruck1","var":"VAR 1"},"value":1},
+            {"wait_for":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
+            {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"park_firetruck1","state":"park_move_west_5"}},
+            {"drive_object":{"name":"firetruck1","to":[{"bearing2":270,"dist":6,"object":"firetruck1"}],"VAR1":1,"speed":5}}
+        ]},
+        {"call_macro":"fire final distance check","params":{"engine":1}},
         {"set":{"object":"firetruck1","var":"VAR 1"},"value":1},
         {"set":{"local":"FIREENGINE_AVAIL"},"value":1},
         {"set":{"var":["L:VARFIREAVAIL","number"]},"value":1},
@@ -2632,7 +2959,7 @@
             {"wait_for":{"local":"fire2_stop_active"},"ne":"yes"}
         ]},
         {"or": [
-          {"wait_for":{"location":"firetruck2","var":"distance:m","to":"fire_truck_scene_access"},"lt":55},
+          {"wait_for":{"location":"firetruck2","var":"distance:m","to":"fire_truck2_scene_access"},"lt":55},
           {"wait_for":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0}
         ]},
         {"if": {"object":"firetruck2","var":"VELOCITY Z"}, "gt": 10,
@@ -2640,7 +2967,7 @@
             {"set":{"object":"firetruck2","var":"VELOCITY Z"},"value":10}
         ]},
         {"or": [
-          {"wait_for":{"location":"firetruck2","var":"distance:m","to":"fire_truck_scene_access"},"lt":40},
+          {"wait_for":{"location":"firetruck2","var":"distance:m","to":"fire_truck2_scene_access"},"lt":40},
           {"wait_for":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0}
         ]},
         {"if": {"object":"firetruck2","var":"VELOCITY Z"}, "gt": 7,
@@ -2648,7 +2975,8 @@
             {"set":{"object":"firetruck2","var":"VELOCITY Z"},"value":7}
         ]},
         {"or": [
-          {"wait_for":{"location":"firetruck2","var":"distance:m","to":"fire_truck_scene_access"},"lte":{"local":"fire2stopdistance"}},
+          {"wait_for":{"location":"firetruck2","var":"distance:m","to":"fire_truck2_scene_access"},"lte":{"local":"fire2stopdistance"}},
+          {"wait_for":{"object":"injured_human","var":"distance:m","to":"firetruck2"},"lte":{"local":"fire2stopdistance"}},
           {"wait_for":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0}
         ]},
         {"set":{"object":"firetruck2","var":"WP INDEX"},"value":0},
@@ -2659,13 +2987,26 @@
             {"return":0}
         ]},
         {"wait_for":{"local":"fire1arrived"},"eq":"yes"},
-        {"drive_object":{"name":"firetruck2","to":[{"bearing2":180,"dist":12,"object":"firetruck1"}],"VAR1":1,"speed":5}},
+        {"set":{"local":"fire2_companion_drives"},"value":"no"},
+        {"if": {"local":"fire2_companion_place"}, "eq": "yes",
+          "then": [
+            {"call_macro":"companion fire handoff","params":{"engine":2}}
+        ]},
+        {"if": {"local":"fire2_companion_drives"}, "ne": "yes",
+          "then": [
+            {"drive_object":{"name":"firetruck2","to":[{"bearing2":180,"dist":12,"object":"firetruck1"}],"VAR1":1,"speed":5}}
+        ]},
+        {"call_macro":"fire final distance check","params":{"engine":2}},
         {"set":{"object":"firetruck2","var":"VAR 1"},"value":1},
         {"set":{"local":"FIREENGINE_AVAIL"},"value":1},
         {"set":{"var":["L:VARFIREAVAIL","number"]},"value":1},
         {"set":{"local":"fire2_parked"},"value":"yes"},
         {"set":{"local":"fire2_parking"},"value":"no"},
         {"set":{"local":"fire2arrived"},"value":"yes"},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"companion fire crew request","params":{"engine":2}}
+        ]}},
         {"create_thread": {
           "commands": [
             {"call_macro":"scene spacing watch"}
@@ -2890,7 +3231,11 @@
         {"set":{"local":"rescue_parking_lock"},"value":0},
         {"set":{"local":"fire2_parked"},"value":"yes"},
         {"set":{"local":"fire2_parking"},"value":"no"},
-        {"set":{"local":"fire2arrived"},"value":"yes"}
+        {"set":{"local":"fire2arrived"},"value":"yes"},
+        {"create_thread": {
+          "commands": [
+            {"call_macro":"companion fire crew request","params":{"engine":2}}
+        ]}}
     ]}
   ],
   "park_closest_police": [
@@ -3176,31 +3521,34 @@
         {"if": {"local":"NATION"}, "lt": 2,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"fireman","obj_title":"Airbus H145 Fireman"}},
-            {"create_object":{"name":"fireman","title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck1"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck1"}],"to":"accident_location"}}},
+            {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
+            {"create_object":{"name":"fireman","title":{"param":"ct_title"},"location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck1"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck1"}],"to":"accident_location"},"fallback_title":"Airbus H145 Fireman"}},
             {"call_macro":"create trace end","params":{"obj_name":"fireman"}}
           ],"else": [
-            {"set":{"param":"ct_title"},"value":{"struct":{"static":"FiremanEU"},"index":{"floor":{"rand":[0,{"struct":{"static":"FiremanEU"},"path":"length"}]}}}},
+            {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
             {"call_macro":"create trace begin","params":{"obj_name":"fireman","obj_title":{"param":"ct_title"}}},
             {"create_object":{"name":"fireman","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck1"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck1"}],"to":"accident_location"}}},
             {"call_macro":"create trace end","params":{"obj_name":"fireman"}}
         ]},
-        {"set":{"object":"fireman","var":"VAR 1"},"value":0},
+        {"call_macro":"firefighter pose","params":{"obj":"fireman","idx":1}},
         {"point_object":"fireman","to":"accident_location"},
         {"set":{"object":"firetruck1","var":"VAR 2"},"value":0},
         {"if": {"local":"NATION"}, "lt": 2,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"fireman2","obj_title":"Airbus H145 Fireman"}},
-            {"create_object":{"name":"fireman2","title":"Airbus H145 Fireman","location":{"bearing2":0,"dist":2.5,"heading":270,"object":"fireman"}}},
+            {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
+            {"create_object":{"name":"fireman2","title":{"param":"ct_title"},"location":{"bearing2":0,"dist":2.5,"heading":270,"object":"fireman"},"fallback_title":"Airbus H145 Fireman"}},
             {"call_macro":"create trace end","params":{"obj_name":"fireman2"}}
           ],"else": [
-            {"set":{"param":"ct_title"},"value":{"struct":{"static":"FiremanEU"},"index":{"floor":{"rand":[0,{"struct":{"static":"FiremanEU"},"path":"length"}]}}}},
+            {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
             {"call_macro":"create trace begin","params":{"obj_name":"fireman2","obj_title":{"param":"ct_title"}}},
             {"create_object":{"name":"fireman2","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"bearing2":90,"dist":2.5,"heading":0,"object":"fireman"}}},
             {"call_macro":"create trace end","params":{"obj_name":"fireman2"}}
         ]},
-        {"set":{"object":"fireman2","var":"VAR 1"},"value":0},
+        {"call_macro":"firefighter pose","params":{"obj":"fireman2","idx":2}},
         {"point_object":"fireman2","to":"accident_location"},
-        {"call_macro":"fire scene worklight"}
+        {"call_macro":"fire scene worklight"},
+        {"call_macro":"companion fire crew request","params":{"engine":1}}
     ]}
   ],
   "deploy_police_crew": [
@@ -3212,7 +3560,8 @@
       "then": [
         {"set":{"object":"police","var":"VAR 2"},"value":1},
         {"call_macro":"create trace begin","params":{"obj_name":"policeman","obj_title":"Airbus H145 Policeman"}},
-        {"create_object":{"name":"policeman","title":"Airbus H145 Policeman","location":{"bearing2":270,"dist":2.5,"heading":270,"object":"police"}}},
+        {"set":{"param":"ct_title"},"value":{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}}},
+        {"create_object":{"name":"policeman","title":{"param":"ct_title"},"location":{"bearing2":270,"dist":2.5,"heading":270,"object":"police"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman"}},
         {"set":{"object":"policeman","var":"VAR 1"},"value":0}
     ]},
@@ -3224,7 +3573,8 @@
       "then": [
         {"set":{"object":"police","var":"VAR 2"},"value":1},
         {"call_macro":"create trace begin","params":{"obj_name":"policeman2","obj_title":"Airbus H145 Policeman"}},
-        {"create_object":{"name":"policeman2","title":"Airbus H145 Policeman","location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police"}}},
+        {"set":{"param":"ct_title"},"value":{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}}},
+        {"create_object":{"name":"policeman2","title":{"param":"ct_title"},"location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman2"}},
         {"set":{"object":"policeman2","var":"VAR 1"},"value":0}
     ]},
@@ -3380,6 +3730,7 @@
                 {"wait_for":{"param":"hasambuchoice"},"eq":true},
                 {"call_macro":"create trace begin","params":{"obj_name":"ambulance1","obj_title":{"local":"ambulance_title"}}},
                 {"create_object":{"name":"ambulance1","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
+                {"set":{"local":"ambu1_vehicle_title"},"value":{"local":"ambulance_title"}},
                 {"call_macro":"create trace end","params":{"obj_name":"ambulance1"}},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambulance1","target":"Ambulance1","state":"created"}},
                 {"set":{"object":"ambulance1","var":"VAR 1"},"value":1},
@@ -3803,6 +4154,7 @@
             ]},
             {"call_macro":"create trace begin","params":{"obj_name":"ambulance2","obj_title":{"local":"ambulance_title"}}},
             {"create_object":{"name":"ambulance2","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
+            {"set":{"local":"ambu2_vehicle_title"},"value":{"local":"ambulance_title"}},
             {"call_macro":"create trace end","params":{"obj_name":"ambulance2"}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambulance2","target":"Ambulance2","state":"created"}},
             {"set":{"object":"ambulance2","var":"VAR 1"},"value":1},
@@ -3996,7 +4348,13 @@
         {"wait_for":{"param":"hasambunamechoice"},"eq":true},
         {"if": {"local":"CLOSEST_AMBULANCE"}, "ne": 0,
           "then": [
-            {"set":{"local":"ambumessage"},"value":"Ambulance '{local:cambuname}', with no advanced paramedic on board, is not able to reach the accident site. In case of need, the crew will be ready at nearby location"},
+            {"call_macro":"ambulance medic presence"},
+            {"if": {"local":"AMBU_MEDIC_PRESENT"}, "eq": 1,
+              "then": [
+                {"set":{"local":"ambumessage"},"value":"Ambulance '{local:cambuname}', with a critical care paramedic on board, is not able to reach the accident site. In case of need, the crew will be ready at nearby location"}
+              ],"else": [
+                {"set":{"local":"ambumessage"},"value":"Ambulance '{local:cambuname}', with no advanced paramedic on board, is not able to reach the accident site. In case of need, the crew will be ready at nearby location"}
+            ]},
             {"set":{"local":"Dispatcher_text"},"value":"Ambulance (no advanced crew) cannot reach the site. Holding nearby."}
         ]},
         {"modify_array": {"local":"Dispatcher_Messages"},
@@ -4074,6 +4432,7 @@
     {"wait_for":{"param":"hasambuchoice"},"eq":true},
     {"call_macro":"create trace begin","params":{"obj_name":"ambulance1","obj_title":{"local":"ambulance_title"}}},
     {"create_object":{"name":"ambulance1","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
+    {"set":{"local":"ambu1_vehicle_title"},"value":{"local":"ambulance_title"}},
     {"call_macro":"create trace end","params":{"obj_name":"ambulance1"}},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambulance1","target":"Ambulance7","state":"created"}},
     {"set":{"object":"ambulance1","var":"VAR 1"},"value":1},
@@ -4196,6 +4555,7 @@
         {"wait_for":{"param":"hasambuchoice"},"eq":true},
         {"call_macro":"create trace begin","params":{"obj_name":"ambulance1","obj_title":{"local":"ambulance_title"}}},
         {"create_object":{"name":"ambulance1","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
+        {"set":{"local":"ambu1_vehicle_title"},"value":{"local":"ambulance_title"}},
         {"call_macro":"create trace end","params":{"obj_name":"ambulance1"}},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambulance1","target":"Ambulancet","state":"created"}},
         {"set":{"object":"ambulance1","var":"VAR 1"},"value":1}
@@ -4556,7 +4916,7 @@
                     ]},
                     {"sleep":2},
                     {"drive_object":{"name":"policeman","to":["POLMAN1"],"VAR1":1,"speed":5}},
-                    {"set":{"object":"policeman","var":"VAR 1"},"value":0},
+                    {"call_macro":"responder pose","params":{"obj":"policeman","pose":3,"kind":"police"}},
                     {"point_object":"policeman","to":"accident_location"},
                     {"call_macro":"consciousness","params":{"rescuesendstatus":"police","announce":1}},
                     {"if": {"has_object":"civilian1"}, "eq": 1,
@@ -4567,7 +4927,7 @@
                     {"wait_for":{"has_object":"policeman2"},"eq":1},
                     {"sleep":2},
                     {"drive_object":{"name":"policeman2","to":["POLMAN2"],"VAR1":1,"speed":5}},
-                    {"set":{"object":"policeman2","var":"VAR 1"},"value":0},
+                    {"call_macro":"responder pose","params":{"obj":"policeman2","pose":4,"kind":"police"}},
                     {"point_object":"policeman2","to":"accident_location"},
                     {"call_macro":"fence road","params":{"fence_rescue":"police"}}
                 ]}}
@@ -4893,7 +5253,8 @@
       "then": [
         {"set":{"object":"police","var":"VAR 2"},"value":1},
         {"call_macro":"create trace begin","params":{"obj_name":"policeman2","obj_title":"Airbus H145 Policeman"}},
-        {"create_object":{"name":"policeman2","title":"Airbus H145 Policeman","location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police"}}},
+        {"set":{"param":"ct_title"},"value":{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}}},
+        {"create_object":{"name":"policeman2","title":{"param":"ct_title"},"location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman2"}},
         {"set":{"object":"policeman2","var":"VAR 1"},"value":0},
         {"set":{"object":"police","var":"VAR 2"},"value":0},
@@ -5292,6 +5653,7 @@
                     {"if": {"local":"FIREENGINE_AVAIL"}, "eq": 1,
                       "then": [
                         {"set":{"local":"firemessage"},"value":"Fire engine '{local:firename}' crew arrived at location"},
+                        {"set":{"var":["L:HMC_VFX_EXT","number"]},"value":1},
                         {"set":{"local":"Dispatcher_text"},"value":"Fire service on scene."}
                     ]},
                     {"modify_array": {"local":"Dispatcher_Messages"},
@@ -5426,6 +5788,10 @@
                     ]},
                     {"sleep":[23,28]},
                     {"move_object":"firetruck1","to":{"bearing":0,"dist":1,"heading":{"rand":[10,30]},"object":"fire_station"}},
+                    {"if": {"global":"FIREENG_MODE"}, "eq": 2,
+                      "then": [
+                        {"call_macro":"companion fire request","params":{"engine":1}}
+                    ]},
                     {"create_location": "watchdog_firetruck1_scene_approach",
                       "zones": [
                         {"zone":{"location":{"bearing2":180,"dist":55,"object":"fire_truck_scene_access"}}}
@@ -5506,6 +5872,7 @@
                     {"call_macro":"deploy_firetruck1_crew"},
                     {"set":{"local":"Dispatcher_text"},"value":"Fire service on scene."},
                     {"set":{"local":"firemessage"},"value":"Fire engine '{local:firename}' crew arrived at location"},
+                    {"set":{"var":["L:HMC_VFX_EXT","number"]},"value":1},
                     {"modify_array": {"local":"Dispatcher_Messages"},
                       "prepend": {
                         "create_struct": {
@@ -5535,6 +5902,10 @@
                         {"move_object":"firetruck1","to":{"bearing":30,"dist":20,"heading":0,"object":"accident_location"}},
                         {"point_object":"firetruck1","to":"injured_human"}
                     ]},
+                    {"if": {"global":"FIREENG_MODE"}, "eq": 2,
+                      "then": [
+                        {"call_macro":"companion fire request","params":{"engine":1}}
+                    ]},
                     {"create_thread": {
                       "commands": [
                         {"wait_for":{"object":"firetruck1","var":"VELOCITY Z"},"ne":0},
@@ -5552,10 +5923,11 @@
                     {"if": {"local":"NATION"}, "lt": 2,
                       "then": [
                         {"call_macro":"create trace begin","params":{"obj_name":"fireman","obj_title":"Airbus H145 Fireman"}},
-                        {"create_object":{"name":"fireman","title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck1"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck1"}],"to":"accident_location"}}},
+                        {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
+                        {"create_object":{"name":"fireman","title":{"param":"ct_title"},"location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck1"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck1"}],"to":"accident_location"},"fallback_title":"Airbus H145 Fireman"}},
                         {"call_macro":"create trace end","params":{"obj_name":"fireman"}}
                       ],"else": [
-                        {"set":{"param":"ct_title"},"value":{"struct":{"static":"FiremanEU"},"index":{"floor":{"rand":[0,{"struct":{"static":"FiremanEU"},"path":"length"}]}}}},
+                        {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
                         {"call_macro":"create trace begin","params":{"obj_name":"fireman","obj_title":{"param":"ct_title"}}},
                         {"create_object":{"name":"fireman","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck1"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck1"}],"to":"accident_location"}}},
                         {"call_macro":"create trace end","params":{"obj_name":"fireman"}}
@@ -5566,10 +5938,11 @@
                     {"if": {"local":"NATION"}, "lt": 2,
                       "then": [
                         {"call_macro":"create trace begin","params":{"obj_name":"fireman2","obj_title":"Airbus H145 Fireman"}},
-                        {"create_object":{"name":"fireman2","title":"Airbus H145 Fireman","location":{"bearing2":0,"dist":2.5,"heading":270,"object":"fireman"}}},
+                        {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
+                        {"create_object":{"name":"fireman2","title":{"param":"ct_title"},"location":{"bearing2":0,"dist":2.5,"heading":270,"object":"fireman"},"fallback_title":"Airbus H145 Fireman"}},
                         {"call_macro":"create trace end","params":{"obj_name":"fireman2"}}
                       ],"else": [
-                        {"set":{"param":"ct_title"},"value":{"struct":{"static":"FiremanEU"},"index":{"floor":{"rand":[0,{"struct":{"static":"FiremanEU"},"path":"length"}]}}}},
+                        {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
                         {"call_macro":"create trace begin","params":{"obj_name":"fireman2","obj_title":{"param":"ct_title"}}},
                         {"create_object":{"name":"fireman2","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"bearing2":90,"dist":2.5,"heading":0,"object":"fireman"}}},
                         {"call_macro":"create trace end","params":{"obj_name":"fireman2"}}
@@ -5658,12 +6031,21 @@
     {"call_macro":"create trace end","params":{"obj_name":"firetruck2"}},
     {"set":{"object":"firetruck2","var":"VAR 1"},"value":1},
     {"set":{"object":"firetruck2","var":"VAR 2"},"value":2},
+    {"set":{"local":"fire2_companion_place"},"value":"no"},
+    {"create_location": "fire_truck2_scene_access",
+      "zones": [
+        {"zone":{"location":{"bearing2":0,"dist":0,"object":"fire_truck_scene_access"}}}
+    ]},
     {"if": {"local":"FIREENGINE_AVAIL"}, "eq": 2,
       "then": [
         {"create_thread": {
           "commands": [
             {"move_object":"firetruck2","to":{"bearing":90,"dist":20,"heading":{"rand":[10,30]},"object":"fire_station"}},
             {"sleep":10},
+            {"if": {"global":"FIREENG_MODE"}, "eq": 2,
+              "then": [
+                {"call_macro":"companion fire request","params":{"engine":2}}
+            ]},
             {"set":{"object":"firetruck2","var":"VAR 1"},"value":1},
             {"create_thread": {
               "commands": [
@@ -5673,7 +6055,7 @@
             {"#comment":"Arrival speed is controlled by park_firetruck2."},
             {"create_location": "watchdog_firetruck2_scene_approach",
               "zones": [
-                {"zone":{"location":{"bearing2":285,"dist":55,"object":"fire_truck_scene_access"}}}
+                {"zone":{"location":{"bearing2":285,"dist":55,"object":"fire_truck2_scene_access"}}}
             ]},
             {"create_thread": {
               "commands": [
@@ -5694,19 +6076,30 @@
             {"if": {"local":"NATION"}, "lt": 2,
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"fireman1","obj_title":"Airbus H145 Fireman"}},
-                {"create_object":{"name":"fireman1","title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
+                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
+                {"create_object":{"name":"fireman1","title":{"param":"ct_title"},"location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck2"}],"to":"accident_location"},"fallback_title":"Airbus H145 Fireman"}},
                 {"call_macro":"create trace end","params":{"obj_name":"fireman1"}},
                 {"call_macro":"create trace begin","params":{"obj_name":"fireman4","obj_title":"Airbus H145 Fireman"}},
-                {"create_object":{"name":"fireman4","title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":4,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":4,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
-                {"call_macro":"create trace end","params":{"obj_name":"fireman4"}}
+                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
+                {"create_object":{"name":"fireman4","title":{"param":"ct_title"},"location":{"closest":[{"bearing2":270,"dist":4,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":4,"heading":270,"object":"firetruck2"}],"to":"accident_location"},"fallback_title":"Airbus H145 Fireman"}},
+                {"call_macro":"create trace end","params":{"obj_name":"fireman4"}},
+                {"if": {"has_object":"firetruck2"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"firetruck2","var":"VAR 2"},"value":0}
+                ]}
               ],"else": [
                 {"call_macro":"create trace begin","params":{"obj_name":"fireman1","obj_title":"Airbus H145 FR Pompiers 2"}},
-                {"create_object":{"name":"fireman1","title":"Airbus H145 FR Pompiers 2","fallback_title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":4,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":4,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
+                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
+                {"create_object":{"name":"fireman1","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":4,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":4,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
                 {"call_macro":"create trace end","params":{"obj_name":"fireman1"}},
-                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FiremanEU"},"index":{"floor":{"rand":[0,{"struct":{"static":"FiremanEU"},"path":"length"}]}}}},
+                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}}},
                 {"call_macro":"create trace begin","params":{"obj_name":"fireman4","obj_title":{"param":"ct_title"}}},
                 {"create_object":{"name":"fireman4","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
-                {"call_macro":"create trace end","params":{"obj_name":"fireman4"}}
+                {"call_macro":"create trace end","params":{"obj_name":"fireman4"}},
+                {"if": {"has_object":"firetruck2"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"firetruck2","var":"VAR 2"},"value":0}
+                ]}
             ]},
             {"set":{"object":"fireman1","var":"VAR 1"},"value":0},
             {"point_object":"fireman1","to":"accident_location"},
@@ -5732,13 +6125,22 @@
             {"if": {"local":"NATION"}, "lt": 2,
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"fireman1","obj_title":"Airbus H145 Fireman"}},
-                {"create_object":{"name":"fireman1","title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
-                {"call_macro":"create trace end","params":{"obj_name":"fireman1"}}
+                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
+                {"create_object":{"name":"fireman1","title":{"param":"ct_title"},"location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck2"}],"to":"accident_location"},"fallback_title":"Airbus H145 Fireman"}},
+                {"call_macro":"create trace end","params":{"obj_name":"fireman1"}},
+                {"if": {"has_object":"firetruck2"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"firetruck2","var":"VAR 2"},"value":0}
+                ]}
               ],"else": [
-                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FiremanEU"},"index":{"floor":{"rand":[0,{"struct":{"static":"FiremanEU"},"path":"length"}]}}}},
+                {"set":{"param":"ct_title"},"value":{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}}},
                 {"call_macro":"create trace begin","params":{"obj_name":"fireman1","obj_title":{"param":"ct_title"}}},
                 {"create_object":{"name":"fireman1","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Fireman","location":{"closest":[{"bearing2":270,"dist":2.5,"heading":270,"object":"firetruck2"},{"bearing2":90,"dist":2.5,"heading":270,"object":"firetruck2"}],"to":"accident_location"}}},
-                {"call_macro":"create trace end","params":{"obj_name":"fireman1"}}
+                {"call_macro":"create trace end","params":{"obj_name":"fireman1"}},
+                {"if": {"has_object":"firetruck2"}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"firetruck2","var":"VAR 2"},"value":0}
+                ]}
             ]},
             {"set":{"object":"fireman1","var":"VAR 1"},"value":0},
             {"point_object":"fireman1","to":"accident_location"}
@@ -6026,6 +6428,13 @@
     {"set":{"local":"drive_watchdog_ambulance1_var1"},"value":{"param":"var1"}},
     {"set":{"local":"drive_watchdog_ambulance1_timeout"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance1_fallback"},"value":{"param":"fallback"}},
+    {"if": {"has_object":"ambulance1"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance1","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance1","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6095,6 +6504,13 @@
     {"set":{"local":"drive_watchdog_ambulance1_mult_fallback"},"value":{"param":"fallback"}},
     {"set":{"local":"drive_watchdog_ambulance1_mult_speed_multiplier"},"value":{"param":"speedMultiplier"}},
     {"set":{"local":"drive_watchdog_ambulance1_mult_hold_on_timeout"},"value":{"param":"hold_on_timeout"}},
+    {"if": {"has_object":"ambulance1"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance1","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance1","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6159,6 +6575,13 @@
     {"set":{"local":"drive_watchdog_ambulance2_var1"},"value":{"param":"var1"}},
     {"set":{"local":"drive_watchdog_ambulance2_timeout"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance2_fallback"},"value":{"param":"fallback"}},
+    {"if": {"has_object":"ambulance2"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance2","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance2","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6219,6 +6642,13 @@
     {"set":{"local":"drive_watchdog_ambulance2_mult_timeout"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance2_mult_fallback"},"value":{"param":"fallback"}},
     {"set":{"local":"drive_watchdog_ambulance2_mult_speed_multiplier"},"value":{"param":"speedMultiplier"}},
+    {"if": {"has_object":"ambulance2"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance2","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance2","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6273,6 +6703,13 @@
     {"set":{"local":"drive_watchdog_ambulance5_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_ambulance5_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance5_last_failure"},"value":null},
+    {"if": {"has_object":"ambulance5"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance5","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance5","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6321,6 +6758,13 @@
     {"set":{"local":"drive_watchdog_ambulance5_mult_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_ambulance5_mult_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance5_last_failure"},"value":null},
+    {"if": {"has_object":"ambulance5"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance5","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance5","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6369,6 +6813,13 @@
     {"set":{"local":"drive_watchdog_ambulance6_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_ambulance6_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance6_last_failure"},"value":null},
+    {"if": {"has_object":"ambulance6"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance6","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance6","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6417,6 +6868,13 @@
     {"set":{"local":"drive_watchdog_ambulance6_mult_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_ambulance6_mult_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ambulance6_last_failure"},"value":null},
+    {"if": {"has_object":"ambulance6"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ambulance6","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ambulance6","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6482,6 +6940,13 @@
         ]}
       }
     },
+    {"if": {"has_object":"police"}, "eq": 1,
+      "then": [
+        {"if": {"object":"police","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"police","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"set":{"param":"t0"},"value":{"var":["L:MISSION_TIME","number"]}},
@@ -6587,6 +7052,13 @@
         ]}
       }
     },
+    {"if": {"has_object":"police"}, "eq": 1,
+      "then": [
+        {"if": {"object":"police","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"police","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"set":{"param":"t0"},"value":{"var":["L:MISSION_TIME","number"]}},
@@ -6667,6 +7139,13 @@
     {"set":{"local":"drive_watchdog_police7_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_police7_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_police7_last_failure"},"value":null},
+    {"if": {"has_object":"police7"}, "eq": 1,
+      "then": [
+        {"if": {"object":"police7","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"police7","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6715,6 +7194,13 @@
     {"set":{"local":"drive_watchdog_police7_mult_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_police7_mult_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_police7_last_failure"},"value":null},
+    {"if": {"has_object":"police7"}, "eq": 1,
+      "then": [
+        {"if": {"object":"police7","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"police7","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6763,6 +7249,13 @@
     {"set":{"local":"drive_watchdog_firetruck1_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_firetruck1_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_firetruck1_last_failure"},"value":null},
+    {"if": {"has_object":"firetruck1"}, "eq": 1,
+      "then": [
+        {"if": {"object":"firetruck1","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"firetruck1","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6811,6 +7304,13 @@
     {"set":{"local":"drive_watchdog_firetruck1_mult_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_firetruck1_mult_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_firetruck1_last_failure"},"value":null},
+    {"if": {"has_object":"firetruck1"}, "eq": 1,
+      "then": [
+        {"if": {"object":"firetruck1","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"firetruck1","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6859,6 +7359,13 @@
     {"set":{"local":"drive_watchdog_firetruck2_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_firetruck2_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_firetruck2_last_failure"},"value":null},
+    {"if": {"has_object":"firetruck2"}, "eq": 1,
+      "then": [
+        {"if": {"object":"firetruck2","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"firetruck2","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6907,6 +7414,13 @@
     {"set":{"local":"drive_watchdog_firetruck2_mult_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_firetruck2_mult_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_firetruck2_last_failure"},"value":null},
+    {"if": {"has_object":"firetruck2"}, "eq": 1,
+      "then": [
+        {"if": {"object":"firetruck2","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"firetruck2","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -6955,6 +7469,13 @@
     {"set":{"local":"drive_watchdog_ftruck_t0"},"value":{"var":["L:MISSION_TIME","number"]}},
     {"set":{"local":"drive_watchdog_ftruck_tmo"},"value":{"param":"timeout"}},
     {"set":{"local":"drive_watchdog_ftruck_last_failure"},"value":null},
+    {"if": {"has_object":"ftruck"}, "eq": 1,
+      "then": [
+        {"if": {"object":"ftruck","var":"VAR 2"}, "eq": 0,
+          "then": [
+            {"set":{"object":"ftruck","var":"VAR 2"},"value":1}
+        ]}
+    ]},
     {"create_thread": {
       "commands": [
         {"try": [
@@ -7079,13 +7600,23 @@
         {"if": {"has_object":"ambumedic2"}, "eq": 0,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"ambumedic2","obj_title":"Airbus H145 Medic"}},
-            {"create_object":{"name":"ambumedic2","title":"Airbus H145 Medic","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
+            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+            {"create_object":{"name":"ambumedic2","title":{"local":"crew_medic_title"},"fallback_title":"Airbus H145 Medic","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
             {"call_macro":"create trace end","params":{"obj_name":"ambumedic2"}},
-            {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary rescue","state":"created"}}
+            {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary rescue","state":"created"}},
+            {"if": {"has_object":"ambulance2"}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambulance2","var":"VAR 2"},"value":0}
+            ]}
         ]},
         {"set":{"local":"ambulance2_secondary_medic_created"},"value":"yes"},
         {"set":{"local":"ambulance2_secondary_log"},"value":"medic available"},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"set":{"local":"ambulance2_secondary_crew_exit_attempted"},"value":"yes"},
         {"set":{"local":"ambulance2_secondary_gate"},"value":"medic_exit_attempted"},
         {"set":{"local":"ambulance2_secondary_log"},"value":"medic exit attempted"},
@@ -7190,34 +7721,90 @@
         {"if": {"has_object":"ambumedic2"}, "eq": 0,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"ambumedic2","obj_title":"Airbus H145 Medic"}},
-            {"create_object":{"name":"ambumedic2","title":"Airbus H145 Medic","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
+            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+            {"create_object":{"name":"ambumedic2","title":{"local":"crew_medic_title"},"fallback_title":"Airbus H145 Medic","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
             {"call_macro":"create trace end","params":{"obj_name":"ambumedic2"}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"created"}}
         ]},
         {"if": {"has_object":"ambustretcher2"}, "eq": 0,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher2","obj_title":"Airbus H145 Medic Stretcher"}},
-            {"create_object":{"name":"ambustretcher2","title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
+            {"if": {"local":"rstr_mission"}, "eq": null,
+              "then": [
+                {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+            ]},
+            {"set":{"local":"rstr_ambustretcher2"},"value":{"local":"rstr_mission"}},
+            {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+              "then": [
+                {"set":{"local":"rstr_ambustretcher2"},"value":0}
+            ]},
+            {"if": {"local":"rstr_ambustretcher2"}, "eq": 1,
+              "then": [
+                {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+                {"create_object":{"name":"ambustretcher2","title":{"local":"crew_stretcher_title"},"location":{"bearing":0,"dist":0,"object":"ambulance2"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+              ],"else": [
+                {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+                {"create_object":{"name":"ambustretcher2","title":{"local":"crew_stretcher_title"},"location":{"bearing":0,"dist":0,"object":"ambulance2"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+            ]},
             {"call_macro":"create trace end","params":{"obj_name":"ambustretcher2"}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"ambulance2 secondary patient2","state":"created"}}
         ]},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"has_object":"ambulance2"}, "eq": 1,
+          "then": [
+            {"set":{"object":"ambulance2","var":"VAR 2"},"value":0}
+        ]},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"set":{"object":"ambustretcher2","var":"VAR 1"},"value":0},
         {"set":{"object":"ambustretcher2","var":"VAR 2"},"value":1},
         {"set":{"object":"ambustretcher2","var":"COUPLED"},"value":0},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_start"}},
         {"call_macro":"crew walk speed","params":{"actor":"ambumedic2","vmin":4,"vmax":7},"result":"cws_sp"},
-        {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","LDWN","RDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","LDWN","RDWN"],"to":"ambumedic2"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","LDWN","RDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_done"}},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_start"}},
-        {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human2"},{"bearing2":90,"dist":2.5,"object":"injured_human2"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human2"},{"bearing2":90,"dist":2.5,"object":"injured_human2"}],"to":"ambumedic2"}],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human2"},{"bearing2":90,"dist":2.5,"object":"injured_human2"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_done"}},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_start"}},
-        {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":0.4,"object":"injured_human2"},{"bearing2":90,"dist":0.4,"object":"injured_human2"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":0.4,"object":"injured_human2"},{"bearing2":90,"dist":0.4,"object":"injured_human2"}],"to":"ambumedic2"}],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":0.4,"object":"injured_human2"},{"bearing2":90,"dist":0.4,"object":"injured_human2"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_done"}},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"sleep":[2,5]},
         {"set":{"local":"ambulance2_secondary_visited"},"value":"yes"},
         {"set":{"local":"P2_MEDICAL_ASSESSMENT_COMPLETE"},"value":"yes"},
@@ -7252,6 +7839,10 @@
                 ]}
             ]},
             {"set":{"object":"ambustretcher2","var":"VAR 2"},"value":3},
+            {"if": {"local":"rstr_ambustretcher2"}, "eq": 1,
+              "then": [
+                {"call_macro":"rande patient var","params":{"slot":2,"object":"ambustretcher2"}}
+            ]},
             {"create_location": "ambulance2_patient2_rear_entry",
               "zones": [
                 {"zone":{"location":{"bearing2":180,"dist":3,"object":"ambulance2"}}}
@@ -7261,9 +7852,19 @@
                 {"zone":{"location":{"bearing2":90,"dist":3,"object":"ambulance2"}}}
             ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_start"}},
-            {"drive_object":{"name":"ambumedic2","to":["ambulance2_patient2_medic_entry"],"VAR1":1,"speed":5}},
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic2","to":["ambulance2_patient2_medic_entry"],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic2","to":["ambulance2_patient2_medic_entry"],"VAR1":1,"speed":5}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient2","state":"drive_done"}},
-            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"ambulance2 secondary patient2","state":"drive_start"}},
             {"drive_object":{"name":"ambustretcher2","to":["ambulance2_patient2_rear_entry"],"VAR1":1,"speed":5}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"ambulance2 secondary patient2","state":"drive_done"}},
@@ -7278,7 +7879,12 @@
             {"set":{"local":"P2_AMBULANCE_STAGE"},"value":"transported"},
             {"set":{"local":"P2_AMBULANCE_REPORT_FINALIZED"},"value":"yes"},
             {"set":{"local":"P2_AMBULANCE_REPORT"},"value":"Patient loaded and transferred to Ambulance 2 for ground transport."},
-            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+            ]},
             {"set":{"object":"ambustretcher2","var":"VAR 1"},"value":0},
             {"sleep":[2,4]},
             {"if": {"has_object":"poordead"}, "eq": 1,
@@ -7369,34 +7975,90 @@
         {"if": {"has_object":"ambumedic2"}, "eq": 0,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"ambumedic2","obj_title":"Airbus H145 Medic"}},
-            {"create_object":{"name":"ambumedic2","title":"Airbus H145 Medic","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
+            {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+            {"create_object":{"name":"ambumedic2","title":{"local":"crew_medic_title"},"fallback_title":"Airbus H145 Medic","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
             {"call_macro":"create trace end","params":{"obj_name":"ambumedic2"}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"created"}}
         ]},
         {"if": {"has_object":"ambustretcher2"}, "eq": 0,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"ambustretcher2","obj_title":"Airbus H145 Medic Stretcher"}},
-            {"create_object":{"name":"ambustretcher2","title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"object":"ambulance2"}}},
+            {"if": {"local":"rstr_mission"}, "eq": null,
+              "then": [
+                {"set":{"local":"rstr_mission"},"value":{"floor":{"rand":[0,2]}}}
+            ]},
+            {"set":{"local":"rstr_ambustretcher2"},"value":{"local":"rstr_mission"}},
+            {"if": {"local":"rande_ok_stretcher_paramedics"}, "ne": "OK",
+              "then": [
+                {"set":{"local":"rstr_ambustretcher2"},"value":0}
+            ]},
+            {"if": {"local":"rstr_ambustretcher2"}, "eq": 1,
+              "then": [
+                {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+                {"create_object":{"name":"ambustretcher2","title":{"local":"crew_stretcher_title"},"location":{"bearing":0,"dist":0,"object":"ambulance2"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+              ],"else": [
+                {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu2_vehicle_title"},"unit":2}},
+                {"create_object":{"name":"ambustretcher2","title":{"local":"crew_stretcher_title"},"location":{"bearing":0,"dist":0,"object":"ambulance2"},"fallback_title":"Airbus H145 Medic Stretcher"}}
+            ]},
             {"call_macro":"create trace end","params":{"obj_name":"ambustretcher2"}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"ambulance2 secondary patient3","state":"created"}}
         ]},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"has_object":"ambulance2"}, "eq": 1,
+          "then": [
+            {"set":{"object":"ambulance2","var":"VAR 2"},"value":0}
+        ]},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"set":{"object":"ambustretcher2","var":"VAR 1"},"value":0},
         {"set":{"object":"ambustretcher2","var":"VAR 2"},"value":1},
         {"set":{"object":"ambustretcher2","var":"COUPLED"},"value":0},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_start"}},
         {"call_macro":"crew walk speed","params":{"actor":"ambumedic2","vmin":4,"vmax":7},"result":"cws_sp"},
-        {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","LDWN","RDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","LDWN","RDWN"],"to":"ambumedic2"}],"VAR1":4,"speed":{"param":"cws_sp"}}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":["LUP","RUP","LDWN","RDWN"],"to":"ambumedic2"}],"VAR1":1,"speed":{"param":"cws_sp"}}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_done"}},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_start"}},
-        {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human3"},{"bearing2":90,"dist":2.5,"object":"injured_human3"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human3"},{"bearing2":90,"dist":2.5,"object":"injured_human3"}],"to":"ambumedic2"}],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human3"},{"bearing2":90,"dist":2.5,"object":"injured_human3"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_done"}},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_start"}},
-        {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":0.4,"object":"injured_human3"},{"bearing2":90,"dist":0.4,"object":"injured_human3"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":0.4,"object":"injured_human3"},{"bearing2":90,"dist":0.4,"object":"injured_human3"}],"to":"ambumedic2"}],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic2","to":[{"closest":[{"bearing2":0,"dist":0.4,"object":"injured_human3"},{"bearing2":90,"dist":0.4,"object":"injured_human3"}],"to":"ambumedic2"}],"VAR1":1,"speed":5}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_done"}},
-        {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag2"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+        ]},
         {"sleep":[2,5]},
         {"set":{"local":"ambulance2_secondary_visited"},"value":"yes"},
         {"set":{"local":"P3_MEDICAL_ASSESSMENT_COMPLETE"},"value":"yes"},
@@ -7431,6 +8093,10 @@
                 ]}
             ]},
             {"set":{"object":"ambustretcher2","var":"VAR 2"},"value":3},
+            {"if": {"local":"rstr_ambustretcher2"}, "eq": 1,
+              "then": [
+                {"call_macro":"rande patient var","params":{"slot":2,"object":"ambustretcher2"}}
+            ]},
             {"create_location": "ambulance2_patient3_rear_entry",
               "zones": [
                 {"zone":{"location":{"bearing2":180,"dist":3,"object":"ambulance2"}}}
@@ -7440,9 +8106,19 @@
                 {"zone":{"location":{"bearing2":90,"dist":3,"object":"ambulance2"}}}
             ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_start"}},
-            {"drive_object":{"name":"ambumedic2","to":["ambulance2_patient3_medic_entry"],"VAR1":1,"speed":5}},
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic2","to":["ambulance2_patient3_medic_entry"],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic2","to":["ambulance2_patient3_medic_entry"],"VAR1":1,"speed":5}}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic2","target":"ambulance2 secondary patient3","state":"drive_done"}},
-            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+            ]},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"ambulance2 secondary patient3","state":"drive_start"}},
             {"drive_object":{"name":"ambustretcher2","to":["ambulance2_patient3_rear_entry"],"VAR1":1,"speed":5}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambustretcher2","target":"ambulance2 secondary patient3","state":"drive_done"}},
@@ -7457,7 +8133,12 @@
             {"set":{"local":"P3_AMBULANCE_STAGE"},"value":"transported"},
             {"set":{"local":"P3_AMBULANCE_REPORT_FINALIZED"},"value":"yes"},
             {"set":{"local":"P3_AMBULANCE_REPORT"},"value":"Patient loaded and transferred to Ambulance 2 for ground transport."},
-            {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0},
+            {"if": {"local":"ambu_bag2"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic2","var":"VAR 1"},"value":0}
+            ]},
             {"set":{"object":"ambustretcher2","var":"VAR 1"},"value":0},
             {"sleep":[2,4]},
             {"if": {"has_object":"poordead"}, "eq": 1,
@@ -8216,20 +8897,50 @@
         {"if": {"has_object":"injured_human"}, "eq": 1,
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"ambulance1 stand down","state":"medic_to_patient injured_human"}},
-            {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human"},{"bearing2":90,"dist":2.5,"object":"injured_human"}],"to":"ambumedic7"}],"VAR1":1,"speed":5}},
-            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human"},{"bearing2":90,"dist":2.5,"object":"injured_human"}],"to":"ambumedic7"}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human"},{"bearing2":90,"dist":2.5,"object":"injured_human"}],"to":"ambumedic7"}],"VAR1":1,"speed":5}}
+            ]},
+            {"if": {"local":"ambu_bag7"}, "eq": "OK",
+              "then": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+            ]}
           ],"else": [
             {"if": {"has_object":"injured_human2"}, "eq": 1,
               "then": [
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"ambulance1 stand down","state":"medic_to_patient injured_human2"}},
-                {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human2"},{"bearing2":90,"dist":2.5,"object":"injured_human2"}],"to":"ambumedic7"}],"VAR1":1,"speed":5}},
-                {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                  "then": [
+                    {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human2"},{"bearing2":90,"dist":2.5,"object":"injured_human2"}],"to":"ambumedic7"}],"VAR1":4,"speed":5}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human2"},{"bearing2":90,"dist":2.5,"object":"injured_human2"}],"to":"ambumedic7"}],"VAR1":1,"speed":5}}
+                ]},
+                {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                  "then": [
+                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                ]}
               ],"else": [
                 {"if": {"has_object":"injured_human3"}, "eq": 1,
                   "then": [
                     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"ambulance1 stand down","state":"medic_to_patient injured_human3"}},
-                    {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human3"},{"bearing2":90,"dist":2.5,"object":"injured_human3"}],"to":"ambumedic7"}],"VAR1":1,"speed":5}},
-                    {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                    {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                      "then": [
+                        {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human3"},{"bearing2":90,"dist":2.5,"object":"injured_human3"}],"to":"ambumedic7"}],"VAR1":4,"speed":5}}
+                      ],"else": [
+                        {"drive_object":{"name":"ambumedic7","to":[{"closest":[{"bearing2":0,"dist":2.5,"object":"injured_human3"},{"bearing2":90,"dist":2.5,"object":"injured_human3"}],"to":"ambumedic7"}],"VAR1":1,"speed":5}}
+                    ]},
+                    {"if": {"local":"ambu_bag7"}, "eq": "OK",
+                      "then": [
+                        {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+                      ],"else": [
+                        {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+                    ]}
                 ]}
             ]}
         ]},
@@ -8240,8 +8951,18 @@
           {"wait_for":{"has_object":"injured_human3"},"eq":0}
         ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambumedic7","target":"ambulance1 stand down","state":"medic_back_to_ambulance"}},
-        {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":3,"object":"ambulance1"}],"VAR1":1,"speed":5}},
-        {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0},
+        {"if": {"local":"ambu_bag7"}, "eq": "OK",
+          "then": [
+            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":3,"object":"ambulance1"}],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic7","to":[{"bearing2":180,"dist":3,"object":"ambulance1"}],"VAR1":1,"speed":5}}
+        ]},
+        {"if": {"local":"ambu_bag7"}, "eq": "OK",
+          "then": [
+            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic7","var":"VAR 1"},"value":0}
+        ]},
         {"if": {"has_object":"ambumedic7"}, "eq": 1,
           "then": [
             {"destroy_object":"ambumedic7"}
@@ -8806,5 +9527,166 @@
         {"set":{"local":"gap_ambulance_fire"},"value":{"round":{"location":"ambulance1","var":"distance:m","to":"firetruck1"},"to":1}}
     ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"scene_ops","actor":"n/a","target":"scene gap trace","state":"gaps police-ambulance={local:gap_police_ambulance} police-fire={local:gap_police_fire} ambulance-fire={local:gap_ambulance_fire}"}}
+  ],
+  "fire final distance check": [
+    {"#comment":"Final distance control of the mission (user request 2026-12-06): after the truck is parked, by the mission or by the Companion, its distance to the injured person and to the accident location is measured (traces in the fire_ops rows). Below 5 m the mission backs the truck 7 m behind itself once, unless the Companion owned the place and confirmed DONE (then only the trace: the Companion checks overlaps itself). Not a watchdog: one correction, no loop."},
+    {"if": {"param":"engine"}, "eq": 2,
+      "then": [
+        {"if": {"has_object":"firetruck2"}, "eq": 0,
+          "then": [
+            {"return":0}
+        ]},
+        {"set":{"local":"fire_chk_inj"},"value":999},
+        {"if": {"has_object":"injured_human"}, "eq": 1,
+          "then": [
+            {"set":{"local":"fire_chk_inj"},"value":{"object":"firetruck2","var":"distance:m","to":"injured_human"}}
+        ]},
+        {"set":{"local":"fire_chk_acc"},"value":999},
+        {"if": {"has_location":"accident_location"}, "eq": 1,
+          "then": [
+            {"set":{"local":"fire_chk_acc"},"value":{"object":"firetruck2","var":"distance:m","to":"accident_location"}}
+        ]},
+        {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck2","target":"fire final distance check","state":"final_distance inj={local:fire_chk_inj} acc={local:fire_chk_acc} companion_drives={local:fire2_companion_drives} result={local:fire2_handoff_result}"}},
+        {"#comment":"User request of 2026-12-07 (distances): the truck must not end nearer than its planned stop distance (fire2stopdistance; seen 8 m instead of 14 m, the forward drive and the two short parking moves bring it nearer). Shortfall above 2 m: the mission backs it by the shortfall (at most 15 m); below 5 m at least 7 m as before. Not when the Companion owns the place."},
+        {"set":{"local":"fire_chk_min"},"value":{"local":"fire_chk_inj"}},
+        {"if": {"local":"fire_chk_acc"}, "lt": {"local":"fire_chk_min"},
+          "then": [
+            {"set":{"local":"fire_chk_min"},"value":{"local":"fire_chk_acc"}}
+        ]},
+        {"set":{"local":"fire_chk_back"},"value":{"subtract":[{"multiply":[{"local":"fire2stopdistance"},1]},{"local":"fire_chk_min"}]}},
+        {"if": {"local":"fire_chk_back"}, "lte": 2,
+          "then": [
+            {"set":{"local":"fire_chk_back"},"value":0}
+        ]},
+        {"if": {"local":"fire_chk_min"}, "lt": 5,
+          "then": [
+            {"if": {"local":"fire_chk_back"}, "lt": 7,
+              "then": [
+                {"set":{"local":"fire_chk_back"},"value":7}
+            ]}
+        ]},
+        {"if": {"local":"fire_chk_back"}, "gt": 15,
+          "then": [
+            {"set":{"local":"fire_chk_back"},"value":15}
+        ]},
+        {"if": {"local":"fire_chk_back"}, "gt": 0,
+          "then": [
+            {"if": {"local":"fire2_handoff_result"}, "eq": "done",
+              "then": [
+                {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck2","target":"fire final distance check","state":"final_distance_too_close_after_companion: the Companion owns the place, nothing moved"}}
+              ],"else": [
+                {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck2","target":"fire final distance check","state":"final_distance_too_close: the mission backs the truck {local:fire_chk_back} m"}},
+                {"drive_object":{"name":"firetruck2","to":[{"bearing2":180,"dist":{"local":"fire_chk_back"},"object":"firetruck2"}],"VAR1":1,"speed":5}},
+                {"set":{"object":"firetruck2","var":"VAR 1"},"value":1},
+                {"wait_for":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0},
+                {"set":{"object":"firetruck2","var":"WP INDEX"},"value":0},
+                {"set":{"object":"firetruck2","var":"VELOCITY Z"},"value":0},
+                {"set":{"local":"fire_chk_inj"},"value":999},
+                {"if": {"has_object":"injured_human"}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"fire_chk_inj"},"value":{"object":"firetruck2","var":"distance:m","to":"injured_human"}}
+                ]},
+                {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck2","target":"fire final distance check","state":"final_distance_after_correction inj={local:fire_chk_inj}"}}
+            ]}
+        ]}
+      ],"else": [
+        {"if": {"has_object":"firetruck1"}, "eq": 0,
+          "then": [
+            {"return":0}
+        ]},
+        {"set":{"local":"fire_chk_inj"},"value":999},
+        {"if": {"has_object":"injured_human"}, "eq": 1,
+          "then": [
+            {"set":{"local":"fire_chk_inj"},"value":{"object":"firetruck1","var":"distance:m","to":"injured_human"}}
+        ]},
+        {"set":{"local":"fire_chk_acc"},"value":999},
+        {"if": {"has_location":"accident_location"}, "eq": 1,
+          "then": [
+            {"set":{"local":"fire_chk_acc"},"value":{"object":"firetruck1","var":"distance:m","to":"accident_location"}}
+        ]},
+        {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"fire final distance check","state":"final_distance inj={local:fire_chk_inj} acc={local:fire_chk_acc} companion_drives={local:fire1_companion_drives} result={local:fire1_handoff_result}"}},
+        {"#comment":"User request of 2026-12-07 (distances): the truck must not end nearer than its planned stop distance (fire1stopdistance; seen 8 m instead of 14 m, the forward drive and the two short parking moves bring it nearer). Shortfall above 2 m: the mission backs it by the shortfall (at most 15 m); below 5 m at least 7 m as before. Not when the Companion owns the place."},
+        {"set":{"local":"fire_chk_min"},"value":{"local":"fire_chk_inj"}},
+        {"if": {"local":"fire_chk_acc"}, "lt": {"local":"fire_chk_min"},
+          "then": [
+            {"set":{"local":"fire_chk_min"},"value":{"local":"fire_chk_acc"}}
+        ]},
+        {"set":{"local":"fire_chk_back"},"value":{"subtract":[{"multiply":[{"local":"fire1stopdistance"},1]},{"local":"fire_chk_min"}]}},
+        {"if": {"local":"fire_chk_back"}, "lte": 2,
+          "then": [
+            {"set":{"local":"fire_chk_back"},"value":0}
+        ]},
+        {"if": {"local":"fire_chk_min"}, "lt": 5,
+          "then": [
+            {"if": {"local":"fire_chk_back"}, "lt": 7,
+              "then": [
+                {"set":{"local":"fire_chk_back"},"value":7}
+            ]}
+        ]},
+        {"if": {"local":"fire_chk_back"}, "gt": 15,
+          "then": [
+            {"set":{"local":"fire_chk_back"},"value":15}
+        ]},
+        {"if": {"local":"fire_chk_back"}, "gt": 0,
+          "then": [
+            {"if": {"local":"fire1_handoff_result"}, "eq": "done",
+              "then": [
+                {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"fire final distance check","state":"final_distance_too_close_after_companion: the Companion owns the place, nothing moved"}}
+              ],"else": [
+                {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"fire final distance check","state":"final_distance_too_close: the mission backs the truck {local:fire_chk_back} m"}},
+                {"drive_object":{"name":"firetruck1","to":[{"bearing2":180,"dist":{"local":"fire_chk_back"},"object":"firetruck1"}],"VAR1":1,"speed":5}},
+                {"set":{"object":"firetruck1","var":"VAR 1"},"value":1},
+                {"wait_for":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
+                {"set":{"object":"firetruck1","var":"WP INDEX"},"value":0},
+                {"set":{"object":"firetruck1","var":"VELOCITY Z"},"value":0},
+                {"set":{"local":"fire_chk_inj"},"value":999},
+                {"if": {"has_object":"injured_human"}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"fire_chk_inj"},"value":{"object":"firetruck1","var":"distance:m","to":"injured_human"}}
+                ]},
+                {"call_macro":"ground crew runtime trace","params":{"macro":"fire_ops","actor":"firetruck1","target":"fire final distance check","state":"final_distance_after_correction inj={local:fire_chk_inj}"}}
+            ]}
+        ]}
+    ]}
+  ],
+  "companion fire crew request": [
+    {"#comment":"User request of 2026-12-06: the Companion manages the fire fighters (US standard objects \"Airbus H145 Fireman\" without VAR; FR pack titles Pompiers 3-6, static). The mission still creates them (titles, existence for the scene logic) and does its one-shot point_object; this request tells the Companion that the crew of truck \"engine\" is there so that it takes the movement: L:HMC_FCREW_N, FLAT/FLON (fire, else accident), HASFIRE, NATION, SEQ, STATE 1; the Companion finds the fire fighter objects by title within 40 m of the truck, confirms with L:HMC_FCREW_ACK = number (or its negative). Without an answer in 6 s the fire fighters stay as the mission left them and STATE goes back to 0. Runtime PENDING."},
+    {"if": {"global":"FIREENG_MODE"}, "ne": 2,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {"has_location":"fire_scene_target"}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_FCREW_N","number"]},"value":{"param":"engine"}},
+        {"set":{"var":["L:HMC_FCREW_FLAT","number"]},"value":{"location":"fire_scene_target","var":"lat"}},
+        {"set":{"var":["L:HMC_FCREW_FLON","number"]},"value":{"location":"fire_scene_target","var":"lon"}},
+        {"set":{"var":["L:HMC_FCREW_HASFIRE","number"]},"value":0},
+        {"if": {"has_location":"FIRE"}, "eq": 1,
+          "then": [
+            {"set":{"var":["L:HMC_FCREW_HASFIRE","number"]},"value":1}
+        ]},
+        {"set":{"var":["L:HMC_FCREW_NATION","number"]},"value":{"local":"NATION"}},
+        {"set":{"local":"fcrew_seq"},"value":{"add":[{"var":["L:HMC_FCREW_SEQ","number"]},1]}},
+        {"set":{"var":["L:HMC_FCREW_SEQ","number"]},"value":{"local":"fcrew_seq"}},
+        {"set":{"var":["L:HMC_FCREW_STATE","number"]},"value":1},
+        {"set":{"local":"fcrew_wait"},"value":0},
+        {"while": {
+          "and": [
+            {"require":{"var":["L:HMC_FCREW_ACK","number"]},"ne":{"local":"fcrew_seq"}},
+            {"require":{"var":["L:HMC_FCREW_ACK","number"]},"ne":{"multiply":[{"local":"fcrew_seq"},-1]}},
+            {"require":{"local":"fcrew_wait"},"lt":6}
+          ]}, "eq": 1,
+          "do": [
+            {"sleep":0.5},
+            {"set":{"local":"fcrew_wait"},"value":{"add":[{"local":"fcrew_wait"},0.5]}}
+        ]},
+        {"if": {"var":["L:HMC_FCREW_ACK","number"]}, "eq": {"local":"fcrew_seq"},
+          "then": [
+            {"set":{"local":"fcrew_companion"},"value":"yes"}
+          ],"else": [
+            {"set":{"local":"fcrew_companion"},"value":"no"},
+            {"set":{"var":["L:HMC_FCREW_STATE","number"]},"value":0}
+        ]}
+    ]}
   ]
 }

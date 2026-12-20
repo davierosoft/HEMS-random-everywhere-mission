@@ -670,7 +670,7 @@ function checkRelease91Regressions() {
   const residentialFire = residential?.find((command) => command.if?.local === 'HELOVICTIMS' && command.eq === 3 && compact(command).includes('random_fire'));
   const residentialFireText = compact(residentialFire || []);
   expectRegression(residentialFireText.includes('"local":"random_fire"},"value":"forced"') && residentialFireText.includes('"local":"VFX"},"value":8'), 'the residential fire branch must force the random-VFX fire state');
-  expectRegression(!residentialFireText.includes('VFXB') && residentialFireText.includes('"has_object":"VFXA"') && residentialFireText.includes('"move_object":"VFXA","to":"FIRE"'), 'the residential fire must relocate the extinguishable random-VFX object instead of creating an isolated fire');
+  expectRegression(!residentialFireText.includes('VFXB') && residentialFireText.includes('HMC_VFXA_EXISTS') && residentialFireText.includes('"move_object":"VFXA","to":"FIRE"'), 'the residential fire must relocate the extinguishable random-VFX object instead of creating an isolated fire');
   const firstFiretruck = compact(mission.macros.Firetruck1 || []);
   expectRegression(firstFiretruck.includes('"local":"VFX"},"gte":5') && firstFiretruck.includes('"local":"VFX"},"lte":15') && firstFiretruck.includes('"call_macro":"Firetruck2"'), 'fire intensity 8 must retain the two-firetruck response');
 
@@ -894,7 +894,7 @@ function checkAircraftProfileRegression() {
     'SAR_MAX_RADIUS', 'SAR_RING', 'SPOTTED_DISTANCE', 'SAR_HISTORY', 'MOUNT_AUTO_RNG', 'location_ref',
     'REALISTIC_DISPATCH', 'DISPATCH_TIME', 'TIME_SECOND_DISPATCH', 'HELOVICTIMS_CUSTOM', 'MCPR_ONBOARD', 'LIFESCORE_THR_LO',
     'LIFESCORE_THR_HI', 'AMBULOCK', 'CANCELTHRESHOLD', 'POLI_RNG_VISIBLE', 'AMBU_RNG_VISIBLE', 'police_bring_crew_min_dist',
-    'ambulance_return_crew_min_dist', 'ambu_route_mode', 'NATION_BYPASS', 'NATION_OTHERS', 'TRAFFIC_DISABLED', 'closestambu',
+    'ambulance_return_crew_min_dist', 'ambu_route_mode', 'NATION_BYPASS', 'NATION_OTHERS', 'TRAFFIC_DISABLED', 'MEDPROPS_MODE', 'FIREENG_MODE', 'CROWD_MODE', 'AMBU_MEDIC', 'CROWD_MAX', 'closestambu',
     'HRTruck', 'randomdead', 'LANDING_SPOT_GND', 'MARSHAL_START_ENABLED', 'MARSHAL_HOSPITAL_ENABLED', 'LANDING_SPOT_HOIST',
     'DESTINATION_UNLOCKED', 'FORCE_AMBULANCE', 'DESTINATION_SELECTION_MODE', 'ONLINE_QUERY', 'XFERPAPERWORK', 'PAPERWORK',
     'maptype', 'CREWTRK', 'RESCUETRK', 'AUTOZOOM', 'VOICEPACK', 'VOLUME_CREW', 'SUONERIA', 'AUDIO_DECLUT', 'HOIST_AUDIO',
@@ -941,7 +941,7 @@ function checkRelease94Regressions() {
     expectRegression(factory.includes(`"global":"ORANGE_TARGET_SMOKE"`) && factory.includes(`"value":"${value}"`), `factory profile ${profile} must set orange smoke to ${value}`);
   });
   const realisticSmoke = compact(mission.macros['arm realistic orange smoke'] || []);
-  expectRegression(realisticSmoke.includes('"lte":2') && realisticSmoke.includes('"sleep":300') && realisticSmoke.includes('"has_object":"VFXA"'), 'realistic smoke must arm at 2 NM, avoid VFX duplication, and expire after five minutes');
+  expectRegression(realisticSmoke.includes('"lte":2') && realisticSmoke.includes('"sleep":300') && realisticSmoke.includes('HMC_VFXA_EXISTS'), 'realistic smoke must arm at 2 NM, avoid VFX duplication, and expire after five minutes');
 
   const presetToggle = mission.macros['toggle mission preset category'];
   expectRegression(Array.isArray(presetToggle), 'mission preset category toggle macro must exist');
@@ -1022,7 +1022,7 @@ function checkRelease94Regressions() {
   const crewRecorder = compact(mission.macros['record crew acceleration maxima'] || []);
   const crewFireExposure = compact(mission.macros['monitor crew fire exposure'] || []);
   const crewMonitorAndRecorder = `${crewMonitor}${crewRecorder}${crewFireExposure}`;
-  expectRegression(crewMonitorAndRecorder.includes('"object":"pax3","var":"distance:m","to":"VFXA"') && crewMonitorAndRecorder.includes('"object":"hoist_crew","var":"distance:m","to":"VFXA"'), 'scene exposure must use each ground operator distance to the active hazard');
+  expectRegression(crewMonitorAndRecorder.includes('"object":"pax3","var":"distance:m","to":"accident_location"') && crewMonitorAndRecorder.includes('"object":"hoist_crew","var":"distance:m","to":"accident_location"'), 'scene exposure must use each ground operator distance to the active hazard');
   expectRegression(crewMonitorAndRecorder.includes('"object":"pax3","member":2') && compact(mission.macros['apply hoist crew lifescore impact'] || []).includes('"local":"hoist_member"') && !compact(mission.macros['apply hoist crew lifescore impact'] || []).includes('CREW_LIFESCORE_3'), 'crew role mapping must keep the medic (member 2) as the hoisted crew member, helirescuers as members 4/5, and never the copilot (member 3)');
   expectRegression(!crewMonitorAndRecorder.includes('"object":"VFXA","var":"distance:m"'), 'scene exposure must never use helicopter-to-smoke distance as crew exposure');
   const crewPost = compact(mission.macros['post crew safety message'] || []);

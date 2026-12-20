@@ -135,9 +135,9 @@ class Harness extends Live {
 }
 {
   const h = new Harness();
-  Object.assign(h.locals, { 'L:MISSION_TIME': 500, 'L:HOISTED': 0, 'L:STEP': 0, 'L:HOLD': 1, CREW: 4, MISSION_PHASE: 7, 'L:{local:HXX}_SDK_ROTOR_RPM': 99.44 });
+  Object.assign(h.locals, { 'L:MISSION_TIME': 500, 'L:HOISTED': 0,  'L:STEP': 0, 'L:HOLD': 1, CREW: 4, MISSION_PHASE: 7, 'L:{local:HXX}_SDK_ROTOR_RPM': 99.44 });
   h.call('ground ops checkpoint', { id: 'first' });
-  assert.deepEqual(Object.keys(h.locals.ground_ops_checkpoint_log[0]).sort(), ['crew', 'detail', 'hoisted', 'hold', 'id', 'nr', 'on_ground', 'pc', 'phase', 'seq', 't', 'step'].sort());
+  assert.deepEqual(Object.keys(h.locals.ground_ops_checkpoint_log[0]).sort(), ['build', 'crew', 'detail', 'hoisted', 'hold', 'id', 'nr', 'on_ground', 'pc', 'phase', 'seq', 't', 'step'].sort());
   assert.equal(h.locals.ground_ops_checkpoint_log[0].detail, '', 'a missing detail is stored as an empty string');
   for (let i = 0; i < 650; i += 1) h.call('ground ops checkpoint', { id: `cp${i}`, detail: 'x' });
   assert.ok(h.locals.ground_ops_checkpoint_log.length <= 600 && h.locals.ground_ops_checkpoint_log.length >= 480, 'checkpoint log is a ring of at most 600 rows (rebuilt to 480 when it passes the cap)');

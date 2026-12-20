@@ -64,7 +64,7 @@ for (const name of ['voice hospital approach', 'voice hospital final']) {
 // 5. smoke kept alive, the no-op moves are gone
 {
   const k = text(macros['vfxa keep smoke']);
-  assert.ok(k.includes('"VAR 1"') && k.includes('"gen"'), 'keep smoke writes the state back for this dispatch only');
+  assert.ok(k.includes('vfxa var1') && k.includes('"gen"'), 'keep smoke writes the state back for this dispatch only');
   for (const name of ['random VFX', 'random VFX OLD']) assert.ok(text(macros[name]).includes('vfxa keep smoke'), name + ' starts the keeper');
   for (const name of ['HELICOPTER', 'AIRPLANE']) assert.ok(!text(macros[name]).includes('"move_object":"VFXA"'), name + ' no longer moves VFXA');
 }

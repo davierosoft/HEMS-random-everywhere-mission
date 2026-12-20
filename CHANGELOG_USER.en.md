@@ -1123,6 +1123,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.59.
 - **Test:** Select CICERS OSM without a valid access and request a dispatch: the message appears.
 
+### Back buttons return to the right page
+
+- The BACK buttons no longer send you to a wrong page or show a page error when the page you came from was not recorded. The main-menu links also clear the older page memory, so BACK from the debug page returns to the mission.
+- **Build history:** 0.997 170.100.
+- **Test:** Open Settings, then Debug, leave without BACK, open the main menu, then Debug and press BACK. It must return to the mission.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message
@@ -1390,6 +1396,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - The first start button is named Single Player/ Companion-multi. The briefing opens after 5 seconds when the radio is not connected, and only once.
 - **Build history:** 0.997 170.63, 170.69.
 - **Test:** Load the mission with the radio off and watch the start page and the briefing.
+
+### Objects test page
+
+- MISCELLANEOUS OPTIONS has an OBJECTS TEST PAGE with a BACK button. It creates every scene object of the mission (crew first) 20 m in front of the helicopter, in forward or reverse order, checks that each one really exists, and shows the first failure. A box and a button create a custom object by its exact title; pressing again replaces the previous one.
+- **Build history:** 0.997 170.100.
+- **Test:** Park on the ground, run FORWARD ORDER and then REVERSE ORDER, and send a screenshot of the page.
 
 ## NEW FUNCTIONS
 
@@ -2167,6 +2179,18 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.70. Needs a Mission Companion with the live map.
 - **Test:** Connect the radio, press MPL, join a channel and leave it.
 
+### Fire fighters and police use the V3 models
+
+- Fire fighters and police officers at accidents use the new V3 titles of every country when they are installed, and the previous titles when they are not. The V3 titles are provisional. Known open defects: fire-fighter visors show a mask, male paramedic hair, patient mask and tube (set B), and 5 open police checks. Poses and tools are not yet driven by the Companion.
+- **Build history:** 0.997 170.100.
+- **Test:** Start a fire call and a road accident and check that the fire fighters and the police officer appear.
+
+### Troubleshooting records
+
+- Every log row and snapshot now carries the running mission build, the objects test results are saved with the snapshot, and the crew-boarding steps of patient selection are recorded.
+- **Build history:** 0.997 170.100.
+- **Test:** After a mission, save the troubleshooting snapshot and check that its rows show the running build.
+
 ## Build coverage ledger
 
 Every build in the requested coverage has been reviewed. The ledger avoids repeating player-facing descriptions already listed above.
@@ -2264,3 +2288,4 @@ Every build in the requested coverage has been reviewed. The ledger avoids repea
 - **0.997 170.05:** The base selection window at the end of the mission is shown again until you answer it, and the end of the mission is fully recorded for troubleshooting (see The base selection window at the end of the mission cannot get lost).
 - **0.997 170.04:** The copilot message after the engine checks is completed and cleared, and payload weight diagnostics in every phase (see The copilot message after the engine checks is completed and removed).
 - **0.997 170.57-170.73 (alpha line):** Offline search extension, settings wording, RescueTrack lists, custom missions and live map with the Companion, radio multiplayer channels, escaping crew button, CICERS selection fixes; the other changes are troubleshooting records.
+- **0.997 170.74-170.100 (alpha line):** Back buttons return to the right page, the objects test page, V3 fire fighters and police, and troubleshooting records with the running build; the other changes are internal.

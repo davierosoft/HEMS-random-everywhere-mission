@@ -3,20 +3,22 @@
 'use strict';
 
 const fs = require('fs');
+const { unpad } = require('./unpad');
+const loadSource = (...text) => unpad(JSON.parse(...text));
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const checklistDefinitions = Object.assign({}, JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/03-aircraft-crew-checklists.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/22-checklists.json'), 'utf8')));
-const runtime = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/14-shared-runtime.json'), 'utf8'));
-const ground = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/08-ground-response.json'), 'utf8'));
-const hoist = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/09-hoist-ground-ops.json'), 'utf8'));
-const debug = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/15-debug-and-df-ui.json'), 'utf8'));
-const scene = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/06-scene-generation.json'), 'utf8'));
-const checklists = Object.assign({}, JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/03-aircraft-crew-checklists.json'), 'utf8')), JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/22-checklists.json'), 'utf8')));
-const navigation = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/05-navigation-queries.json'), 'utf8'));
-const transfer = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/10-transfer-special-missions.json'), 'utf8'));
-const tablet = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/04-dispatch-tablet-ui.json'), 'utf8'));
-const lifecycle = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/11-mission-lifecycle.json'), 'utf8'));
+const checklistDefinitions = Object.assign({}, loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/03-aircraft-crew-checklists.json'), 'utf8')), loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/22-checklists.json'), 'utf8')));
+const runtime = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/14-shared-runtime.json'), 'utf8'));
+const ground = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/08-ground-response.json'), 'utf8'));
+const hoist = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/09-hoist-ground-ops.json'), 'utf8'));
+const debug = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/15-debug-and-df-ui.json'), 'utf8'));
+const scene = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/06-scene-generation.json'), 'utf8'));
+const checklists = Object.assign({}, loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/03-aircraft-crew-checklists.json'), 'utf8')), loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/22-checklists.json'), 'utf8')));
+const navigation = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/05-navigation-queries.json'), 'utf8'));
+const transfer = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/10-transfer-special-missions.json'), 'utf8'));
+const tablet = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/04-dispatch-tablet-ui.json'), 'utf8'));
+const lifecycle = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/11-mission-lifecycle.json'), 'utf8'));
 
 function fail(message) { throw new Error(`Ground operations recovery: ${message}`); }
 function requireTrue(condition, message) { if (!condition) fail(message); }
@@ -39,8 +41,8 @@ function paramsInsideWorker(value, inWorker = false, found = []) {
 }
 
 requireTrue(!Object.hasOwn(runtime, 'patient1 clinical visit gate'), 'the unused legacy Patient 1 clinical gate is removed: the visit record is read by the registry');
-const completedTreatment = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/17-multipatient-runtime.json'), 'utf8'))['multipatient registry crew clinical completion'];
-const multipatient = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/17-multipatient-runtime.json'), 'utf8'));
+const completedTreatment = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/17-multipatient-runtime.json'), 'utf8'))['multipatient registry crew clinical completion'];
+const multipatient = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/17-multipatient-runtime.json'), 'utf8'));
 const ambulanceDispatch = JSON.stringify(ground.Ambulance1) + JSON.stringify(ground.Ambulance2);
 const ambulance1Parking = JSON.stringify(ground.park_ambulance1_scene);
 const ambulance2Parking = JSON.stringify(ground.park_ambulance2_scene);
@@ -104,7 +106,7 @@ requireTrue(contains(tablet, (entry) => entry?.text === '(P)Ground operations NR
 const debugRows = debug['debug page'].find((command) => Array.isArray(command.set_dispatch)).set_dispatch;
 const debugCaptureButton = debugRows.flatMap((row) => row.buttonbar || []).find((button) => button.title === 'CAPTURE SNAPSHOT');
 requireTrue(debugCaptureButton.commands[0].call_macro === 'capture diagnostic snapshot' && debugCaptureButton.commands[0].params.snapshot_table.static === 'Debug_Table', 'Manual capture must use the shared snapshot and manual table');
-const diagnostics = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/19-location-diagnostics.json'), 'utf8'));
+const diagnostics = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/19-location-diagnostics.json'), 'utf8'));
 const debugCapture = diagnostics['capture diagnostic snapshot'];
 const debugCrewMovementCapture = diagnostics['capture crew movement snapshot'];
 const snapshotSummary = debugCapture.find((command) => command.set?.key === 'snapshot_summary').value.create_struct;
@@ -158,7 +160,7 @@ function inspectMacro(value, file, macro, inOr = false) {
 }
 
 crewObjectFiles.forEach((file) => {
-  const module = JSON.parse(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
+  const module = loadSource(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
   Object.entries(module).forEach(([macro, commands]) => inspectMacro(commands, file, macro));
 });
 requireTrue(crewObjectCount === 82 && crewWrapperCount === crewObjectCount, 'every packaged $TITLE Crew creation must have one synchronous watchdog wrapper');
@@ -206,7 +208,7 @@ for (const [name, macro] of Object.entries(ground)) {
 const routeNames = new Set();
 const routeWatchdogs = [];
 for (const file of crewObjectFiles) {
-  const module = JSON.parse(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
+  const module = loadSource(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
   for (const [macroName, macro] of Object.entries(module)) {
     const inspectRoutes = (value) => {
       if (Array.isArray(value)) return value.forEach(inspectRoutes);
@@ -218,7 +220,7 @@ for (const file of crewObjectFiles) {
   }
 }
 for (const file of crewObjectFiles) {
-  const module = JSON.parse(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
+  const module = loadSource(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
   for (const [macroName, macro] of Object.entries(module)) {
     const inspectRouteWatchdogs = (value) => {
       if (Array.isArray(value)) return value.forEach(inspectRouteWatchdogs);
@@ -249,7 +251,7 @@ requireTrue(routeWatchdogViolations([{ file: 'synthetic', macroName: 'synthetic'
 
 const approachLocations = new Map();
 for (const file of crewObjectFiles) {
-  const module = JSON.parse(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
+  const module = loadSource(fs.readFileSync(path.join(macroDirectory, file), 'utf8'));
   const inspectLocations = (value) => {
     if (Array.isArray(value)) return value.forEach(inspectLocations);
     if (!value || typeof value !== 'object') return;
@@ -263,7 +265,7 @@ for (const [name, target, distance] of [
   ['watchdog_ambulance2_scene_approach', 'injured_scene', 55],
   ['watchdog_police_scene_approach', 'accident_location', 55],
   ['watchdog_firetruck1_scene_approach', 'fire_truck_scene_access', 55],
-  ['watchdog_firetruck2_scene_approach', 'fire_truck_scene_access', 55],
+  ['watchdog_firetruck2_scene_approach', 'fire_truck2_scene_access', 55],
   ['watchdog_ambulance1_unhospital_approach', 'unhospital', 30],
   ['watchdog_ambulance1_hospital_approach', 'hospital', 30],
   ['watchdog_ambulance1_close_hospital_approach', 'unhospital', 30],
@@ -279,7 +281,7 @@ for (const [name, target, distance] of [
   requireTrue(location?.object === target && location.dist === distance, `${name} must remain an authored approach location before ${target}`);
 }
 
-const crewVisits = JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/17-multipatient-runtime.json'), 'utf8'));
+const crewVisits = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/17-multipatient-runtime.json'), 'utf8'));
 const groundText = JSON.stringify(ground);
 requireTrue(groundText.includes('"path":"nation"},"eq":{"local":"NATION"') || groundText.includes('"path":"id"},"eq":{"local":"NATION"'), 'ground responders must use the shared accident nation selector');
 for (const [name, actor] of [['park_ambulance1', 'ambulance1'], ['park_ambulance2', 'ambulance2']]) {
@@ -327,7 +329,7 @@ requireTrue(finalResidentialText.includes('"has_location":"rescue_location"') &&
 const residentialFire = residential.find((entry) => entry.if?.local === 'HELOVICTIMS' && entry.eq === 3 && JSON.stringify(entry).includes('random_fire'));
 const residentialFireText = JSON.stringify(residentialFire);
 requireTrue(residentialFireText.includes('"local":"random_fire"},"value":"forced"') && residentialFireText.includes('"local":"VFX"},"value":8'), 'only the residential fire branch must force a random-VFX fire intensity');
-requireTrue(!residentialFireText.includes('VFXB') && residentialFireText.includes('"wait_for":{"has_object":"VFXA"}') && residentialFireText.includes('"move_object":"VFXA","to":"FIRE"'), 'residential fire must use the random-VFX object at the authored fire location');
+requireTrue(!residentialFireText.includes('VFXB') && residentialFireText.includes('"wait_for":{"var":["L:HMC_VFXA_EXISTS","number"]}') && residentialFireText.includes('"move_object":"VFXA","to":"FIRE"'), 'residential fire must use the random-VFX object at the authored fire location');
 const residentialText = JSON.stringify(residential);
 requireTrue(residentialText.includes('"create_location":"ambulance_scene_destination"') && residentialText.includes('"dist":18') && residentialText.includes('"object":"rescue_location"'), 'residential scenes need an ambulance destination clear of casualties and the fire');
 requireTrue(!residentialText.includes('"create_location":"AMBWP","zones":[{"zone":{"location":{"bearing":280,"dist":4.5,"object":"accident_location"}}}]') && residentialText.includes('"create_location":"AMBWP","zones":[{"zone":{"location":{"bearing":0,"dist":0,"object":"ambulance_scene_destination"}}}]'), 'residential ambulance equipment must stage at the clear rescue destination instead of the fire');

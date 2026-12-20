@@ -163,7 +163,7 @@ const verdict = (world) => { const ok = world.exec('ambulance shelter conditions
   assert.deepEqual(need((x) => { x.vars['AMBIENT TEMPERATURE'] = 30.5; }), [1, 'ok']);
   assert.deepEqual(need((x) => { x.vars['AMBIENT TEMPERATURE'] = 3; }), [0, 'no_shelter_need'], '3 C is not below 3');
   assert.deepEqual(need((x) => { x.vars['AMBIENT TEMPERATURE'] = 2.9; }), [1, 'ok']);
-  { const world = base(); world.objects.VFXA = {}; assert.deepEqual(verdict(world), [1, 'ok']); assert.equal(world.locals.ambulance_shelter_need, 'fire on scene'); }
+  { const world = base(); world.vars['L:HMC_VFXA_EXISTS'] = 1; assert.deepEqual(verdict(world), [1, 'ok']); assert.equal(world.locals.ambulance_shelter_need, 'fire on scene'); }
   { const world = base(); world.vars['AMBIENT TEMPERATURE'] = 35; verdict(world); assert.equal(world.locals.ambulance_shelter_need, 'heat'); }
   { const world = base(); world.vars['AMBIENT TEMPERATURE'] = -5; verdict(world); assert.equal(world.locals.ambulance_shelter_need, 'cold'); }
 

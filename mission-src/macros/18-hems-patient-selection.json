@@ -5,12 +5,32 @@
       "then": [
         {"set":{"local":"whobringpatient"},"value":"ambulance"},
         {"set":{"local":"HEMS_DECISION_STATE"},"value":"no_transport_required"},
+        {"call_macro": "ground ops checkpoint",
+          "params": {
+            "id": "select_abort",
+            "detail": {
+              "text": "CREW_OPS_ABORT yes: {0}",
+              "params": [
+                {"text":"who={0} state={1} ticket={2} patient={3}","params":[{"local":"whobringpatient"},{"local":"HEMS_DECISION_STATE"},{"if":{"local":"HEMS_TRANSPORT_TICKET"},"eq":null,"then":"none","else":"yes"},{"local":"HEMS_PATIENT_NUMBER"}]}
+            ]}
+          }
+        },
         {"return":0}
     ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"hems_visit","actor":"n/a","target":"select HEMS patient","state":"call_multipatient_registry_crew_barrier"}},
     {"call_macro":"multipatient registry crew barrier","params":{"resource":"hems"},"result":"ready"},
     {"if": {"param":"ready"}, "ne": 1,
       "then": [
+        {"call_macro": "ground ops checkpoint",
+          "params": {
+            "id": "select_not_ready",
+            "detail": {
+              "text": "crew barrier not ready: {0}",
+              "params": [
+                {"text":"who={0} state={1} ticket={2} patient={3}","params":[{"local":"whobringpatient"},{"local":"HEMS_DECISION_STATE"},{"if":{"local":"HEMS_TRANSPORT_TICKET"},"eq":null,"then":"none","else":"yes"},{"local":"HEMS_PATIENT_NUMBER"}]}
+            ]}
+          }
+        },
         {"return":0}
     ]},
     {"if": {"local":"HEMS_TRANSPORT_TICKET"}, "ne": null,
@@ -175,7 +195,35 @@
     {"return":{"local":"HEMS_PATIENT_NUMBER"}}
   ],
   "prepare selected HEMS patient": [
+    {"call_macro": "ground ops checkpoint",
+      "params": {
+        "id": "prepare_enter",
+        "detail": {
+          "text": "who={0} state={1} ticket={2} patient={3}",
+          "params": [
+            {"local":"whobringpatient"},
+            {"local":"HEMS_DECISION_STATE"},
+            {"if": {"local":"HEMS_TRANSPORT_TICKET"},
+              "eq": null,
+              "then": "none",
+              "else": "yes"
+            },
+            {"local":"HEMS_PATIENT_NUMBER"}
+        ]}
+      }
+    },
     {"call_macro":"multipatient registry live prepare patient","params":{"ticket":{"local":"HEMS_TRANSPORT_TICKET"}},"result":"ok"},
+    {"call_macro": "ground ops checkpoint",
+      "params": {
+        "id": "prepare_result",
+        "detail": {
+          "text": "ok={0} {1}",
+          "params": [
+            {"param":"ok"},
+            {"text":"who={0} state={1} ticket={2} patient={3}","params":[{"local":"whobringpatient"},{"local":"HEMS_DECISION_STATE"},{"if":{"local":"HEMS_TRANSPORT_TICKET"},"eq":null,"then":"none","else":"yes"},{"local":"HEMS_PATIENT_NUMBER"}]}
+        ]}
+      }
+    },
     {"return":{"param":"ok"}}
   ],
   "hems patient decision core": [

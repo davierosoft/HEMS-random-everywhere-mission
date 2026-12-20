@@ -32,7 +32,7 @@ for (const name of ['random residential road nodes launcher', 'random crashed la
   for (const n of [1, 2, 3]) assert.ok(body.includes(`"set":{"local":"route_ready${n}"},"value":"no"`), `${name} must reset route_ready${n}`);
 }
 // the traffic creates its own route only when the generator did not (fallback, legacy mode)
-const traffic = JSON.stringify(scene['random traffic launcher'] || scene['random traffic launcher'.replace('launcher', '')] || Object.values(scene).filter((m) => JSON.stringify(m).includes('trafficroads')));
+const traffic = JSON.stringify(scene['mission traffic roads']);
 for (const n of [1, 2, 3]) {
   assert.ok(traffic.includes(`{"if":{"local":"route_ready${n}"},"ne":"yes","then":[{"create_route":{"name":"route${n}"`), `the traffic must create route${n} only when route_ready${n} is not yes`);
 }
