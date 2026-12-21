@@ -1,3 +1,7 @@
+## Release 0.997 170.104
+
+- Alpha: required RANDE packages (1-basic, 2a, 2b) are never checked or replaced by a fallback
+
 ## Release 0.997 170.103
 
 - Scope: address nearest, crew event, readback, address table, deceased crew fallback

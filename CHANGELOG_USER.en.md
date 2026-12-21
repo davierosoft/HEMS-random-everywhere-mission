@@ -1141,6 +1141,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.103.
 - **Test:** Remove an optional object package and start the bike, horse riding and crew emergency calls: they start with base objects.
 
+### Required object packages are never replaced
+
+- The three required object packages (basic scene objects, patients with empty stretchers, complete stretchers) are now taken as installed and never replaced by an older vehicle or person; only the optional packages (rescuers, people, cars, vans, wheels) are checked title by title with the older objects as replacement.
+- **Build history:** 0.997 170.104.
+- **Test:** Install all packages and start a road call with patients: the new stretchers and patients appear; with an optional package removed the older objects still appear.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message
@@ -2312,4 +2318,4 @@ Every build in the requested coverage has been reviewed. The ledger avoids repea
 - **0.997 170.05:** The base selection window at the end of the mission is shown again until you answer it, and the end of the mission is fully recorded for troubleshooting (see The base selection window at the end of the mission cannot get lost).
 - **0.997 170.04:** The copilot message after the engine checks is completed and cleared, and payload weight diagnostics in every phase (see The copilot message after the engine checks is completed and removed).
 - **0.997 170.57-170.73 (alpha line):** Offline search extension, settings wording, RescueTrack lists, custom missions and live map with the Companion, radio multiplayer channels, escaping crew button, CICERS selection fixes; the other changes are troubleshooting records.
-- **0.997 170.74-170.103 (alpha line):** Back buttons return to the right page, the objects test page, V3 fire fighters and police, troubleshooting records with the running build, the medical team transport, the scene address, no optional objects in fallbacks, and the crashed car of every road collision; the other changes are internal.
+- **0.997 170.74-170.104 (alpha line):** Back buttons return to the right page, the objects test page, V3 fire fighters and police, troubleshooting records with the running build, the medical team transport, the scene address, no optional objects in fallbacks, the crashed car of every road collision, and the required object packages; the other changes are internal.
