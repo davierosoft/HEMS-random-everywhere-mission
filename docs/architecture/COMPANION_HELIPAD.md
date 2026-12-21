@@ -79,3 +79,10 @@ to the tests). Meeting points and ground ambulance destinations are not converte
 Simplifications in a Companion operation: a "closest of several points" target uses the rear point; `COUPLED`,
 `WP INDEX`, `VELOCITY Z` and map icons are not sent; a distance to an actor counts as 20 m; vehicles stay mission
 objects.
+
+## Mission side of 2026-12-21 (sources, runtime PENDING)
+
+- `pad begin` writes `L:HMC_FCREW_NATION` (1 US, 2 UK, 3 FR, 4 DE, 5 NL, 6 IT, 7 PL, 0 generic) from `NATION` before the first create, so the Companion picks the titles of the country.
+- Ambulance stretcher on a pad: `rstr_pad` 0 HPG (`KIND` 2), 1 Hospital (`KIND` 5), 2 ambulance of the country (`KIND` 8), 3 Paramedics (`KIND` 9); in the seven countries only 2. The `pad send` macros map `KIND` 2 to 5, 8 or 9 accordingly.
+- Mission 101: the team medics (`KIND` 1, slots 1 and 12) carry the bag in hand, `VAR1` 3 standing and 4 walking (the Companion turns it into 0 and 1 for the HPG medic).
+- `KIND` 6 and 7 (fire fighters, police) are not written by the mission: the scene crews stay mission objects handed over through the FCREW protocol.

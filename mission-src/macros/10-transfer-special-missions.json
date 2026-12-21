@@ -7361,6 +7361,12 @@
   ],
   "organ pick up scene1": [
     {"call_macro":"pad begin"},
+    {"#comment":"User order of 2026-12-21 (mission 101, medical team transport): the two medics of the pick-up scene are doctors in coats (RANDE Medic Doctor, Doctor Woman, Doctor Woman 2; fallback Airbus H145 Medic per object). At the end of the pick-up they board through the pax doors (macro medical team board). Rear crew disembark, seats and weights are NOT done here. Runtime PENDING."},
+    {"set":{"local":"org_medic_pool"},"value":{"local":"rande_medic_pool"}},
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
+      "then": [
+        {"set":{"local":"org_medic_pool"},"value":["RANDE Medic Doctor","RANDE Medic Doctor Woman","RANDE Medic Doctor Woman 2"]}
+    ]},
     {"call_macro":"ground spot distances"},
     {"if": {"local":"xfer_location_type"}, "eq": "airport",
       "then": [
@@ -7440,7 +7446,8 @@
         {"wait_for":{"has_location":"pad_p1"},"eq":1},
         {"call_macro":"pad send 1","params":{"cmd":1,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p1","var":"lat"},"lon":{"location":"pad_p1","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":{"local":"pad1_v1"},"v2":{"local":"pad1_v2"},"end":{"local":"pad1_v1"},"wait":5}}
       ],"else": [
-        {"create_object":{"name":"ambumedic1","title":{"struct":{"local":"rande_medic_pool"},"index":{"floor":{"rand":[0,{"struct":{"local":"rande_medic_pool"},"path":"length"}]}}},"fallback_title":"Airbus H145 Medic"}}
+        {"set":{"local":"org_t1"},"value":{"struct":{"local":"org_medic_pool"},"index":{"floor":{"rand":[0,{"struct":{"local":"org_medic_pool"},"path":"length"}]}}}},
+        {"create_object":{"name":"ambumedic1","title":{"local":"org_t1"},"fallback_title":"Airbus H145 Medic"}}
     ]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
@@ -7452,10 +7459,28 @@
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
-        {"set":{"local":"pad1_v1"},"value":0},
+        {"set":{"local":"pad1_v1"},"value":{"if":{"local":"VAR_MISSION_NUMBER"},"eq":101,"then":3,"else":0}},
         {"call_macro":"pad send 1","params":{"cmd":3,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD1_AHDG","number"]},"spd":0,"v1":{"local":"pad1_v1"},"v2":{"local":"pad1_v2"},"end":{"local":"pad1_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+        {"if": {
+          "and": [
+            {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+            {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"object":"ambumedic1","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambumedic1","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+            ]}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
@@ -7472,7 +7497,8 @@
         {"wait_for":{"has_location":"pad_p12"},"eq":1},
         {"call_macro":"pad send 12","params":{"cmd":1,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p12","var":"lat"},"lon":{"location":"pad_p12","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":{"local":"pad12_v1"},"v2":{"local":"pad12_v2"},"end":{"local":"pad12_v1"},"wait":5}}
       ],"else": [
-        {"create_object":{"name":"ambumedic12","title":{"struct":{"local":"rande_medic_pool"},"index":{"floor":{"rand":[0,{"struct":{"local":"rande_medic_pool"},"path":"length"}]}}},"fallback_title":"Airbus H145 Medic"}}
+        {"set":{"local":"org_t12"},"value":{"struct":{"local":"org_medic_pool"},"index":{"floor":{"rand":[0,{"struct":{"local":"org_medic_pool"},"path":"length"}]}}}},
+        {"create_object":{"name":"ambumedic12","title":{"local":"org_t12"},"fallback_title":"Airbus H145 Medic"}}
     ]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
@@ -7484,10 +7510,72 @@
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
-        {"set":{"local":"pad12_v1"},"value":0},
+        {"set":{"local":"pad12_v1"},"value":{"if":{"local":"VAR_MISSION_NUMBER"},"eq":101,"then":3,"else":0}},
         {"call_macro":"pad send 12","params":{"cmd":3,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD12_AHDG","number"]},"spd":0,"v1":{"local":"pad12_v1"},"v2":{"local":"pad12_v2"},"end":{"local":"pad12_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"ambumedic12","var":"VAR 1"},"value":0}
+        {"if": {
+          "and": [
+            {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+            {"require":{"local":"org_t12"},"ne":"Airbus H145 Medic"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"object":"ambumedic12","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t12"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambumedic12","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic12","var":"VAR 1"},"value":0}
+            ]}
+        ]}
+    ]},
+    {"#comment":"Mission 101: a third medic (50%) waits with the other two; it boards on the right door (PAX 3). Created like the others: the Companion on slot 11 (KIND 1, bag VAR1 3), otherwise a mission object with the bag when its title is a RANDE one."},
+    {"set":{"local":"med3"},"value":0},
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
+      "then": [
+        {"set":{"local":"med3"},"value":{"floor":{"rand":[0,2]}}}
+    ]},
+    {"if": {"local":"med3"}, "eq": 1,
+      "then": [
+        {"if": {"local":"pad_on"}, "ne": 1,
+          "then": [
+            {"set":{"local":"org_t13"},"value":{"struct":{"local":"org_medic_pool"},"index":{"floor":{"rand":[0,{"struct":{"local":"org_medic_pool"},"path":"length"}]}}}},
+            {"call_macro":"create trace begin","params":{"obj_name":"ambumedic13","obj_title":"Airbus H145 Medic"}},
+            {"create_object":{"name":"ambumedic13","title":{"local":"org_t13"},"fallback_title":"Airbus H145 Medic","location":{"bearing2":90,"dist":1.5,"heading":0,"object":"ambumedic12"}}},
+            {"call_macro":"create trace end","params":{"obj_name":"ambumedic13"}},
+            {"if": {"local":"org_t13"}, "ne": "Airbus H145 Medic",
+              "then": [
+                {"set":{"object":"ambumedic13","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"if": {
+                  "and": [
+                    {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                    {"require":{"local":"org_t13"},"ne":"Airbus H145 Medic"}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"object":"ambumedic13","var":"VAR 1"},"value":3}
+                  ],"else": [
+                    {"set":{"object":"ambumedic13","var":"VAR 1"},"value":0}
+                ]}
+            ]}
+        ]},
+        {"if": {"local":"pad_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"pad11_has"},"value":1},
+            {"set":{"local":"pad11_v1"},"value":3},
+            {"set":{"local":"pad11_v2"},"value":0},
+            {"create_location": "pad_p11",
+              "zones": [
+                {"zone":{"location":{"bearing":0,"dist":3}}}
+            ]},
+            {"sleep":0.2},
+            {"wait_for":{"has_location":"pad_p11"},"eq":1},
+            {"call_macro":"pad send 11","params":{"cmd":1,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p11","var":"lat"},"lon":{"location":"pad_p11","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":{"local":"pad11_v1"},"v2":{"local":"pad11_v2"},"end":{"local":"pad11_v1"},"wait":5}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
@@ -7725,17 +7813,82 @@
             ]},
             {"sleep":0.2},
             {"wait_for":{"has_location":"pad_w1"},"eq":1},
-            {"call_macro":"pad send 1","params":{"cmd":2,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w1","var":"lat"},"lon":{"location":"pad_w1","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":1,"v2":{"local":"pad1_v2"},"end":1,"wait":180}},
+            {"call_macro": "pad send 1",
+              "params": {
+                "cmd": 2,
+                "kind": 1,
+                "ref": 0,
+                "brg": 0,
+                "dist": 0,
+                "lat": {"location":"pad_w1","var":"lat"},
+                "lon": {"location":"pad_w1","var":"lon"},
+                "flat": 0,
+                "flon": 0,
+                "hdg": -1,
+                "spd": 5,
+                "v1": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "v2": {"local":"pad1_v2"},
+                "end": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "wait": 180
+              }
+            },
             {"create_location": "pad_w1",
               "zones": [
                 {"zone":{"location":{"bearing":35,"dist":4}}}
             ]},
             {"sleep":0.2},
             {"wait_for":{"has_location":"pad_w1"},"eq":1},
-            {"call_macro":"pad send 1","params":{"cmd":2,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w1","var":"lat"},"lon":{"location":"pad_w1","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":1,"v2":{"local":"pad1_v2"},"end":1,"wait":180}},
-            {"set":{"local":"pad1_v1"},"value":1}
+            {"call_macro": "pad send 1",
+              "params": {
+                "cmd": 2,
+                "kind": 1,
+                "ref": 0,
+                "brg": 0,
+                "dist": 0,
+                "lat": {"location":"pad_w1","var":"lat"},
+                "lon": {"location":"pad_w1","var":"lon"},
+                "flat": 0,
+                "flon": 0,
+                "hdg": -1,
+                "spd": 5,
+                "v1": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "v2": {"local":"pad1_v2"},
+                "end": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "wait": 180
+              }
+            },
+            {"set":{"local":"pad1_v1"},"value":{"if":{"local":"VAR_MISSION_NUMBER"},"eq":101,"then":4,"else":1}}
           ],"else": [
-            {"drive_object":{"name":"ambumedic1","to":[{"closest":["LRUP",{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"ambumedic1"},{"bearing":35,"dist":4}],"VAR1":1,"speed":5}}
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"drive_object":{"name":"ambumedic1","to":[{"closest":["LRUP",{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"ambumedic1"},{"bearing":35,"dist":4}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic1","to":[{"closest":["LRUP",{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"ambumedic1"},{"bearing":35,"dist":4}],"VAR1":1,"speed":5}}
+            ]}
         ]},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
@@ -7743,10 +7896,19 @@
         ]},
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
-            {"set":{"local":"pad1_v1"},"value":0},
+            {"set":{"local":"pad1_v1"},"value":{"if":{"local":"VAR_MISSION_NUMBER"},"eq":101,"then":3,"else":0}},
             {"call_macro":"pad send 1","params":{"cmd":3,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD1_AHDG","number"]},"spd":0,"v1":{"local":"pad1_v1"},"v2":{"local":"pad1_v2"},"end":{"local":"pad1_v1"},"wait":5}}
           ],"else": [
-            {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambumedic1","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+            ]}
         ]}
     ]}},
     {"sleep":0.5},
@@ -7798,11 +7960,76 @@
             ]},
             {"sleep":0.2},
             {"wait_for":{"has_location":"pad_w1"},"eq":1},
-            {"call_macro":"pad send 1","params":{"cmd":2,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w1","var":"lat"},"lon":{"location":"pad_w1","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":6,"v1":1,"v2":{"local":"pad1_v2"},"end":1,"wait":180}},
-            {"call_macro":"pad send 1","params":{"cmd":2,"kind":1,"ref":2,"brg":270,"dist":1.5,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":6,"v1":1,"v2":{"local":"pad1_v2"},"end":1,"wait":180}},
-            {"set":{"local":"pad1_v1"},"value":1}
+            {"call_macro": "pad send 1",
+              "params": {
+                "cmd": 2,
+                "kind": 1,
+                "ref": 0,
+                "brg": 0,
+                "dist": 0,
+                "lat": {"location":"pad_w1","var":"lat"},
+                "lon": {"location":"pad_w1","var":"lon"},
+                "flat": 0,
+                "flon": 0,
+                "hdg": -1,
+                "spd": 6,
+                "v1": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "v2": {"local":"pad1_v2"},
+                "end": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "wait": 180
+              }
+            },
+            {"call_macro": "pad send 1",
+              "params": {
+                "cmd": 2,
+                "kind": 1,
+                "ref": 2,
+                "brg": 270,
+                "dist": 1.5,
+                "lat": 0,
+                "lon": 0,
+                "flat": 0,
+                "flon": 0,
+                "hdg": -1,
+                "spd": 6,
+                "v1": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "v2": {"local":"pad1_v2"},
+                "end": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "wait": 180
+              }
+            },
+            {"set":{"local":"pad1_v1"},"value":{"if":{"local":"VAR_MISSION_NUMBER"},"eq":101,"then":4,"else":1}}
           ],"else": [
-            {"drive_object":{"name":"ambumedic1","to":[{"closest":["LRUP",{"bearing":40,"dist":8},{"bearing":165,"dist":9}],"to":"ambustretcher1"},{"bearing2":270,"dist":1.5,"object":"ambustretcher1"}],"VAR1":1,"speed":6}}
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"drive_object":{"name":"ambumedic1","to":[{"closest":["LRUP",{"bearing":40,"dist":8},{"bearing":165,"dist":9}],"to":"ambustretcher1"},{"bearing2":270,"dist":1.5,"object":"ambustretcher1"}],"VAR1":4,"speed":6}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic1","to":[{"closest":["LRUP",{"bearing":40,"dist":8},{"bearing":165,"dist":9}],"to":"ambustretcher1"},{"bearing2":270,"dist":1.5,"object":"ambustretcher1"}],"VAR1":1,"speed":6}}
+            ]}
         ]},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
@@ -7820,10 +8047,19 @@
         ]},
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
-            {"set":{"local":"pad1_v1"},"value":0},
+            {"set":{"local":"pad1_v1"},"value":{"if":{"local":"VAR_MISSION_NUMBER"},"eq":101,"then":3,"else":0}},
             {"call_macro":"pad send 1","params":{"cmd":3,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD1_AHDG","number"]},"spd":0,"v1":{"local":"pad1_v1"},"v2":{"local":"pad1_v2"},"end":{"local":"pad1_v1"},"wait":5}}
           ],"else": [
-            {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambumedic1","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+            ]}
         ]}
     ]}},
     {"sleep":[1,2]},
@@ -8028,13 +8264,25 @@
             {"destroy_object":"hoist_crew"}
         ]}
     ]},
-    {"if": {"local":"CREW"}, "eq": 5,
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
       "then": [
-        {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
+        {"call_macro":"medical team board"}
     ]},
-    {"if": {"local":"CREW"}, "ne": 5,
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
       "then": [
-        {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
+      ],"else": [
+        {"if": {"local":"CREW"}, "eq": 5,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
+        ]}
+    ]},
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
+      "then": [
+      ],"else": [
+        {"if": {"local":"CREW"}, "ne": 5,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
+        ]}
     ]},
     {"close_door":"pax_right"},
     {"set_message":{"text":"Pick-up completed"}},
@@ -8158,5 +8406,307 @@
         {"call_macro":"DF emergency beacon clear","params":{"frequency":121500,"frequency_mhz":121.5,"reset_range":"yes"}},
         {"set":{"local":"CARLS_DF_SAR_PLB_PERSON_ACTIVE"},"value":"no"}
     ]}}
+  ],
+  "medical team board": [
+    {"#comment":"Mission 101: the medics of the pick-up scene (ambumedic1 and ambumedic12) walk to the pax doors (ambumedic1 right, ambumedic12 left) and are removed, as if they boarded. The bag in hand (VAR1 3 or 4) is NOT written yet. Companion path (pad_on 1): walk command 2 to the door point, then remove 4. Seats (SDK_PAX), the disembark of the rear crew and the payload weights are not written here. Runtime PENDING."},
+    {"open_door":"pax_left"},
+    {"call_macro":"ensure door","params":{"door":"pax_right","want":"open"}},
+    {"create_thread": {
+      "commands": [
+        {"if": {"local":"pad_on"}, "ne": 1,
+          "then": [
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t12"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"drive_object":{"name":"ambumedic12","to":[{"closest":[{"bearing":330,"dist":9},{"bearing":300,"dist":7},{"bearing":270,"dist":5},{"bearing":240,"dist":7},{"bearing":210,"dist":9}],"to":"ambumedic12"},"lpaxdoor"],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic12","to":[{"closest":[{"bearing":330,"dist":9},{"bearing":300,"dist":7},{"bearing":270,"dist":5},{"bearing":240,"dist":7},{"bearing":210,"dist":9}],"to":"ambumedic12"},"lpaxdoor"],"VAR1":1,"speed":5}}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t12"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambumedic12","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic12","var":"VAR 1"},"value":0}
+            ]},
+            {"destroy_object":"ambumedic12"}
+        ]},
+        {"if": {"local":"pad_on"}, "eq": 1,
+          "then": [
+            {"create_location": "pad_w12",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"lpaxdoor"}}}
+            ]},
+            {"sleep":0.2},
+            {"wait_for":{"has_location":"pad_w12"},"eq":1},
+            {"call_macro": "pad send 12",
+              "params": {
+                "cmd": 2,
+                "kind": 1,
+                "ref": 0,
+                "brg": 0,
+                "dist": 0,
+                "lat": {"location":"pad_w12","var":"lat"},
+                "lon": {"location":"pad_w12","var":"lon"},
+                "flat": 0,
+                "flon": 0,
+                "hdg": -1,
+                "spd": 5,
+                "v1": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "v2": {"local":"pad12_v2"},
+                "end": {
+                  "if": {"local":"VAR_MISSION_NUMBER"},
+                  "eq": 101,
+                  "then": 4,
+                  "else": 1
+                },
+                "wait": 180
+              }
+            },
+            {"set":{"local":"pad12_has"},"value":0},
+            {"call_macro":"pad send 12","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+        ]}
+    ]}},
+    {"if": {"local":"pad_on"}, "ne": 1,
+      "then": [
+        {"if": {
+          "and": [
+            {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+            {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+          ]}, "eq": 1,
+          "then": [
+            {"drive_object":{"name":"ambumedic1","to":[{"closest":[{"bearing":240,"dist":6},{"bearing":210,"dist":5},{"bearing":150,"dist":5},{"bearing":120,"dist":6}],"to":"ambumedic1"},"reardoorside","rpaxdoor"],"VAR1":4,"speed":5}}
+          ],"else": [
+            {"drive_object":{"name":"ambumedic1","to":[{"closest":[{"bearing":240,"dist":6},{"bearing":210,"dist":5},{"bearing":150,"dist":5},{"bearing":120,"dist":6}],"to":"ambumedic1"},"reardoorside","rpaxdoor"],"VAR1":1,"speed":5}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+            {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"object":"ambumedic1","var":"VAR 1"},"value":3}
+          ],"else": [
+            {"set":{"object":"ambumedic1","var":"VAR 1"},"value":0}
+        ]},
+        {"destroy_object":"ambumedic1"}
+    ]},
+    {"if": {"local":"pad_on"}, "eq": 1,
+      "then": [
+        {"create_location": "pad_w1",
+          "zones": [
+            {"zone":{"location":{"bearing2":0,"dist":0,"object":"rpaxdoor"}}}
+        ]},
+        {"sleep":0.2},
+        {"wait_for":{"has_location":"pad_w1"},"eq":1},
+        {"call_macro": "pad send 1",
+          "params": {
+            "cmd": 2,
+            "kind": 1,
+            "ref": 0,
+            "brg": 0,
+            "dist": 0,
+            "lat": {"location":"pad_w1","var":"lat"},
+            "lon": {"location":"pad_w1","var":"lon"},
+            "flat": 0,
+            "flon": 0,
+            "hdg": -1,
+            "spd": 5,
+            "v1": {
+              "if": {"local":"VAR_MISSION_NUMBER"},
+              "eq": 101,
+              "then": 4,
+              "else": 1
+            },
+            "v2": {"local":"pad1_v2"},
+            "end": {
+              "if": {"local":"VAR_MISSION_NUMBER"},
+              "eq": 101,
+              "then": 4,
+              "else": 1
+            },
+            "wait": 180
+          }
+        },
+        {"set":{"local":"pad1_has"},"value":0},
+        {"call_macro":"pad send 1","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+    ]},
+    {"sleep":1},
+    {"if": {"local":"med3"}, "eq": 1,
+      "then": [
+        {"if": {"local":"pad_on"}, "ne": 1,
+          "then": [
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t13"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"drive_object":{"name":"ambumedic13","to":[{"closest":[{"bearing":240,"dist":6},{"bearing":210,"dist":5},{"bearing":150,"dist":5},{"bearing":120,"dist":6}],"to":"ambumedic13"},"reardoorside","rpaxdoor"],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic13","to":[{"closest":[{"bearing":240,"dist":6},{"bearing":210,"dist":5},{"bearing":150,"dist":5},{"bearing":120,"dist":6}],"to":"ambumedic13"},"reardoorside","rpaxdoor"],"VAR1":1,"speed":5}}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t13"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"object":"ambumedic13","var":"VAR 1"},"value":3}
+              ],"else": [
+                {"set":{"object":"ambumedic13","var":"VAR 1"},"value":0}
+            ]},
+            {"destroy_object":"ambumedic13"}
+        ]},
+        {"if": {"local":"pad_on"}, "eq": 1,
+          "then": [
+            {"create_location": "pad_w11",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"rpaxdoor"}}}
+            ]},
+            {"sleep":0.2},
+            {"wait_for":{"has_location":"pad_w11"},"eq":1},
+            {"call_macro":"pad send 11","params":{"cmd":2,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w11","var":"lat"},"lon":{"location":"pad_w11","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":4,"v2":{"local":"pad11_v2"},"end":4,"wait":180}},
+            {"set":{"local":"pad11_has"},"value":0},
+            {"call_macro":"pad send 11","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+        ]}
+    ]},
+    {"call_macro":"rear crew seats","params":{"state":"off"}},
+    {"call_macro":"medical team seats","params":{"state":"on"}},
+    {"close_door":"pax_left"}
+  ],
+  "medical team deliver": [
+    {"#comment":"User order of 2026-12-21 (mission 101): the medics are in an urgent transport. At the hospital the seats are emptied, the medics get out of the helicopter at the door points the crew uses, walk with the bag in hand to the hospital medic by the same route as the crew (0.7 m from the hospital medic: bearing2 0, dist 0.7; Companion: ref 2, brg 0, dist 0.7) and enter the hospital: at the end of the walk they are removed (destroy; Companion CMD 4), they never stay on the pad. Same titles as at the pick-up (org_t1, org_t12, org_t13); Companion slots 1, 12, 11. Runtime PENDING. The three walks start 2.5 s apart (0, 2.5, 5 s) at the same speed (5 km/h), so they never overlap."},
+    {"call_macro":"medical team seats","params":{"state":"off"}},
+    {"create_thread": {
+      "commands": [
+        {"if": {"local":"pad_on"}, "ne": 1,
+          "then": [
+            {"if": {"local":"org_t1"}, "eq": null,
+              "then": [
+                {"set":{"local":"org_t1"},"value":"Airbus H145 Medic"}
+            ]},
+            {"call_macro":"create trace begin","params":{"obj_name":"ambumedic1","obj_title":"Airbus H145 Medic"}},
+            {"create_object":{"name":"ambumedic1","title":{"local":"org_t1"},"fallback_title":"Airbus H145 Medic","location":{"bearing":45,"dist":2.9,"heading":0}}},
+            {"call_macro":"create trace end","params":{"obj_name":"ambumedic1"}},
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t1"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"drive_object":{"name":"ambumedic1","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic1","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":1,"speed":5}}
+            ]},
+            {"destroy_object":"ambumedic1"}
+        ]},
+        {"if": {"local":"pad_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"pad1_has"},"value":1},
+            {"create_location": "pad_d1",
+              "zones": [
+                {"zone":{"location":{"bearing":45,"dist":2.9}}}
+            ]},
+            {"sleep":0.2},
+            {"wait_for":{"has_location":"pad_d1"},"eq":1},
+            {"call_macro":"pad send 1","params":{"cmd":1,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_d1","var":"lat"},"lon":{"location":"pad_d1","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":3,"v2":0,"end":3,"wait":5}},
+            {"call_macro":"pad send 1","params":{"cmd":2,"kind":1,"ref":2,"brg":0,"dist":0.7,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":4,"v2":0,"end":3,"wait":180}},
+            {"set":{"local":"pad1_has"},"value":0},
+            {"call_macro":"pad send 1","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+        ]}
+    ]}},
+    {"create_thread": {
+      "commands": [
+        {"sleep":2.5},
+        {"if": {"local":"pad_on"}, "ne": 1,
+          "then": [
+            {"if": {"local":"org_t12"}, "eq": null,
+              "then": [
+                {"set":{"local":"org_t12"},"value":"Airbus H145 Medic"}
+            ]},
+            {"call_macro":"create trace begin","params":{"obj_name":"ambumedic12","obj_title":"Airbus H145 Medic"}},
+            {"create_object":{"name":"ambumedic12","title":{"local":"org_t12"},"fallback_title":"Airbus H145 Medic","location":"lpaxdoor"}},
+            {"call_macro":"create trace end","params":{"obj_name":"ambumedic12"}},
+            {"if": {
+              "and": [
+                {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                {"require":{"local":"org_t12"},"ne":"Airbus H145 Medic"}
+              ]}, "eq": 1,
+              "then": [
+                {"drive_object":{"name":"ambumedic12","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":4,"speed":5}}
+              ],"else": [
+                {"drive_object":{"name":"ambumedic12","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":1,"speed":5}}
+            ]},
+            {"destroy_object":"ambumedic12"}
+        ]},
+        {"if": {"local":"pad_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"pad12_has"},"value":1},
+            {"create_location": "pad_d12",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":0,"object":"lpaxdoor"}}}
+            ]},
+            {"sleep":0.2},
+            {"wait_for":{"has_location":"pad_d12"},"eq":1},
+            {"call_macro":"pad send 12","params":{"cmd":1,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_d12","var":"lat"},"lon":{"location":"pad_d12","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":3,"v2":0,"end":3,"wait":5}},
+            {"call_macro":"pad send 12","params":{"cmd":2,"kind":1,"ref":2,"brg":0,"dist":0.7,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":4,"v2":0,"end":3,"wait":180}},
+            {"set":{"local":"pad12_has"},"value":0},
+            {"call_macro":"pad send 12","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+        ]}
+    ]}},
+    {"if": {"local":"med3"}, "eq": 1,
+      "then": [
+        {"create_thread": {
+          "commands": [
+            {"sleep":5},
+            {"if": {"local":"pad_on"}, "ne": 1,
+              "then": [
+                {"if": {"local":"org_t13"}, "eq": null,
+                  "then": [
+                    {"set":{"local":"org_t13"},"value":"Airbus H145 Medic"}
+                ]},
+                {"call_macro":"create trace begin","params":{"obj_name":"ambumedic13","obj_title":"Airbus H145 Medic"}},
+                {"create_object":{"name":"ambumedic13","title":{"local":"org_t13"},"fallback_title":"Airbus H145 Medic","location":{"bearing":45,"dist":2.9,"heading":0}}},
+                {"call_macro":"create trace end","params":{"obj_name":"ambumedic13"}},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"VAR_MISSION_NUMBER"},"eq":101},
+                    {"require":{"local":"org_t13"},"ne":"Airbus H145 Medic"}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"drive_object":{"name":"ambumedic13","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":4,"speed":5}}
+                  ],"else": [
+                    {"drive_object":{"name":"ambumedic13","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":1,"speed":5}}
+                ]},
+                {"destroy_object":"ambumedic13"}
+            ]},
+            {"if": {"local":"pad_on"}, "eq": 1,
+              "then": [
+                {"set":{"local":"pad11_has"},"value":1},
+                {"create_location": "pad_d11",
+                  "zones": [
+                    {"zone":{"location":{"bearing":45,"dist":2.9}}}
+                ]},
+                {"sleep":0.2},
+                {"wait_for":{"has_location":"pad_d11"},"eq":1},
+                {"call_macro":"pad send 11","params":{"cmd":1,"kind":1,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_d11","var":"lat"},"lon":{"location":"pad_d11","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":3,"v2":0,"end":3,"wait":5}},
+                {"call_macro":"pad send 11","params":{"cmd":2,"kind":1,"ref":2,"brg":0,"dist":0.7,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":4,"v2":0,"end":3,"wait":180}},
+                {"set":{"local":"pad11_has"},"value":0},
+                {"call_macro":"pad send 11","params":{"cmd":4,"kind":1,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":0,"v1":0,"v2":0,"end":0,"wait":5}}
+            ]}
+        ]}}
+    ]}
   ]
 }

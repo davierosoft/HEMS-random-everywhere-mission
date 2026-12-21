@@ -1,0 +1,7895 @@
+{
+ "title": "SCENE ADDRESS QUERY TEST",
+ "id": "scene_address_query_test",
+ "start_info": {
+  "icon_src": "",
+  "query": []
+ },
+ "objectives": [
+  {
+   "title": "SCENE ADDRESS QUERY TEST",
+   "commands": [
+    {
+     "set_briefing_dialog": 1
+    },
+    {
+     "wait_for": 1,
+     "lt": 0
+    }
+   ]
+  }
+ ],
+ "macros": {
+  "osm address query a": [
+   {
+    "set": {
+     "local": "ra_type"
+    },
+    "value": "query not finished"
+   },
+   {
+    "#comment": "Standalone test (user order of 2026-12-21, never part of the mission): same osm_query_data as the mission macro scene address lookup, query a, around the helicopter. Shows elements.length and per element index, type, id, lat, lon, center, name, street, number, highway, place, distance, plus the element the mission would take (nearest to the helicopter)."
+   },
+   {
+    "create_location": "heli",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "create_location": "scene_addr_loc",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "ra_n"
+    },
+    "value": "ERROR"
+   },
+   {
+    "try": [
+     {
+      "set": {
+       "param": "d"
+      },
+      "value": null
+     },
+     {
+      "set": {
+       "param": "sa_w"
+      },
+      "value": 0
+     },
+     {
+      "osm_query_data": "[out:json];nwr({{bbox}})[\"addr:street\"][\"addr:housenumber\"];out tags center;",
+      "location": "scene_addr_loc",
+      "size": 120,
+      "result": "d"
+     },
+     {
+      "while": {
+       "and": [
+        {
+         "require": {
+          "param": "d"
+         },
+         "eq": null
+        },
+        {
+         "require": {
+          "param": "sa_w"
+         },
+         "lt": 30
+        }
+       ]
+      },
+      "eq": 1,
+      "do": [
+       {
+        "sleep": 0.5
+       },
+       {
+        "set": {
+         "param": "sa_w"
+        },
+        "value": {
+         "add": [
+          {
+           "param": "sa_w"
+          },
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "ra_type"
+      },
+      "value": "result received"
+     },
+     {
+      "set": {
+       "local": "ra_n"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "param": "d"
+        },
+        "path": "elements"
+       },
+       "path": "length"
+      }
+     },
+     {
+      "call_macro": "scene address nearest",
+      "params": {
+       "data": {
+        "param": "d"
+       }
+      }
+     },
+     {
+      "set": {
+       "local": "ra_best"
+      },
+      "value": {
+       "local": "sa_bi"
+      }
+     },
+     {
+      "set": {
+       "local": "ra_dist"
+      },
+      "value": {
+       "local": "sa_best"
+      }
+     }
+    ],
+    "catch": [
+     {
+      "set": {
+       "local": "ra_err"
+      },
+      "value": {
+       "param": "$ERROR"
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "local": "ra_n"
+    },
+    "eq": null,
+    "then": [
+     {
+      "set": {
+       "local": "ra_type"
+      },
+      "value": "NO ELEMENTS FIELD (answer null or failed)"
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "ra_0"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "gt": 0
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "ra_0"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        0,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "ra_1"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "gt": 1
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "ra_1"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        1,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "ra_2"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "gt": 2
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "ra_2"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        2,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "ra_3"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "gt": 3
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "ra_3"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        3,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "ra_4"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "gt": 4
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "ra_4"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        4,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "ra_5"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "ra_n"
+       },
+       "gt": 5
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "ra_5"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        5,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   }
+  ],
+  "osm address query b": [
+   {
+    "set": {
+     "local": "rb_type"
+    },
+    "value": "query not finished"
+   },
+   {
+    "#comment": "Standalone test (user order of 2026-12-21, never part of the mission): same osm_query_data as the mission macro scene address lookup, query b, around the helicopter. Shows elements.length and per element index, type, id, lat, lon, center, name, street, number, highway, place, distance, plus the element the mission would take (nearest to the helicopter)."
+   },
+   {
+    "create_location": "heli",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "create_location": "scene_addr_loc",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rb_n"
+    },
+    "value": "ERROR"
+   },
+   {
+    "try": [
+     {
+      "set": {
+       "param": "d"
+      },
+      "value": null
+     },
+     {
+      "set": {
+       "param": "sa_w"
+      },
+      "value": 0
+     },
+     {
+      "osm_query_data": "[out:json];way({{bbox}})[highway][name];out tags center;",
+      "location": "scene_addr_loc",
+      "size": 120,
+      "result": "d"
+     },
+     {
+      "while": {
+       "and": [
+        {
+         "require": {
+          "param": "d"
+         },
+         "eq": null
+        },
+        {
+         "require": {
+          "param": "sa_w"
+         },
+         "lt": 30
+        }
+       ]
+      },
+      "eq": 1,
+      "do": [
+       {
+        "sleep": 0.5
+       },
+       {
+        "set": {
+         "param": "sa_w"
+        },
+        "value": {
+         "add": [
+          {
+           "param": "sa_w"
+          },
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "rb_type"
+      },
+      "value": "result received"
+     },
+     {
+      "set": {
+       "local": "rb_n"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "param": "d"
+        },
+        "path": "elements"
+       },
+       "path": "length"
+      }
+     },
+     {
+      "call_macro": "scene address nearest",
+      "params": {
+       "data": {
+        "param": "d"
+       }
+      }
+     },
+     {
+      "set": {
+       "local": "rb_best"
+      },
+      "value": {
+       "local": "sa_bi"
+      }
+     },
+     {
+      "set": {
+       "local": "rb_dist"
+      },
+      "value": {
+       "local": "sa_best"
+      }
+     }
+    ],
+    "catch": [
+     {
+      "set": {
+       "local": "rb_err"
+      },
+      "value": {
+       "param": "$ERROR"
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "local": "rb_n"
+    },
+    "eq": null,
+    "then": [
+     {
+      "set": {
+       "local": "rb_type"
+      },
+      "value": "NO ELEMENTS FIELD (answer null or failed)"
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rb_0"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "gt": 0
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rb_0"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        0,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rb_1"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "gt": 1
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rb_1"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        1,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rb_2"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "gt": 2
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rb_2"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        2,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rb_3"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "gt": 3
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rb_3"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        3,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rb_4"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "gt": 4
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rb_4"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        4,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rb_5"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rb_n"
+       },
+       "gt": 5
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rb_5"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        5,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   }
+  ],
+  "osm address query c": [
+   {
+    "set": {
+     "local": "rc_type"
+    },
+    "value": "query not finished"
+   },
+   {
+    "#comment": "Standalone test (user order of 2026-12-21, never part of the mission): same osm_query_data as the mission macro scene address lookup, query c, around the helicopter. Shows elements.length and per element index, type, id, lat, lon, center, name, street, number, highway, place, distance, plus the element the mission would take (nearest to the helicopter)."
+   },
+   {
+    "create_location": "heli",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "create_location": "scene_addr_loc",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rc_n"
+    },
+    "value": "ERROR"
+   },
+   {
+    "try": [
+     {
+      "set": {
+       "param": "d"
+      },
+      "value": null
+     },
+     {
+      "set": {
+       "param": "sa_w"
+      },
+      "value": 0
+     },
+     {
+      "osm_query_data": "[out:json];node[\"highway\"=\"milestone\"][\"distance\"]({{bbox}});out tags center;",
+      "location": "scene_addr_loc",
+      "size": 1500,
+      "result": "d"
+     },
+     {
+      "while": {
+       "and": [
+        {
+         "require": {
+          "param": "d"
+         },
+         "eq": null
+        },
+        {
+         "require": {
+          "param": "sa_w"
+         },
+         "lt": 30
+        }
+       ]
+      },
+      "eq": 1,
+      "do": [
+       {
+        "sleep": 0.5
+       },
+       {
+        "set": {
+         "param": "sa_w"
+        },
+        "value": {
+         "add": [
+          {
+           "param": "sa_w"
+          },
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "rc_type"
+      },
+      "value": "result received"
+     },
+     {
+      "set": {
+       "local": "rc_n"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "param": "d"
+        },
+        "path": "elements"
+       },
+       "path": "length"
+      }
+     },
+     {
+      "call_macro": "scene address nearest",
+      "params": {
+       "data": {
+        "param": "d"
+       }
+      }
+     },
+     {
+      "set": {
+       "local": "rc_best"
+      },
+      "value": {
+       "local": "sa_bi"
+      }
+     },
+     {
+      "set": {
+       "local": "rc_dist"
+      },
+      "value": {
+       "local": "sa_best"
+      }
+     }
+    ],
+    "catch": [
+     {
+      "set": {
+       "local": "rc_err"
+      },
+      "value": {
+       "param": "$ERROR"
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "local": "rc_n"
+    },
+    "eq": null,
+    "then": [
+     {
+      "set": {
+       "local": "rc_type"
+      },
+      "value": "NO ELEMENTS FIELD (answer null or failed)"
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rc_0"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "gt": 0
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rc_0"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        0,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rc_1"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "gt": 1
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rc_1"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        1,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rc_2"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "gt": 2
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rc_2"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        2,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rc_3"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "gt": 3
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rc_3"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        3,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rc_4"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "gt": 4
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rc_4"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        4,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rc_5"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rc_n"
+       },
+       "gt": 5
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rc_5"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        5,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   }
+  ],
+  "osm address query d": [
+   {
+    "set": {
+     "local": "rd_type"
+    },
+    "value": "query not finished"
+   },
+   {
+    "#comment": "Standalone test (user order of 2026-12-21, never part of the mission): same osm_query_data as the mission macro scene address lookup, query d, around the helicopter. Shows elements.length and per element index, type, id, lat, lon, center, name, street, number, highway, place, distance, plus the element the mission would take (nearest to the helicopter)."
+   },
+   {
+    "create_location": "heli",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "create_location": "scene_addr_loc",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rd_n"
+    },
+    "value": "ERROR"
+   },
+   {
+    "try": [
+     {
+      "set": {
+       "param": "d"
+      },
+      "value": null
+     },
+     {
+      "set": {
+       "param": "sa_w"
+      },
+      "value": 0
+     },
+     {
+      "osm_query_data": "[out:json];node[\"place\"][\"name\"]({{bbox}});out tags center;",
+      "location": "scene_addr_loc",
+      "size": 4000,
+      "result": "d"
+     },
+     {
+      "while": {
+       "and": [
+        {
+         "require": {
+          "param": "d"
+         },
+         "eq": null
+        },
+        {
+         "require": {
+          "param": "sa_w"
+         },
+         "lt": 30
+        }
+       ]
+      },
+      "eq": 1,
+      "do": [
+       {
+        "sleep": 0.5
+       },
+       {
+        "set": {
+         "param": "sa_w"
+        },
+        "value": {
+         "add": [
+          {
+           "param": "sa_w"
+          },
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "rd_type"
+      },
+      "value": "result received"
+     },
+     {
+      "set": {
+       "local": "rd_n"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "param": "d"
+        },
+        "path": "elements"
+       },
+       "path": "length"
+      }
+     },
+     {
+      "call_macro": "scene address nearest",
+      "params": {
+       "data": {
+        "param": "d"
+       }
+      }
+     },
+     {
+      "set": {
+       "local": "rd_best"
+      },
+      "value": {
+       "local": "sa_bi"
+      }
+     },
+     {
+      "set": {
+       "local": "rd_dist"
+      },
+      "value": {
+       "local": "sa_best"
+      }
+     }
+    ],
+    "catch": [
+     {
+      "set": {
+       "local": "rd_err"
+      },
+      "value": {
+       "param": "$ERROR"
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "local": "rd_n"
+    },
+    "eq": null,
+    "then": [
+     {
+      "set": {
+       "local": "rd_type"
+      },
+      "value": "NO ELEMENTS FIELD (answer null or failed)"
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rd_0"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "gt": 0
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rd_0"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        0,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rd_1"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "gt": 1
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rd_1"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        1,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rd_2"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "gt": 2
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rd_2"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        2,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rd_3"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "gt": 3
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rd_3"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        3,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rd_4"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "gt": 4
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rd_4"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        4,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "rd_5"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rd_n"
+       },
+       "gt": 5
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "rd_5"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} clat {5} clon {6} | {7} | {8} {9} | hw {10} place {11} dist {12}",
+       "params": [
+        5,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "center.lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:street"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.addr:housenumber"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.highway"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.distance"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   }
+  ],
+  "osm address query all": [
+   {
+    "call_macro": "osm address query a"
+   },
+   {
+    "call_macro": "osm address query b"
+   },
+   {
+    "call_macro": "osm address query c"
+   },
+   {
+    "call_macro": "osm address query d"
+   },
+   {
+    "call_macro": "osm address query e"
+   }
+  ],
+  "scene address nearest": [
+   {
+    "#comment": "User order of 2026-12-21: an Overpass answer holds several elements not sorted by distance (several towns in one 4000 m box); the first one may be the far one. Reads the param data (elements with lat/lon or center.lat/center.lon, query ending in out tags center), measures each (at most 25) from accident_location and leaves the nearest in the local sa_bi (0 when nothing has a position). Runtime PENDING."
+   },
+   {
+    "set": {
+     "local": "sa_bi"
+    },
+    "value": 0
+   },
+   {
+    "set": {
+     "local": "sa_best"
+    },
+    "value": 999999
+   },
+   {
+    "set": {
+     "local": "sa_i"
+    },
+    "value": 0
+   },
+   {
+    "set": {
+     "local": "sa_n"
+    },
+    "value": {
+     "struct": {
+      "struct": {
+       "param": "data"
+      },
+      "path": "elements"
+     },
+     "path": "length"
+    }
+   },
+   {
+    "if": {
+     "local": "sa_n"
+    },
+    "gt": 25,
+    "then": [
+     {
+      "set": {
+       "local": "sa_n"
+      },
+      "value": 25
+     }
+    ]
+   },
+   {
+    "while": {
+     "local": "sa_i"
+    },
+    "lt": {
+     "local": "sa_n"
+    },
+    "do": [
+     {
+      "set": {
+       "local": "sa_la"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "struct": {
+          "param": "data"
+         },
+         "path": "elements"
+        },
+        "index": {
+         "local": "sa_i"
+        }
+       },
+       "path": "lat"
+      }
+     },
+     {
+      "set": {
+       "local": "sa_lo"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "struct": {
+          "param": "data"
+         },
+         "path": "elements"
+        },
+        "index": {
+         "local": "sa_i"
+        }
+       },
+       "path": "lon"
+      }
+     },
+     {
+      "if": {
+       "local": "sa_la"
+      },
+      "eq": null,
+      "then": [
+       {
+        "set": {
+         "local": "sa_la"
+        },
+        "value": {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "data"
+           },
+           "path": "elements"
+          },
+          "index": {
+           "local": "sa_i"
+          }
+         },
+         "path": "center.lat"
+        }
+       },
+       {
+        "set": {
+         "local": "sa_lo"
+        },
+        "value": {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "data"
+           },
+           "path": "elements"
+          },
+          "index": {
+           "local": "sa_i"
+          }
+         },
+         "path": "center.lon"
+        }
+       }
+      ]
+     },
+     {
+      "if": {
+       "and": [
+        {
+         "require": {
+          "local": "sa_la"
+         },
+         "ne": null
+        },
+        {
+         "require": {
+          "local": "sa_lo"
+         },
+         "ne": null
+        }
+       ]
+      },
+      "eq": 1,
+      "then": [
+       {
+        "create_location": "sa_cand",
+        "zones": [
+         {
+          "zone": {
+           "location": {
+            "resolve_location": {
+             "create_array": [
+              {
+               "local": "sa_la"
+              },
+              {
+               "local": "sa_lo"
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       },
+       {
+        "set": {
+         "local": "sa_d"
+        },
+        "value": {
+         "object": "sa_cand",
+         "var": "distance:m",
+         "to": "scene_addr_loc"
+        }
+       },
+       {
+        "if": {
+         "local": "sa_d"
+        },
+        "lt": {
+         "local": "sa_best"
+        },
+        "then": [
+         {
+          "set": {
+           "local": "sa_best"
+          },
+          "value": {
+           "local": "sa_d"
+          }
+         },
+         {
+          "set": {
+           "local": "sa_bi"
+          },
+          "value": {
+           "local": "sa_i"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "sa_i"
+      },
+      "value": {
+       "add": [
+        {
+         "local": "sa_i"
+        },
+        1
+       ]
+      }
+     },
+     {
+      "sleep": 0.02
+     }
+    ]
+   }
+  ],
+  "osm address query e": [
+   {
+    "set": {
+     "local": "re_type"
+    },
+    "value": "query not finished"
+   },
+   {
+    "#comment": "Query e (Andrew's example, 2026-12-21): around 3000 m of the helicopter, place city or town, plain out (lat/lon on every node), not sorted by distance. Shows the same fields and the nearest element."
+   },
+   {
+    "create_location": "scene_addr_loc",
+    "zones": [
+     {
+      "zone": {
+       "location": "$USER"
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "re_n"
+    },
+    "value": "ERROR"
+   },
+   {
+    "try": [
+     {
+      "set": {
+       "param": "d"
+      },
+      "value": null
+     },
+     {
+      "set": {
+       "param": "sa_w"
+      },
+      "value": 0
+     },
+     {
+      "osm_query_data": {
+       "text": "[out:json];node(around:3000,{0},{1})[place~\"^(city|town)$\"];out;",
+       "params": [
+        {
+         "location": "scene_addr_loc",
+         "var": "lat"
+        },
+        {
+         "location": "scene_addr_loc",
+         "var": "lon"
+        }
+       ]
+      },
+      "location": "scene_addr_loc",
+      "size": 3000,
+      "result": "d"
+     },
+     {
+      "while": {
+       "and": [
+        {
+         "require": {
+          "param": "d"
+         },
+         "eq": null
+        },
+        {
+         "require": {
+          "param": "sa_w"
+         },
+         "lt": 30
+        }
+       ]
+      },
+      "eq": 1,
+      "do": [
+       {
+        "sleep": 0.5
+       },
+       {
+        "set": {
+         "param": "sa_w"
+        },
+        "value": {
+         "add": [
+          {
+           "param": "sa_w"
+          },
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "re_type"
+      },
+      "value": "result received"
+     },
+     {
+      "set": {
+       "local": "re_n"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "param": "d"
+        },
+        "path": "elements"
+       },
+       "path": "length"
+      }
+     },
+     {
+      "call_macro": "scene address nearest",
+      "params": {
+       "data": {
+        "param": "d"
+       }
+      }
+     },
+     {
+      "set": {
+       "local": "re_best"
+      },
+      "value": {
+       "local": "sa_bi"
+      }
+     },
+     {
+      "set": {
+       "local": "re_dist"
+      },
+      "value": {
+       "local": "sa_best"
+      }
+     }
+    ],
+    "catch": [
+     {
+      "set": {
+       "local": "re_err"
+      },
+      "value": {
+       "param": "$ERROR"
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "local": "re_n"
+    },
+    "eq": null,
+    "then": [
+     {
+      "set": {
+       "local": "re_type"
+      },
+      "value": "NO ELEMENTS FIELD (answer null or failed)"
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "re_0"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "gt": 0
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "re_0"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        0,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "re_1"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "gt": 1
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "re_1"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        1,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "re_2"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "gt": 2
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "re_2"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        2,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "re_3"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "gt": 3
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "re_3"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        3,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "re_4"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "gt": 4
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "re_4"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        4,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   },
+   {
+    "set": {
+     "local": "re_5"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "re_n"
+       },
+       "gt": 5
+      }
+     ]
+    },
+    "then": [
+     {
+      "set": {
+       "local": "re_5"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        5,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ],
+    "eq": 1
+   }
+  ],
+  "osm address query f": [
+   {
+    "#comment": "Single query on a FIXED point, independent of the helicopter (user order of 2026-12-21): Cologno Monzese example of Andrew, 45.51871104649686 / 9.310508388789998, places city or town within 3000 m. Waits up to 30 s for the answer."
+   },
+   {
+    "set": {
+     "local": "rf_type"
+    },
+    "value": "query not finished"
+   },
+   {
+    "set": {
+     "local": "rf_n"
+    },
+    "value": "ERROR"
+   },
+   {
+    "create_location": "scene_addr_loc",
+    "zones": [
+     {
+      "zone": {
+       "location": {
+        "resolve_location": {
+         "create_array": [
+          45.51871104649686,
+          9.310508388789998
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_lat"
+    },
+    "value": {
+     "location": "scene_addr_loc",
+     "var": "lat"
+    }
+   },
+   {
+    "set": {
+     "local": "rf_lon"
+    },
+    "value": {
+     "location": "scene_addr_loc",
+     "var": "lon"
+    }
+   },
+   {
+    "try": [
+     {
+      "set": {
+       "param": "d"
+      },
+      "value": null
+     },
+     {
+      "set": {
+       "param": "sa_w"
+      },
+      "value": 0
+     },
+     {
+      "osm_query_data": "[out:json];node({{bbox}})[place~\"^(city|town)$\"];out;",
+      "location": "scene_addr_loc",
+      "size": 3000,
+      "result": "d"
+     },
+     {
+      "while": {
+       "and": [
+        {
+         "require": {
+          "param": "d"
+         },
+         "eq": null
+        },
+        {
+         "require": {
+          "param": "sa_w"
+         },
+         "lt": 30
+        }
+       ]
+      },
+      "eq": 1,
+      "do": [
+       {
+        "sleep": 0.5
+       },
+       {
+        "set": {
+         "param": "sa_w"
+        },
+        "value": {
+         "add": [
+          {
+           "param": "sa_w"
+          },
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "set": {
+       "local": "rf_type"
+      },
+      "value": {
+       "text": "answer after {0} s",
+       "params": [
+        {
+         "param": "sa_w"
+        }
+       ]
+      }
+     },
+     {
+      "set": {
+       "local": "rf_n"
+      },
+      "value": {
+       "struct": {
+        "struct": {
+         "param": "d"
+        },
+        "path": "elements"
+       },
+       "path": "length"
+      }
+     },
+     {
+      "call_macro": "scene address nearest",
+      "params": {
+       "data": {
+        "param": "d"
+       }
+      }
+     },
+     {
+      "set": {
+       "local": "rf_best"
+      },
+      "value": {
+       "local": "sa_bi"
+      }
+     },
+     {
+      "set": {
+       "local": "rf_dist"
+      },
+      "value": {
+       "local": "sa_best"
+      }
+     }
+    ],
+    "catch": [
+     {
+      "set": {
+       "local": "rf_err"
+      },
+      "value": {
+       "param": "$ERROR"
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "local": "rf_n"
+    },
+    "eq": null,
+    "then": [
+     {
+      "set": {
+       "local": "rf_type"
+      },
+      "value": "NO ANSWER (null) after waiting"
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_0"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "gt": 0
+      }
+     ]
+    },
+    "eq": 1,
+    "then": [
+     {
+      "set": {
+       "local": "rf_0"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        0,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 0
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_1"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "gt": 1
+      }
+     ]
+    },
+    "eq": 1,
+    "then": [
+     {
+      "set": {
+       "local": "rf_1"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        1,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 1
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_2"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "gt": 2
+      }
+     ]
+    },
+    "eq": 1,
+    "then": [
+     {
+      "set": {
+       "local": "rf_2"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        2,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 2
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_3"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "gt": 3
+      }
+     ]
+    },
+    "eq": 1,
+    "then": [
+     {
+      "set": {
+       "local": "rf_3"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        3,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 3
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_4"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "gt": 4
+      }
+     ]
+    },
+    "eq": 1,
+    "then": [
+     {
+      "set": {
+       "local": "rf_4"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        4,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 4
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "set": {
+     "local": "rf_5"
+    },
+    "value": ""
+   },
+   {
+    "if": {
+     "and": [
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": null
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "ne": "ERROR"
+      },
+      {
+       "require": {
+        "local": "rf_n"
+       },
+       "gt": 5
+      }
+     ]
+    },
+    "eq": 1,
+    "then": [
+     {
+      "set": {
+       "local": "rf_5"
+      },
+      "value": {
+       "text": "#{0} {1} id {2} lat {3} lon {4} | {5} | place {6} pop {7}",
+       "params": [
+        5,
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "type"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "id"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lat"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "lon"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.name"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.place"
+        },
+        {
+         "struct": {
+          "struct": {
+           "struct": {
+            "param": "d"
+           },
+           "path": "elements"
+          },
+          "index": 5
+         },
+         "path": "tags.population"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "briefing": [
+  {
+   "text": "SCENE ADDRESS QUERY TEST",
+   "size": "large",
+   "align": "center"
+  },
+  {
+   "text": "Stay still in the helicopter. Each button runs one query of the mission (a house with number 120 m, b named road 120 m, c milestone 1500 m, d place 4000 m) around your position and shows the raw answer: number of elements, then up to 6 elements, then which element the mission takes (the nearest) and its distance in metres."
+  },
+  {
+   "text": "ONE QUERY ON A FIXED POINT (Cologno Monzese, not the helicopter). It can take a while: wait for the lines below to change.",
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "QUERY F (FIXED POINT)",
+     "commands": [
+      {
+       "call_macro": "osm address query f"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "point {0} {1} | elements {2} | {3} | taken index {4} at {5} m | error {6}",
+   "params": [
+    {
+     "local": "rf_lat"
+    },
+    {
+     "local": "rf_lon"
+    },
+    {
+     "local": "rf_n"
+    },
+    {
+     "local": "rf_type"
+    },
+    {
+     "local": "rf_best"
+    },
+    {
+     "local": "rf_dist"
+    },
+    {
+     "local": "rf_err"
+    }
+   ],
+   "color": "green"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rf_0"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rf_1"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rf_2"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rf_3"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rf_4"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rf_5"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "QUERY A",
+     "commands": [
+      {
+       "call_macro": "osm address query a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "{0} elements {1} | taken index {2} at {3} m | result type {5} | error {4}",
+   "params": [
+    "a",
+    {
+     "local": "ra_n"
+    },
+    {
+     "local": "ra_best"
+    },
+    {
+     "local": "ra_dist"
+    },
+    {
+     "local": "ra_err"
+    },
+    {
+     "local": "ra_type"
+    }
+   ],
+   "color": "green"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "ra_0"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "ra_1"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "ra_2"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "ra_3"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "ra_4"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "ra_5"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "QUERY B",
+     "commands": [
+      {
+       "call_macro": "osm address query b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "{0} elements {1} | taken index {2} at {3} m | result type {5} | error {4}",
+   "params": [
+    "b",
+    {
+     "local": "rb_n"
+    },
+    {
+     "local": "rb_best"
+    },
+    {
+     "local": "rb_dist"
+    },
+    {
+     "local": "rb_err"
+    },
+    {
+     "local": "rb_type"
+    }
+   ],
+   "color": "green"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rb_0"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rb_1"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rb_2"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rb_3"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rb_4"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rb_5"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "QUERY C",
+     "commands": [
+      {
+       "call_macro": "osm address query c"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "{0} elements {1} | taken index {2} at {3} m | result type {5} | error {4}",
+   "params": [
+    "c",
+    {
+     "local": "rc_n"
+    },
+    {
+     "local": "rc_best"
+    },
+    {
+     "local": "rc_dist"
+    },
+    {
+     "local": "rc_err"
+    },
+    {
+     "local": "rc_type"
+    }
+   ],
+   "color": "green"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rc_0"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rc_1"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rc_2"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rc_3"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rc_4"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rc_5"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "QUERY D",
+     "commands": [
+      {
+       "call_macro": "osm address query d"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "{0} elements {1} | taken index {2} at {3} m | result type {5} | error {4}",
+   "params": [
+    "d",
+    {
+     "local": "rd_n"
+    },
+    {
+     "local": "rd_best"
+    },
+    {
+     "local": "rd_dist"
+    },
+    {
+     "local": "rd_err"
+    },
+    {
+     "local": "rd_type"
+    }
+   ],
+   "color": "green"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rd_0"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rd_1"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rd_2"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rd_3"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rd_4"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "rd_5"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "QUERY E (AROUND 3000, CITY OR TOWN)",
+     "commands": [
+      {
+       "call_macro": "osm address query e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "text": "e elements {0} | taken index {1} at {2} m | result type {4} | error {3}",
+   "params": [
+    {
+     "local": "re_n"
+    },
+    {
+     "local": "re_best"
+    },
+    {
+     "local": "re_dist"
+    },
+    {
+     "local": "re_err"
+    },
+    {
+     "local": "re_type"
+    }
+   ],
+   "color": "green"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "re_0"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "re_1"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "re_2"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "re_3"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "re_4"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "text": "{0}",
+   "params": [
+    {
+     "local": "re_5"
+    }
+   ],
+   "color": "yellow"
+  },
+  {
+   "buttonbar": [
+    {
+     "title": "RUN ALL",
+     "commands": [
+      {
+       "call_macro": "osm address query all"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "data": {}
+}

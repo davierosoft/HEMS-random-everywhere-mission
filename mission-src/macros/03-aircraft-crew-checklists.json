@@ -1601,7 +1601,18 @@
           "then": [
             {"speak":{"text":"{0}<text:DSC.VEH>{1}//{2}//{3}","params":[{"local":"vrd_tag"},{"local":"sar_veh_text"},{"local":"sar_veh_color"},{"local":"sar_veh_model"}]}}
         ]},
-        {"speak":{"text":"{0}<say:DSA.RB.Q>","params":[{"local":"vrd_tag"}]}}
+        {"speak":{"text":"{0}<say:DSA.RB.Q>","params":[{"local":"vrd_tag"}]}},
+        {"#comment":"User order of 2026-12-21: the crew reading the dispatch without the dispatcher may say the address (35 percent). The dispatcher event stays independent: when the radio comes on the dispatcher says it again."},
+        {"if": {
+          "and": [
+            {"require":{"local":"scene_address"},"ne":""},
+            {"require":{"local":"scene_address"},"ne":null},
+            {"require":{"rand":[0,100]},"lt":35}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"var":["L:HMC_ADDR_SPEAK","number"]},"value":2},
+            {"set":{"var":["L:HMC_ADDR_SEQ","number"]},"value":{"add":[{"var":["L:HMC_ADDR_SEQ","number"]},1]}}
+        ]}
     ]}
   ],
   "voice dispatch triage": [
@@ -2669,6 +2680,17 @@
             {"set":{"param":"vrr_seq"},"value":{"local":"vrr_seq_snapshot"}},
             {"call_macro":"voice radio reminder","params":{"seq":{"param":"vrr_seq"}}}
         ]}}
+    ]},
+    {"#comment":"User order of 2026-12-21: the street or place of the scene is also read by the crew, at random (35 percent), when the crew briefing starts. Event for the Companion: L:HMC_ADDR_SPEAK 1 dispatcher (raised in scene address lookup), 2 crew; L:HMC_ADDR_SEQ increases on every event. Only with a scene address (scene_address not empty). Runtime PENDING."},
+    {"if": {
+      "and": [
+        {"require":{"local":"scene_address"},"ne":""},
+        {"require":{"local":"scene_address"},"ne":null},
+        {"require":{"rand":[0,100]},"lt":35}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"var":["L:HMC_ADDR_SPEAK","number"]},"value":2},
+        {"set":{"var":["L:HMC_ADDR_SEQ","number"]},"value":{"add":[{"var":["L:HMC_ADDR_SEQ","number"]},1]}}
     ]},
     {"if": {
       "or": [
@@ -8395,31 +8417,116 @@
         {"set":{"local":"scene_address"},"value":{"local":"CUS_ADDRESS"}},
         {"set":{"local":"CUS_ADDRESS"},"value":""}
     ]},
+    {"if": {"local":"scene_address"}, "eq": "",
+      "then": [
+        {"#comment":"User order of 2026-12-21 (address seen and said, also on random missions): the Companion reverse-geocodes the scene without relying on the public OSM servers. The mission raises L:HMC_ADDR_LAT/LON and L:HMC_ADDR_REQ (seq +1) and waits at most 4 s for L:HMC_ADDR_DONE = seq; the Companion writes table_R&E_scene_address.json (data name Companion_Address_Table: contract 1, seq, address) first. Empty or late: the osm_query_data queries below stay the fallback. Only when the Companion is alive (L:HMC_PAD_BEAT changes within 1 s). Own thread, never blocks the mission. Runtime PENDING."},
+        {"set":{"local":"sa_beat0"},"value":{"var":["L:HMC_PAD_BEAT","number"]}},
+        {"sleep":1},
+        {"if": {"var":["L:HMC_PAD_BEAT","number"]}, "ne": {"local":"sa_beat0"},
+          "then": [
+            {"set":{"var":["L:HMC_ADDR_LAT","number"]},"value":{"location":"accident_location","var":"lat"}},
+            {"set":{"var":["L:HMC_ADDR_LON","number"]},"value":{"location":"accident_location","var":"lon"}},
+            {"set":{"local":"sa_seq"},"value":{"add":[{"var":["L:HMC_ADDR_REQ","number"]},1]}},
+            {"set":{"var":["L:HMC_ADDR_REQ","number"]},"value":{"local":"sa_seq"}},
+            {"set":{"local":"sa_wait"},"value":0},
+            {"while": {"local":"sa_wait"}, "lt": 8,
+              "do": [
+                {"if": {"var":["L:HMC_ADDR_DONE","number"]}, "eq": {"local":"sa_seq"},
+                  "then": [
+                    {"set":{"local":"sa_wait"},"value":99}
+                  ],"else": [
+                    {"sleep":0.5},
+                    {"set":{"local":"sa_wait"},"value":{"add":[{"local":"sa_wait"},1]}}
+                ]}
+            ]},
+            {"if": {"var":["L:HMC_ADDR_DONE","number"]}, "eq": {"local":"sa_seq"},
+              "then": [
+                {"try": [
+                    {"open_table":{"static":"Companion_Address_Table"}},
+                    {"if": {
+                      "and": [
+                        {"require":{"table":{"static":"Companion_Address_Table"},"key":"contract"},"eq":1},
+                        {"require":{"table":{"static":"Companion_Address_Table"},"key":"seq"},"eq":{"local":"sa_seq"}}
+                      ]}, "eq": 1,
+                      "then": [
+                        {"set":{"local":"sa_comp"},"value":{"table":{"static":"Companion_Address_Table"},"key":"address"}},
+                        {"if": {
+                          "and": [
+                            {"require":{"local":"sa_comp"},"ne":""},
+                            {"require":{"local":"sa_comp"},"ne":null}
+                          ]}, "eq": 1,
+                          "then": [
+                            {"set":{"local":"scene_address"},"value":{"local":"sa_comp"}}
+                        ]}
+                    ]}
+                  ],
+                  "catch": [
+                    {"set":{"local":"sa_err"},"value":{"param":"$ERROR"}}
+                ]}
+            ]}
+        ]}
+    ]},
     {"set":{"local":"sa_kind"},"value":""},
     {"if": {"local":"scene_address"}, "eq": "",
       "then": [
         {"try": [
-            {"osm_query_data":"[out:json];nwr({{bbox}})[\"addr:street\"][\"addr:housenumber\"];out tags 1;","location":"scene_addr_loc","size":120,"result":"sa_data"},
+            {"set":{"param":"sa_data"},"value":null},
+            {"set":{"param":"sa_w"},"value":0},
+            {"osm_query_data":"[out:json];nwr({{bbox}})[\"addr:street\"][\"addr:housenumber\"];out tags center;","location":"scene_addr_loc","size":120,"result":"sa_data"},
+            {"while": {
+              "and": [
+                {"require":{"param":"sa_data"},"eq":null},
+                {"require":{"param":"sa_w"},"lt":30}
+              ]}, "eq": 1,
+              "do": [
+                {"sleep":0.5},
+                {"set":{"param":"sa_w"},"value":{"add":[{"param":"sa_w"},0.5]}}
+            ]},
+            {"call_macro":"scene address nearest","params":{"data":{"param":"sa_data"}}},
             {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
               "then": [
-                {"set":{"local":"scene_address"},"value":{"text":"{0} {1}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.addr:street"},{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.addr:housenumber"}]}},
+                {"set":{"local":"scene_address"},"value":{"text":"{0} {1}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":{"local":"sa_bi"}},"path":"tags.addr:street"},{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":{"local":"sa_bi"}},"path":"tags.addr:housenumber"}]}},
                 {"set":{"local":"sa_kind"},"value":"house"}
             ]},
             {"if": {"local":"scene_address"}, "eq": "",
               "then": [
-                {"osm_query_data":"[out:json];way({{bbox}})[highway][name];out tags 1;","location":"scene_addr_loc","size":120,"result":"sa_data"},
+                {"set":{"param":"sa_data"},"value":null},
+                {"set":{"param":"sa_w"},"value":0},
+                {"osm_query_data":"[out:json];way({{bbox}})[highway][name];out tags center;","location":"scene_addr_loc","size":120,"result":"sa_data"},
+                {"while": {
+                  "and": [
+                    {"require":{"param":"sa_data"},"eq":null},
+                    {"require":{"param":"sa_w"},"lt":30}
+                  ]}, "eq": 1,
+                  "do": [
+                    {"sleep":0.5},
+                    {"set":{"param":"sa_w"},"value":{"add":[{"param":"sa_w"},0.5]}}
+                ]},
+                {"call_macro":"scene address nearest","params":{"data":{"param":"sa_data"}}},
                 {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
                   "then": [
-                    {"set":{"local":"scene_address"},"value":{"text":"{0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.name"}]}},
+                    {"set":{"local":"scene_address"},"value":{"text":"{0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":{"local":"sa_bi"}},"path":"tags.name"}]}},
                     {"set":{"local":"sa_kind"},"value":"road"}
                 ]}
             ]},
             {"if": {"local":"scene_address"}, "eq": "",
               "then": [
-                {"osm_query_data":"[out:json];way({{bbox}})[highway][name];out tags 1;","location":"scene_addr_loc","size":600,"result":"sa_data"},
+                {"set":{"param":"sa_data"},"value":null},
+                {"set":{"param":"sa_w"},"value":0},
+                {"osm_query_data":"[out:json];way({{bbox}})[highway][name];out tags center;","location":"scene_addr_loc","size":600,"result":"sa_data"},
+                {"while": {
+                  "and": [
+                    {"require":{"param":"sa_data"},"eq":null},
+                    {"require":{"param":"sa_w"},"lt":30}
+                  ]}, "eq": 1,
+                  "do": [
+                    {"sleep":0.5},
+                    {"set":{"param":"sa_w"},"value":{"add":[{"param":"sa_w"},0.5]}}
+                ]},
+                {"call_macro":"scene address nearest","params":{"data":{"param":"sa_data"}}},
                 {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
                   "then": [
-                    {"set":{"local":"scene_address"},"value":{"text":"{0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.name"}]}},
+                    {"set":{"local":"scene_address"},"value":{"text":"{0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":{"local":"sa_bi"}},"path":"tags.name"}]}},
                     {"set":{"local":"sa_kind"},"value":"road"}
                 ]}
             ]}
@@ -8432,18 +8539,42 @@
     {"try": [
         {"if": {"local":"sa_kind"}, "eq": "road",
           "then": [
-            {"osm_query_data":"[out:json];node[\"highway\"=\"milestone\"][\"distance\"]({{bbox}});out tags 1;","location":"scene_addr_loc","size":1500,"result":"sa_data"},
+            {"set":{"param":"sa_data"},"value":null},
+            {"set":{"param":"sa_w"},"value":0},
+            {"osm_query_data":"[out:json];node[\"highway\"=\"milestone\"][\"distance\"]({{bbox}});out tags center;","location":"scene_addr_loc","size":1500,"result":"sa_data"},
+            {"while": {
+              "and": [
+                {"require":{"param":"sa_data"},"eq":null},
+                {"require":{"param":"sa_w"},"lt":30}
+              ]}, "eq": 1,
+              "do": [
+                {"sleep":0.5},
+                {"set":{"param":"sa_w"},"value":{"add":[{"param":"sa_w"},0.5]}}
+            ]},
+            {"call_macro":"scene address nearest","params":{"data":{"param":"sa_data"}}},
             {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
               "then": [
-                {"set":{"local":"scene_address"},"value":{"text":"{0} km {1}","params":[{"local":"scene_address"},{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.distance"}]}}
+                {"set":{"local":"scene_address"},"value":{"text":"{0} km {1}","params":[{"local":"scene_address"},{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":{"local":"sa_bi"}},"path":"tags.distance"}]}}
             ]}
         ]},
         {"if": {"local":"scene_address"}, "eq": "",
           "then": [
-            {"osm_query_data":"[out:json];node[\"place\"][\"name\"]({{bbox}});out tags 1;","location":"scene_addr_loc","size":4000,"result":"sa_data"},
+            {"set":{"param":"sa_data"},"value":null},
+            {"set":{"param":"sa_w"},"value":0},
+            {"osm_query_data":"[out:json];node[\"place\"][\"name\"]({{bbox}});out tags center;","location":"scene_addr_loc","size":4000,"result":"sa_data"},
+            {"while": {
+              "and": [
+                {"require":{"param":"sa_data"},"eq":null},
+                {"require":{"param":"sa_w"},"lt":30}
+              ]}, "eq": 1,
+              "do": [
+                {"sleep":0.5},
+                {"set":{"param":"sa_w"},"value":{"add":[{"param":"sa_w"},0.5]}}
+            ]},
+            {"call_macro":"scene address nearest","params":{"data":{"param":"sa_data"}}},
             {"if": {"struct":{"struct":{"param":"sa_data"},"path":"elements"},"path":"length"}, "gt": 0,
               "then": [
-                {"set":{"local":"scene_address"},"value":{"text":"near {0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":0},"path":"tags.name"}]}}
+                {"set":{"local":"scene_address"},"value":{"text":"near {0}","params":[{"struct":{"struct":{"struct":{"param":"sa_data"},"path":"elements"},"index":{"local":"sa_bi"}},"path":"tags.name"}]}}
             ]}
         ]}
       ],
@@ -8455,7 +8586,9 @@
       "then": [
         {"if": {"local":"MISSION_PHASE"}, "lt": 5,
           "then": [
-            {"call_macro":"voice say","params":{"key":"DSP.ADDR","a":{"text":"{0}","params":[{"local":"scene_address"}]},"actor":0}}
+            {"call_macro":"voice say","params":{"key":"DSP.ADDR","a":{"text":"{0}","params":[{"local":"scene_address"}]},"actor":0}},
+            {"set":{"var":["L:HMC_ADDR_SPEAK","number"]},"value":1},
+            {"set":{"var":["L:HMC_ADDR_SEQ","number"]},"value":{"add":[{"var":["L:HMC_ADDR_SEQ","number"]},1]}}
         ]}
     ]}
   ],
@@ -8704,6 +8837,46 @@
             ]},
             {"set":{"local":"vso_prev"},"value":{"local":"vso_h"}}
         ]}
+    ]}
+  ],
+  "scene address nearest": [
+    {"#comment":"User order of 2026-12-21: an Overpass answer holds several elements not sorted by distance (several towns in one 4000 m box); the first one may be the far one. Reads the param data (elements with lat/lon or center.lat/center.lon, query ending in out tags center), measures each (at most 25) from accident_location and leaves the nearest in the local sa_bi (0 when nothing has a position). Runtime PENDING."},
+    {"set":{"local":"sa_bi"},"value":0},
+    {"set":{"local":"sa_best"},"value":999999},
+    {"set":{"local":"sa_i"},"value":0},
+    {"set":{"local":"sa_n"},"value":{"struct":{"struct":{"param":"data"},"path":"elements"},"path":"length"}},
+    {"if": {"local":"sa_n"}, "gt": 25,
+      "then": [
+        {"set":{"local":"sa_n"},"value":25}
+    ]},
+    {"while": {"local":"sa_i"}, "lt": {"local":"sa_n"},
+      "do": [
+        {"set":{"local":"sa_la"},"value":{"struct":{"struct":{"struct":{"param":"data"},"path":"elements"},"index":{"local":"sa_i"}},"path":"lat"}},
+        {"set":{"local":"sa_lo"},"value":{"struct":{"struct":{"struct":{"param":"data"},"path":"elements"},"index":{"local":"sa_i"}},"path":"lon"}},
+        {"if": {"local":"sa_la"}, "eq": null,
+          "then": [
+            {"set":{"local":"sa_la"},"value":{"struct":{"struct":{"struct":{"param":"data"},"path":"elements"},"index":{"local":"sa_i"}},"path":"center.lat"}},
+            {"set":{"local":"sa_lo"},"value":{"struct":{"struct":{"struct":{"param":"data"},"path":"elements"},"index":{"local":"sa_i"}},"path":"center.lon"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"sa_la"},"ne":null},
+            {"require":{"local":"sa_lo"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"create_location": "sa_cand",
+              "zones": [
+                {"zone":{"location":{"resolve_location":{"create_array":[{"local":"sa_la"},{"local":"sa_lo"}]}}}}
+            ]},
+            {"set":{"local":"sa_d"},"value":{"object":"sa_cand","var":"distance:m","to":"scene_addr_loc"}},
+            {"if": {"local":"sa_d"}, "lt": {"local":"sa_best"},
+              "then": [
+                {"set":{"local":"sa_best"},"value":{"local":"sa_d"}},
+                {"set":{"local":"sa_bi"},"value":{"local":"sa_i"}}
+            ]}
+        ]},
+        {"set":{"local":"sa_i"},"value":{"add":[{"local":"sa_i"},1]}},
+        {"sleep":0.02}
     ]}
   ]
 }

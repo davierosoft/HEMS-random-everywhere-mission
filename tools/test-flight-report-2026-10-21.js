@@ -121,7 +121,7 @@ const text = (value) => JSON.stringify(value);
   const bearings = [];
   walk(macros['SPORTS FIELD'], (n) => { if (n.create_object && /^(civilian|bag)\d$/.test(n.create_object.name)) bearings.push(n.create_object.location.bearing); });
   assert.equal(bearings.length, 9, 'six people and three bags');
-  assert.ok(bearings.every((b) => b >= 200 && b <= 320), 'the people and the bags stand on the west side (200 to 320), the landing room stays free on the other');  assert.ok(text(macros['HORSE RIDING']).includes('"title":"RANDE Horse","fallback_title":"30West Horse"'), 'the horse');
+  assert.ok(bearings.every((b) => b >= 200 && b <= 320), 'the people and the bags stand on the west side (200 to 320), the landing room stays free on the other');  assert.ok(text(macros['HORSE RIDING']).includes('"title":"RANDE Horse","fallback_title":"Airbus H145 Cargo Bag"'), 'the horse');
   assert.ok(text(macros['MTB TRAIL']).includes('"title":"Airbus H145 FR Crash VTT DOWN"'), 'the crashed mountain bike');
   const res = text(macros['residential']);
   assert.ok(res.includes('"local":"CAMPING_VARIABLE"},"eq":49') && res.includes('"title":"30West Ladder fallen"') && res.includes('"local":"CAMPING_VARIABLE"},"eq":50') && res.includes('"title":"Airbus H145 Fire extinguisher"'), 'residential: the ladder (49) and the workshop (50)');

@@ -1888,11 +1888,11 @@
     {"call_macro":"vfxa create","params":{"title":"Smoke Effects","fallback":"Airbus H145 VFX Object"}},
     {"call_macro":"create trace end","params":{"obj_name":"VFXA"}},
     {"call_macro":"vfxa var1","params":{"v":1}},
-    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
+    {"if": {"has_object":"VFXA"}, "eq": 1,
       "then": [
         {"set":{"object":"VFXA","var":"VAR 2"},"value":0}
     ]},
-    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
+    {"if": {"has_object":"VFXA"}, "eq": 1,
       "then": [
         {"set":{"object":"VFXA","var":"COUPLED"},"value":0}
     ]}
@@ -1912,11 +1912,11 @@
     {"call_macro":"vfxa create","params":{"title":"30West smoke","fallback":"Smoke Effects"}},
     {"call_macro":"create trace end","params":{"obj_name":"VFXA"}},
     {"call_macro":"vfxa var1","params":{"v":4}},
-    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
+    {"if": {"has_object":"VFXA"}, "eq": 1,
       "then": [
         {"set":{"object":"VFXA","var":"VAR 2"},"value":0}
     ]},
-    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
+    {"if": {"has_object":"VFXA"}, "eq": 1,
       "then": [
         {"set":{"object":"VFXA","var":"COUPLED"},"value":0}
     ]}
@@ -1926,11 +1926,11 @@
     {"call_macro":"vfxa create","params":{"title":"30West smoke","fallback":"Smoke Effects"}},
     {"call_macro":"create trace end","params":{"obj_name":"VFXA"}},
     {"call_macro":"vfxa var1","params":{"v":5}},
-    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
+    {"if": {"has_object":"VFXA"}, "eq": 1,
       "then": [
         {"set":{"object":"VFXA","var":"VAR 2"},"value":0}
     ]},
-    {"if": {"var":["L:HMC_VFXA_EXISTS","number"]}, "eq": 1,
+    {"if": {"has_object":"VFXA"}, "eq": 1,
       "then": [
         {"set":{"object":"VFXA","var":"COUPLED"},"value":0}
     ]}
@@ -2773,5 +2773,73 @@
     {"set":{"var":["L:HMC_VAPO_VAR1","number"]},"value":0},
     {"set":{"var":["L:HMC_VAPO_EXISTS","number"]},"value":0},
     {"set":{"var":["L:HMC_VAPO_SEQ","number"]},"value":{"add":[{"var":["L:HMC_VAPO_SEQ","number"]},1]}}
+  ],
+  "v3 title suffix": [
+    {"#comment":"User order of 2026-12-21: fire fighters and police use all V3 titles of the country of the scene (NATION 1 US, 2 UK, 3 FR, 4 DE, 5 NL, 6 IT, 7 PL) and the second look (title + ' B') is part of the draw. Sets v3_sfx to '' or ' B'; the generic title of NATION 0 never takes the suffix. A title that is not installed falls back to the Airbus H145 Fireman or Policeman of the create command."},
+    {"set":{"local":"v3_sfx"},"value":""},
+    {"if": {"local":"NATION"}, "gt": 0,
+      "then": [
+        {"set":{"local":"v3_roll"},"value":{"floor":{"rand":[0,2]}}},
+        {"if": {"local":"v3_roll"}, "eq": 1,
+          "then": [
+            {"set":{"local":"v3_sfx"},"value":" B"}
+        ]}
+    ]}
+  ],
+  "fire second title": [
+    {"#comment":"User order of 2026-12-21: the mask only with a fire. The second fire fighter takes the title list with the mask (FireTitleB) when the scene has a FIRE location, otherwise the list without mask (FireTitleA); the second look ' B' is part of the draw (v3 title suffix). Result in fire_t2."},
+    {"call_macro":"v3 title suffix"},
+    {"if": {"has_location":"FIRE"}, "eq": 1,
+      "then": [
+        {"set":{"local":"fire_t2"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}}
+      ],"else": [
+        {"set":{"local":"fire_t2"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"FireTitleA"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}}
+    ]}
+  ],
+  "rear crew seats": [
+    {"#comment":"User order of 2026-12-21 (mission 101): the crew behind the two pilots leaves the cabin so that the medical team can board, and comes back after the delivery. param state off: seats PAX 1, 2, 3 empty; state on: the rear seats of the crew come back, CREW 3 seat PAX 3, CREW 4 PAX 3 and 2, CREW 5 PAX 3, 2 and 1. The station weights follow the seat events (KIT_WEIGHTS.md). The seat of each crew member is an estimate (not verified in the simulator)."},
+    {"if": {"param":"state"}, "eq": "off",
+      "then": [
+        {"trigger":"H:{local:HXX}_SDK_PAX_1_OFF"},
+        {"trigger":"H:{local:HXX}_SDK_PAX_2_OFF"},
+        {"trigger":"H:{local:HXX}_SDK_PAX_3_OFF"}
+    ]},
+    {"if": {"param":"state"}, "eq": "on",
+      "then": [
+        {"if": {"local":"CREW"}, "gte": 3,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
+        ]},
+        {"if": {"local":"CREW"}, "gte": 4,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
+        ]},
+        {"if": {"local":"CREW"}, "gte": 5,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_1_ON"}
+        ]}
+    ]}
+  ],
+  "medical team seats": [
+    {"#comment":"Mission 101: the two medics sit on PAX 1 (front left, left door) and PAX 2 (front right); off empties them at the delivery. Weights follow the seat events."},
+    {"if": {"param":"state"}, "eq": "on",
+      "then": [
+        {"trigger":"H:{local:HXX}_SDK_PAX_1_ON"},
+        {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
+    ]},
+    {"if": {"param":"state"}, "eq": "off",
+      "then": [
+        {"trigger":"H:{local:HXX}_SDK_PAX_1_OFF"},
+        {"trigger":"H:{local:HXX}_SDK_PAX_2_OFF"}
+    ]},
+    {"if": {"local":"med3"}, "eq": 1,
+      "then": [
+        {"if": {"param":"state"}, "eq": "on",
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
+          ],"else": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_3_OFF"}
+        ]}
+    ]}
   ]
 }

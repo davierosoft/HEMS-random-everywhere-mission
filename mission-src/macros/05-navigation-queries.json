@@ -5063,13 +5063,15 @@
                 ]},
                 {"sleep":[15,25]},
                 {"call_macro":"create trace begin","params":{"obj_name":"policeman","obj_title":"Airbus H145 Policeman"}},
-                {"set":{"param":"ct_title"},"value":{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}}},
+                {"call_macro":"v3 title suffix"},
+                {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
                 {"create_object":{"name":"policeman","title":{"param":"ct_title"},"location":{"bearing2":270,"dist":2.5,"heading":270,"object":"police7"},"fallback_title":"Airbus H145 Policeman"}},
                 {"call_macro":"create trace end","params":{"obj_name":"policeman"}},
                 {"set":{"object":"policeman","var":"VAR 1"},"value":0},
                 {"sleep":[2,5]},
                 {"call_macro":"create trace begin","params":{"obj_name":"policeman2","obj_title":"Airbus H145 Policeman"}},
-                {"set":{"param":"ct_title"},"value":{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}}},
+                {"call_macro":"v3 title suffix"},
+                {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
                 {"create_object":{"name":"policeman2","title":{"param":"ct_title"},"location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police7"},"fallback_title":"Airbus H145 Policeman"}},
                 {"call_macro":"create trace end","params":{"obj_name":"policeman2"}},
                 {"set":{"object":"police7","var":"VAR 2"},"value":0},
@@ -12030,6 +12032,10 @@
       ],"else": [
         {"point_object":"hoist_crew","to":"$USER"}
     ]},
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
+      "then": [
+        {"call_macro":"medical team deliver"}
+    ]},
     {"if": {"local":"CREW"}, "eq": 5,
       "then": [
         {"trigger":"H:{local:HXX}_SDK_PAX_2_OFF"}
@@ -12755,13 +12761,22 @@
     {"sleep":[1,3]},
     {"call_macro":"ensure door","params":{"door":"pax_right","want":"open"}},
     {"sleep":0.5},
-    {"if": {"local":"CREW"}, "eq": 5,
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
       "then": [
-        {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
+        {"call_macro":"rear crew seats","params":{"state":"on"}}
+      ],"else": [
+        {"if": {"local":"CREW"}, "eq": 5,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
+        ]}
     ]},
-    {"if": {"local":"CREW"}, "ne": 5,
+    {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
       "then": [
-        {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
+      ],"else": [
+        {"if": {"local":"CREW"}, "ne": 5,
+          "then": [
+            {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
+        ]}
     ]},
     {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [

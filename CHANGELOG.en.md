@@ -1,3 +1,17 @@
+## Release 0.997 170.103
+
+- Scope: address nearest, crew event, readback, address table, deceased crew fallback
+- Alpha: scene address channel, nearest place, mission 101 medical team, V3 fire and police, VFXA guards, crash car for types 34 and 37, optional-asset fallbacks removed
+
+## Release 0.997 170.102
+
+- Local test: VFXA has_object guards, main crashed car for scene types 34 and 37, deer fallback, crash guards
+
+## Release 0.997 170.101
+
+- Scope amendment: medical team macros, V3 title helpers
+- Local test: mission 101 medical team (coats, doors, bag, seats, hospital walk), V3 fire and police by country, ambulance stretchers KIND 8 and 9, medics Blue
+
 ## Release 0.997 170.100
 
 - Scope amendment: back guards, objects test page, ground ops checkpoints

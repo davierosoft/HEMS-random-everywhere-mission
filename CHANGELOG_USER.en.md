@@ -1129,6 +1129,18 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.100.
 - **Test:** Open Settings, then Debug, leave without BACK, open the main menu, then Debug and press BACK. It must return to the mission.
 
+### Smoke effect errors and the crashed car of every road collision
+
+- The "Object VFXA does not exist" error during the rescue preparation no longer appears when the smoke is handled by the Companion. Road collisions of every kind now have their main crashed car (two scene types had none), and the deer scene no longer falls back to a person.
+- **Build history:** 0.997 170.103.
+- **Test:** Start several road collisions and a deer accident and check that a crashed vehicle or animal stands at the scene and that no tablet error appears.
+
+### No optional add-on in a fallback
+
+- When an object is missing, the replacement is now always a base object, never one from an optional package (bikes, horse, crew casualty). Missing optional packages no longer pull other optional objects.
+- **Build history:** 0.997 170.103.
+- **Test:** Remove an optional object package and start the bike, horse riding and crew emergency calls: they start with base objects.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message
@@ -2191,6 +2203,18 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.100.
 - **Test:** After a mission, save the troubleshooting snapshot and check that its rows show the running build.
 
+### Medical team transport
+
+- In the medical team transport call two or three doctors in coats wait at the pad and board through the passenger doors; the rear crew gets out and the seats and weights follow. At the hospital the doctors get out, walk with the bag to the hospital and enter it, one after the other.
+- **Build history:** 0.997 170.101-170.103.
+- **Test:** Accept the medical team transport call, watch the boarding at the pad and the walk at the hospital.
+
+### Address of the scene
+
+- The address or place of the scene is shown on the dispatch and said by the dispatcher; the crew may say it too. The nearest named place is chosen, and the Mission Companion can supply the address. Needs a connection; without an answer the dispatch simply shows no address.
+- **Build history:** 0.997 170.103.
+- **Test:** Start a road call and check the scene address on the tablet and in the dispatcher call.
+
 ## Build coverage ledger
 
 Every build in the requested coverage has been reviewed. The ledger avoids repeating player-facing descriptions already listed above.
@@ -2288,4 +2312,4 @@ Every build in the requested coverage has been reviewed. The ledger avoids repea
 - **0.997 170.05:** The base selection window at the end of the mission is shown again until you answer it, and the end of the mission is fully recorded for troubleshooting (see The base selection window at the end of the mission cannot get lost).
 - **0.997 170.04:** The copilot message after the engine checks is completed and cleared, and payload weight diagnostics in every phase (see The copilot message after the engine checks is completed and removed).
 - **0.997 170.57-170.73 (alpha line):** Offline search extension, settings wording, RescueTrack lists, custom missions and live map with the Companion, radio multiplayer channels, escaping crew button, CICERS selection fixes; the other changes are troubleshooting records.
-- **0.997 170.74-170.100 (alpha line):** Back buttons return to the right page, the objects test page, V3 fire fighters and police, and troubleshooting records with the running build; the other changes are internal.
+- **0.997 170.74-170.103 (alpha line):** Back buttons return to the right page, the objects test page, V3 fire fighters and police, troubleshooting records with the running build, the medical team transport, the scene address, no optional objects in fallbacks, and the crashed car of every road collision; the other changes are internal.

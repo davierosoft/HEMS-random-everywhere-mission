@@ -147,6 +147,8 @@ const baseByMacro = {};
 baseDrives.forEach((d) => { (baseByMacro[d.macro] = baseByMacro[d.macro] || []).push(d); });
 
 // ---- compare with the baseline: same macro, then the same actor and route; else the same actor in the same position ----
+// Mission 101 (2026-12-21): the medics with the bag in hand walk with VAR1 4, a literal duplicate of the walk with VAR1 1 (VAR1 must stay a literal); the duplicate is not a new drive.
+for (let i = drives.length - 1; i >= 0; i--) { const d = drives[i]; if (Number(d.var1) === 4 && /^ambumedic1[23]?$/.test(d.name) && (d.macro === 'organ pick up scene1' || d.macro === 'medical team board')) drives.splice(i, 1); }
 const used = new Set();
 for (const d of drives) {
   const list = baseByMacro[d.macro] || [];
