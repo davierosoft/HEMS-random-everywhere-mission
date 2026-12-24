@@ -578,7 +578,7 @@
   "replace deceased crew object": [
     {"if": {"local":"CREW_IMPACT_OBJECT"}, "eq": "pax3",
       "then": [
-        {"if": {"has_object":"pax3"}, "eq": 1,
+        {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"has_object":"pax3"}}, "eq": 1,
           "then": [
             {"create_location": "crew_fatal_position",
               "zones": [
@@ -590,8 +590,22 @@
         ]},
         {"set":{"param":"ct_title"},"value":{"struct":{"static":"deadmen"},"index":{"floor":{"rand":[0,{"struct":{"static":"deadmen"},"path":"length"}]}}}},
         {"call_macro":"create trace begin","params":{"obj_name":"pax3","obj_title":{"param":"ct_title"}}},
-        {"create_object":{"name":"pax3","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Injured Human","location":"crew_fatal_position"}},
-        {"call_macro":"object create log","params":{"name":"pax3"}},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt14",
+              "zones": [
+                {"zone":{"location":"crew_fatal_position"}}
+            ]},
+            {"call_macro":"crew create 14"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"create_object":{"name":"pax3","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Injured Human","location":"crew_fatal_position"}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"object create log","params":{"name":"pax3"}}
+        ]},
         {"call_macro":"create trace end","params":{"obj_name":"pax3"}},
         {"set":{"local":"CREW_FATAL_OBJECT_REPLACED"},"value":"yes"}
     ]},
@@ -638,7 +652,7 @@
         {"#comment":"A hoist operator who died on the hook and did not fall (CREW_FATAL_ON_HOOK yes, set by hoist cable operator lost) is brought aboard with the cable: no dead asset on the ground."},
         {"if": {"local":"CREW_FATAL_ON_HOOK"}, "ne": "yes",
           "then": [
-            {"if": {"has_object":"hoist_crew"}, "eq": 1,
+            {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
               "then": [
                 {"if": {"local":"CREW_FATAL_POSITION_FIXED"}, "ne": "yes",
                   "then": [
@@ -653,8 +667,22 @@
             ]},
             {"set":{"param":"ct_title"},"value":{"struct":{"static":"deadmen"},"index":{"floor":{"rand":[0,{"struct":{"static":"deadmen"},"path":"length"}]}}}},
             {"call_macro":"create trace begin","params":{"obj_name":"hoist_crew","obj_title":{"param":"ct_title"}}},
-            {"create_object":{"name":"hoist_crew","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Injured Human","location":"crew_fatal_position"}},
-            {"call_macro":"object create log","params":{"name":"hoist_crew"}},
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt13",
+                  "zones": [
+                    {"zone":{"location":"crew_fatal_position"}}
+                ]},
+                {"call_macro":"crew create 13"}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"create_object":{"name":"hoist_crew","title":{"param":"ct_title"},"fallback_title":"Airbus H145 Injured Human","location":"crew_fatal_position"}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+            ]},
             {"call_macro":"create trace end","params":{"obj_name":"hoist_crew"}},
             {"set":{"local":"CREW_FATAL_OBJECT_REPLACED"},"value":"yes"},
             {"set":{"local":"CREW_FATAL_POSITION_FIXED"},"value":"no"}
@@ -707,7 +735,7 @@
     {"set":{"param":"co_out"},"value":0},
     {"if": {"var":["L:HOISTED","number"]}, "ne": 1,
       "then": [
-        {"if": {"has_object":"hoist_crew"}, "eq": 1,
+        {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
           "then": [
             {"set":{"param":"co_out"},"value":1}
         ]},
@@ -719,7 +747,7 @@
           "then": [
             {"set":{"param":"co_out"},"value":1}
         ]},
-        {"if": {"has_object":"pax3"}, "eq": 1,
+        {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"has_object":"pax3"}}, "eq": 1,
           "then": [
             {"set":{"param":"co_out"},"value":1}
         ]}
@@ -3562,29 +3590,125 @@
         {"wait_for":{"var":["L:{local:HXX}_SDK_DOOR_COCKPIT_R","number"]},"eq":1},
         {"sleep":2},
         {"set_message":{"text":" "}},
-        {"call_macro":"crew spawn launch","params":{"crew_name":"pilot","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"crew spawn launch","params":{"crew_name":"pilot","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        ]},
         {"try": [
-            {"create_object":{"name":"pilot","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}},
-            {"call_macro":"object create log","params":{"name":"pilot"}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt15",
+                  "zones": [
+                    {"zone":{"location":{"bearing":0,"dist":0}}}
+                ]},
+                {"call_macro":"crew create 15"}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"create_object":{"name":"pilot","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"call_macro":"object create log","params":{"name":"pilot"}}
+            ]}
           ],
           "catch": [
             {"call_macro":"crew spawn failure","params":{"crew_name":"pilot","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
         ]},
-        {"call_macro":"crew spawn wait","params":{"crew_name":"pilot","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
-        {"set":{"object":"pilot","var":"VAR 1"},"value":14},
-        {"set":{"object":"pilot","var":"VAR 2"},"value":1},
-        {"move_object":"pilot","to":"rcocdoor"},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"crew spawn wait","params":{"crew_name":"pilot","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        ]},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew15_v1"},"value":14},
+            {"call_macro":"crew pose 15"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"pilot","var":"VAR 1"},"value":14}
+        ]},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew15_v2"},"value":1},
+            {"call_macro":"crew pose 15"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"pilot","var":"VAR 2"},"value":1}
+        ]},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"call_macro":"crew remove 15"},
+            {"create_location": "crew_pt15",
+              "zones": [
+                {"zone":{"location":"rcocdoor"}}
+            ]},
+            {"call_macro":"crew create 15"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"move_object":"pilot","to":"rcocdoor"}
+        ]},
         {"trigger":"H:{local:HXX}_SDK_PILOT_CAPT_OFF"},
         {"set":{"local":"PILOT_OUT"},"value":1},
         {"sleep":1},
         {"if": {"local":"ccs_pol_side"}, "eq": "R",
           "then": [
-            {"drive_object":{"name":"pilot","to":[{"bearing2":0,"dist":2.5,"object":"ccs_policeman"}],"VAR1":16,"speed":5}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt15",
+                  "zones": [
+                    {"zone":{"location":{"bearing2":0,"dist":2.5,"object":"ccs_policeman"}}}
+                ]},
+                {"call_macro":"crew walk 15","params":{"v1":16,"spd":5}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"drive_object":{"name":"pilot","to":[{"bearing2":0,"dist":2.5,"object":"ccs_policeman"}],"VAR1":16,"speed":5}}
+            ]}
           ],"else": [
-            {"drive_object":{"name":"pilot","to":["ccs_nose_R","ccs_nose_C","ccs_nose_L",{"bearing2":0,"dist":2.5,"object":"ccs_policeman"}],"VAR1":16,"speed":5}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt15",
+                  "zones": [
+                    {"zone":{"location":"ccs_nose_R"}}
+                ]},
+                {"call_macro":"crew walk 15","params":{"v1":16,"spd":5}},
+                {"create_location": "crew_pt15",
+                  "zones": [
+                    {"zone":{"location":"ccs_nose_C"}}
+                ]},
+                {"call_macro":"crew walk 15","params":{"v1":16,"spd":5}},
+                {"create_location": "crew_pt15",
+                  "zones": [
+                    {"zone":{"location":"ccs_nose_L"}}
+                ]},
+                {"call_macro":"crew walk 15","params":{"v1":16,"spd":5}},
+                {"create_location": "crew_pt15",
+                  "zones": [
+                    {"zone":{"location":{"bearing2":0,"dist":2.5,"object":"ccs_policeman"}}}
+                ]},
+                {"call_macro":"crew walk 15","params":{"v1":16,"spd":5}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"drive_object":{"name":"pilot","to":["ccs_nose_R","ccs_nose_C","ccs_nose_L",{"bearing2":0,"dist":2.5,"object":"ccs_policeman"}],"VAR1":16,"speed":5}}
+            ]}
         ]},
-        {"set":{"object":"pilot","var":"VAR 1"},"value":14},
-        {"point_object":"ccs_policeman","to":"pilot"},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew15_v1"},"value":14},
+            {"call_macro":"crew pose 15"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"pilot","var":"VAR 1"},"value":14}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"point_object":"ccs_policeman","to":"pilot"}
+        ]},
         {"close_door":"cockpit_right"}
     ]},
     {"if": {"local":"CCS_WALK_MEMBER"}, "eq": 3,

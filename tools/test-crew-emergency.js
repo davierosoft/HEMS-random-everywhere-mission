@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const mission = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'everywhere_all.json'), 'utf8'));
+const mission = require('./unpad').unpad(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'everywhere_all.json'), 'utf8')));
 
 function evaluate(value, context) {
   if (value === null || typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean') return value;

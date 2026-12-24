@@ -1,3 +1,12 @@
+## Release 0.997 170.113
+
+- Crew at the accident site run by the Companion (creation and movement) with mission fallback
+
+## Release 0.997 170.112
+
+- Crew at the accident site run by the Companion (creation and movement) with mission fallback
+- Crew at the accident site run by the Companion (creation and movement) with mission fallback
+
 ## Release 0.997 170.111
 
 - Object creation log: count and outcome of every create_object; crew scene foundations (inactive)

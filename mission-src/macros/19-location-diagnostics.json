@@ -556,9 +556,9 @@
       "then": [
         {"set":{"local":"gb"},"value":{"text":"{0}radio height {1} ft, descend below 163; ","params":[{"local":"gb"},{"round":{"local":"gb_rh"},"to":0}]}}
     ]},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
-        {"set":{"local":"gb_d"},"value":{"object":"hoist_crew","var":"distance:m"}},
+        {"set":{"local":"gb_d"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m"},"else":{"object":"hoist_crew","var":"distance:m"}}},
         {"if": {"local":"gb_d"}, "gt": {"local":"ldg_spot_area_size"},
           "then": [
             {"set":{"local":"gb"},"value":{"text":"{0}hoist operator {1} m away, move over the landing spot; ","params":[{"local":"gb"},{"round":{"local":"gb_d"},"to":0}]}}
@@ -632,13 +632,13 @@
             {"set":{"local":"gr_d_crew"},"value":{"local":"gr_d3"}}
         ]}
     ]},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
-        {"set":{"local":"gr_a_crew"},"value":{"object":"hoist_crew","var":"distance:m"}}
+        {"set":{"local":"gr_a_crew"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m"},"else":{"object":"hoist_crew","var":"distance:m"}}}
     ]},
-    {"if": {"has_object":"pax3"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"has_object":"pax3"}}, "eq": 1,
       "then": [
-        {"set":{"local":"gr_a2"},"value":{"object":"pax3","var":"distance:m"}},
+        {"set":{"local":"gr_a2"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at14","var":"distance:m"},"else":{"object":"pax3","var":"distance:m"}}},
         {"if": {
           "or": [
             {"require":{"local":"gr_a_crew"},"lt":0},
@@ -844,14 +844,14 @@
         {"set":{"local":"gops_dist_lz_injured"},"value":{"round":{"location":"landing_spot","var":"distance:m","to":"injured_human"},"to":1}}
     ]},
     {"set":{"local":"gops_hoist_crew_created"},"value":-9},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
-        {"set":{"local":"gops_hoist_crew_created"},"value":{"object":"hoist_crew","var":"CREATED"}}
+        {"set":{"local":"gops_hoist_crew_created"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"object":"hoist_crew","var":"CREATED"}}}
     ]},
     {"set":{"local":"gops_pax3_created"},"value":-9},
-    {"if": {"has_object":"pax3"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"has_object":"pax3"}}, "eq": 1,
       "then": [
-        {"set":{"local":"gops_pax3_created"},"value":{"object":"pax3","var":"CREATED"}}
+        {"set":{"local":"gops_pax3_created"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"object":"pax3","var":"CREATED"}}}
     ]},
     {"set": {"local":"gops_hr_flags"},
       "value": {
@@ -920,9 +920,9 @@
         {"set":{"local":"gops_dist_jolly"},"value":{"round":{"object":"jolly","var":"distance:m"},"to":1}}
     ]},
     {"set":{"local":"gops_dist_hoist_crew"},"value":-1},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
-        {"set":{"local":"gops_dist_hoist_crew"},"value":{"round":{"object":"hoist_crew","var":"distance:m"},"to":1}}
+        {"set":{"local":"gops_dist_hoist_crew"},"value":{"round":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m"},"else":{"object":"hoist_crew","var":"distance:m"}},"to":1}}
     ]},
     {"set": {"local":"ground_ops_state_now"},
       "value": {
@@ -1082,9 +1082,19 @@
             "then": {"local":"crew_spawn_log"},
             "else": "<unset>"
           },
-          "hoist_crew_exists": {"has_object":"hoist_crew"},
+          "hoist_crew_exists": {
+            "if": {"local":"crew_on"},
+            "eq": 1,
+            "then": {"local":"crew13_on"},
+            "else": {"has_object":"hoist_crew"}
+          },
           "hoist_crew_created_var": {"local":"gops_hoist_crew_created"},
-          "pax3_exists": {"has_object":"pax3"},
+          "pax3_exists": {
+            "if": {"local":"crew_on"},
+            "eq": 1,
+            "then": {"local":"crew14_on"},
+            "else": {"has_object":"pax3"}
+          },
           "pax3_created_var": {"local":"gops_pax3_created"},
           "landing_area_size_m": {
             "if": {"local":"ldg_spot_area_size"},

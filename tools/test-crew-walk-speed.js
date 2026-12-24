@@ -34,7 +34,7 @@ for (const body of Object.values(audit.macros)) {
 }
 assert.ok(calls >= 100, `the walks to the scene use the macro (${calls} calls)`);
 // the national RANDE medic has a twin drive (walk with bag) in the other branch of the same if: one of the two runs
-const oneBranch = (node) => (node && node.if && /^ambu_bag\d$/.test(node.if.local || '') ? { else: node.else } : node);
+const oneBranch = (node) => (node && node.if && node.if.local === 'crew_on' && node.eq === 1 ? {} : node && node.if && /^ambu_bag\d$/.test(node.if.local || '') ? { else: node.else } : node);
 const walkOne = (node, visit) => { const n = oneBranch(node); if (Array.isArray(n)) n.forEach((c) => walkOne(c, visit)); else if (n && typeof n === 'object') { visit(n); Object.values(n).forEach((v) => walkOne(v, visit)); } };
 let readers = 0;
 for (const body of Object.values(audit.macros)) walkOne(body, (node) => { if (node.drive_object && node.drive_object.speed && node.drive_object.speed.param === 'cws_sp') readers += 1; });

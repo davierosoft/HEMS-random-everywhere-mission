@@ -5337,16 +5337,44 @@
     {"set_objective_title":"PATIENT DEBOARDING OPERATION IN PROGRESS","color":"yellow"},
     {"set_message":{"text":"Patient unloading procedures started, please wait..."}},
     {"call_macro":"ensure door","params":{"door":"pax_right","want":"open"}},
-    {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+    ]},
     {"try": [
-        {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":20,"dist":3.1,"heading":100}}},
-        {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":3.1}}}
+            ]},
+            {"call_macro":"crew create 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":20,"dist":3.1,"heading":100}}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+        ]}
       ],
       "catch": [
         {"call_macro":"crew spawn failure","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
     ]},
-    {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":0},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+    ]},
     {"if": {"local":"CREW"}, "eq": 5,
       "then": [
         {"trigger":"H:{local:HXX}_SDK_PAX_2_OFF"}
@@ -5431,25 +5459,133 @@
     {"sleep":1},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Ambulance destination1","state":"wait_local.closestretcherarrived_eq_step1"}},
     {"wait_for":{"local":"closestretcherarrived"},"eq":"step1"},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":85,"dist":8},{"bearing":130,"dist":8},{"bearing":165,"dist":8},{"bearing":200,"dist":8},{"bearing":200,"dist":2}],"VAR1":2,"speed":7}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":20,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":40,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":85,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":130,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":165,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":200,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":200,"dist":2}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":85,"dist":8},{"bearing":130,"dist":8},{"bearing":165,"dist":8},{"bearing":200,"dist":8},{"bearing":200,"dist":2}],"VAR1":2,"speed":7}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":0},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+    ]},
     {"sleep":0.5},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":-1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+    ]},
     {"set":{"var":["H:{local:HXX}_SDK_PAX_4_ON","number"]},"value":0},
     {"call_macro":"ensure door","params":{"door":"cargo_right","want":"open"}},
     {"call_macro":"ensure door","params":{"door":"cargo_left","want":"open"}},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_EJECT"},
     {"sleep":7.2},
     {"trigger":"H:{local:HXX}_SDK_PAX_4_OFF"},
-    {"move_object":"hoist_crew","to":{"bearing":195,"dist":2,"heading":0}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"call_macro":"crew remove 13"},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":195,"dist":2}}}
+        ]},
+        {"call_macro":"crew create 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"move_object":"hoist_crew","to":{"bearing":195,"dist":2,"heading":0}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":13},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13}
+    ]},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_REMOVED"},
     {"sleep":0.5},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":120,"dist":8},{"bearing":88,"dist":8},{"bearing":47,"dist":8},{"bearing":5,"dist":9},{"bearing":345,"dist":8}],"VAR1":11,"speed":6}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":120,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":88,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":47,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":5,"dist":9}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":345,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":120,"dist":8},{"bearing":88,"dist":8},{"bearing":47,"dist":8},{"bearing":5,"dist":9},{"bearing":345,"dist":8}],"VAR1":11,"speed":6}}
+    ]},
     {"#comment":"The medic with the trolley ends the first walk next to the hospital stretcher. The second drive goes to the closest of the four points 2 m from the stretcher, which is then 0.5 to 1.4 m away: a route that short made the crew walk off into the distance and never finish (tester report 2026-10-12, build 169.45, trace drive_start without drive_done for minutes; same defect as the quad SAR of 169.43). Already within 3 m of the stretcher the drive is skipped."},
     {"set":{"local":"hs_gap_m"},"value":-1},
     {"try": [
-        {"set":{"local":"hs_gap_m"},"value":{"object":"hoist_crew","var":"distance:m","to":"ambustretcher3"}}
+        {"set":{"local":"hs_gap_m"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m","to":"ambustretcher3"},"else":{"object":"hoist_crew","var":"distance:m","to":"ambustretcher3"}}}
       ],
       "catch": [
         {"set":{"local":"hs_gap_m"},"value":-1}
@@ -5459,7 +5595,7 @@
     {"set":{"local":"hs_crew_heli_m"},"value":-1},
     {"try": [
         {"set":{"local":"hs_str_heli_m"},"value":{"object":"ambustretcher3","var":"distance:m","to":"$USER"}},
-        {"set":{"local":"hs_crew_heli_m"},"value":{"object":"hoist_crew","var":"distance:m","to":"$USER"}}
+        {"set":{"local":"hs_crew_heli_m"},"value":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m","to":"$USER"},"else":{"object":"hoist_crew","var":"distance:m","to":"$USER"}}}
       ],
       "catch": [
         {"set":{"local":"hs_str_heli_m"},"value":-1}
@@ -5484,12 +5620,31 @@
           "commands": [
             {"call_macro":"hospital drive watch","params":{"str":"ambustretcher3","med":"ambumedic3"}}
         ]}},
-        {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":0,"dist":2,"object":"ambustretcher3"},{"bearing2":90,"dist":2,"object":"ambustretcher3"},{"bearing2":180,"dist":2,"object":"ambustretcher3"},{"bearing2":270,"dist":2,"object":"ambustretcher3"}],"to":"hoist_crew"}],"VAR1":11,"speed":5}},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing2":0,"dist":2,"object":"ambustretcher3"}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":11,"spd":5}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":0,"dist":2,"object":"ambustretcher3"},{"bearing2":90,"dist":2,"object":"ambustretcher3"},{"bearing2":180,"dist":2,"object":"ambustretcher3"},{"bearing2":270,"dist":2,"object":"ambustretcher3"}],"to":"hoist_crew"}],"VAR1":11,"speed":5}}
+        ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"Ambulance destination1","state":"drive_done"}},
         {"set":{"local":"hs_watch_on"},"value":"no"}
     ]},
     {"call_macro":"voice hospital handover"},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":13},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13}
+    ]},
     {"sleep":2},
     {"call_macro":"create trace begin","params":{"obj_name":"bagg","obj_title":"Airbus H145 Medical Bag"}},
     {"create_object":{"name":"bagg","title":"Airbus H145 Medical Bag","location":{"bearing2":270,"dist":1,"object":"ambustretcher3"}}},
@@ -5498,7 +5653,15 @@
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"bagg","target":"Ambulance destination1","state":"created"}},
     {"set":{"object":"ambustretcher3","var":"VAR 2"},"value":0},
     {"sleep":3},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":12},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+    ]},
     {"set":{"object":"ambustretcher3","var":"VAR 1"},"value":0},
     {"set":{"object":"ambustretcher3","var":"VAR 2"},"value":2},
     {"if": {"local":"rstr_ambustretcher3"}, "eq": 1,
@@ -5515,13 +5678,65 @@
     {"destroy_object":"bagg"},
     {"set":{"var":["L:PAX1_MOVE","number"]},"value":1},
     {"sleep":2},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":50,"dist":8},{"bearing":83,"dist":8},{"bearing":117,"dist":8},{"bearing":150,"dist":8},{"bearing":185,"dist":8},{"bearing":200,"dist":2}],"VAR1":10,"speed":5}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":50,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":83,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":117,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":150,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":185,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":200,"dist":2}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":50,"dist":8},{"bearing":83,"dist":8},{"bearing":117,"dist":8},{"bearing":150,"dist":8},{"bearing":185,"dist":8},{"bearing":200,"dist":2}],"VAR1":10,"speed":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":12},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+    ]},
     {"set":{"var":["L:PAX3{local:VCP}13","number"]},"value":{"add":[{"var":["L:PAX3{local:VCP}13","number"]},1]}},
     {"set_message":{"text":"Patient unloading completed"}},
     {"call_macro":"post dispatcher message","params":{"from":"crew","text":"Patient handed over to ED."}},
     {"set":{"var":["L:SAVED","number"]},"value":1},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":12},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+    ]},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_EJECT"},
     {"sleep":1},
     {"trigger":["H:{local:HXX}_SDK_HEMS_STRETCHER_NOPATIENT","H:{local:HXX}_SDK_PAX_4_ON"]},
@@ -5529,16 +5744,44 @@
       "then": [
         {"call_macro":"multipatient registry live hems delivered"}
     ]},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":-1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+    ]},
     {"sleep":2},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_RETRACT"},
     {"sleep":4.5},
     {"close_door":"cargo_right"},
     {"sleep":0.25},
     {"close_door":"cargo_left"},
-    {"move_object":"hoist_crew","to":{"bearing":200,"dist":2,"heading":0}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"call_macro":"crew remove 13"},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":200,"dist":2}}}
+        ]},
+        {"call_macro":"crew create 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"move_object":"hoist_crew","to":{"bearing":200,"dist":2,"heading":0}}
+    ]},
     {"set":{"var":["H:{local:HXX}_SDK_PAX_4_OFF","number"]},"value":0},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":0},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+    ]},
     {"sleep":0.2},
     {"create_thread": {
       "commands": [
@@ -5560,7 +5803,38 @@
             {"call_macro":"shared repeated block 064"}
         ]}}
     ]}},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":135,"dist":8},{"bearing":90,"dist":8},{"bearing":55,"dist":8},{"bearing":20,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":135,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":90,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":55,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":20,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":10,"dist":2}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":135,"dist":8},{"bearing":90,"dist":8},{"bearing":55,"dist":8},{"bearing":20,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+    ]},
     {"if": {"local":"CREW"}, "eq": 5,
       "then": [
         {"trigger":"H:{local:HXX}_SDK_PAX_2_ON"}
@@ -5569,7 +5843,7 @@
       "then": [
         {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
     ]},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
         {"destroy_object":"hoist_crew"}
     ]},
@@ -5718,16 +5992,44 @@
     {"set_message":{"text":"Patient unloading procedures started, please wait..."}},
     {"set_hover_display":{"range":0}},
     {"call_macro":"ensure door","params":{"door":"pax_right","want":"open"}},
-    {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+    ]},
     {"try": [
-        {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":20,"dist":3.2,"heading":100}}},
-        {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":3.2}}}
+            ]},
+            {"call_macro":"crew create 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":20,"dist":3.2,"heading":100}}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+        ]}
       ],
       "catch": [
         {"call_macro":"crew spawn failure","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
     ]},
-    {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":0},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+    ]},
     {"if": {"local":"CREW"}, "eq": 5,
       "then": [
         {"trigger":"H:{local:HXX}_SDK_PAX_2_OFF"}
@@ -5739,13 +6041,81 @@
     {"sleep":1},
     {"create_thread": {
       "commands": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":40,"dist":8},{"bearing":77,"dist":8},{"bearing":113,"dist":8},{"bearing":150,"dist":8},{"bearing":180,"dist":8},{"bearing":180,"dist":2}],"VAR1":2,"speed":7}},
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":40,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":77,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":113,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":150,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":180,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":180,"dist":2}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":40,"dist":8},{"bearing":77,"dist":8},{"bearing":113,"dist":8},{"bearing":150,"dist":8},{"bearing":180,"dist":8},{"bearing":180,"dist":2}],"VAR1":2,"speed":7}}
+        ]},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]},
         {"sleep":0.5},
         {"call_macro":"ensure door","params":{"door":"cargo_right","want":"open"}},
         {"call_macro":"ensure door","params":{"door":"cargo_left","want":"open"}},
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":230,"dist":8},{"bearing":230,"dist":3}],"VAR1":2,"speed":7}},
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":230,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":230,"dist":3}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":230,"dist":8},{"bearing":230,"dist":3}],"VAR1":2,"speed":7}}
+        ]},
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]},
         {"sleep":3}
     ]}},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Ambulance destination2","state":"wait_local.closestretcherarrived_eq_step1"}},
@@ -5858,12 +6228,72 @@
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"ambulance1","target":"Ambulance destination2","state":"destroy"}},
         {"destroy_object":"ambulance1"}
     ]}},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":190,"dist":8},{"bearing":180,"dist":2}],"VAR1":2,"speed":5}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":190,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":180,"dist":2}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":190,"dist":8},{"bearing":180,"dist":2}],"VAR1":2,"speed":5}}
+    ]},
     {"close_door":"cargo_right"},
     {"sleep":0.25},
     {"close_door":"cargo_left"},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":145,"dist":8},{"bearing":118,"dist":8},{"bearing":90,"dist":8},{"bearing":55,"dist":8},{"bearing":20,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":145,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":118,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":90,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":55,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":20,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":10,"dist":2}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":145,"dist":8},{"bearing":118,"dist":8},{"bearing":90,"dist":8},{"bearing":55,"dist":8},{"bearing":20,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":0},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+    ]},
     {"sleep":0.2},
     {"if": {"local":"CREW"}, "eq": 5,
       "then": [
@@ -5873,7 +6303,7 @@
       "then": [
         {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
     ]},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
         {"destroy_object":"hoist_crew"}
     ]},
@@ -6030,20 +6460,68 @@
     {"set_objective_title":"PATIENT DEBOARDING OPERATION IN PROGRESS","color":"yellow"},
     {"set_message":{"text":"Patient unloading procedures started, please wait..."}},
     {"trigger":["H:{local:HXX}_SDK_HOIST_CONTROL_MODE_MANUAL"]},
-    {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+    ]},
     {"try": [
-        {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}},
-        {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":0,"dist":0}}}
+            ]},
+            {"call_macro":"crew create 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+        ]}
       ],
       "catch": [
         {"call_macro":"crew spawn failure","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
     ]},
-    {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":-1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+    ]},
     {"sleep":2},
-    {"move_object":"hoist_crew","to":{"bearing":50,"dist":3.5,"heading":270}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"call_macro":"crew remove 13"},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":50,"dist":3.5}}}
+        ]},
+        {"call_macro":"crew create 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"move_object":"hoist_crew","to":{"bearing":50,"dist":3.5,"heading":270}}
+    ]},
     {"sleep":1},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1}
+    ]},
     {"set":{"var":["H:{local:HXX}_SDK_HOIST_OBJ_HUMAN_1_OFF","number"]},"value":0},
     {"set":{"var":["H:{local:HXX}_SDK_HOIST_OBJ_HUMAN_1_BAG_OFF","number"]},"value":0},
     {"call_macro":"set station weight","params":{"station":6,"occupied":0}},
@@ -6126,8 +6604,32 @@
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Ambulance destination hoist","state":"wait_cond_ne_0"}},
     {"wait_for":{"fn":"HOIST_REEL_UP_AND_STOW","params":{}},"ne":0},
     {"sleep":3},
-    {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":20,"dist":8}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing":10,"dist":2}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":0},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+    ]},
     {"sleep":0.2},
     {"if": {"local":"CREW"}, "eq": 5,
       "then": [
@@ -6139,7 +6641,7 @@
         {"call_macro":"set station weight","params":{"station":6,"occupied":1}},
         {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
     ]},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
         {"destroy_object":"hoist_crew"}
     ]},
@@ -6413,7 +6915,7 @@
     {"#comment":"The crew doing the paperwork walks to the side of the ambulance closest to it (bearing2 90 or 270), then behind it (bearing2 180) and boards: it is hidden with VAR 1 -1, not destroyed."},
     {"set":{"local":"cha_b_hoist"},"value":0},
     {"set":{"local":"cha_b_pax1"},"value":0},
-    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
+    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}}, "eq": 1,
       "then": [
         {"create_thread": {
           "commands": [
@@ -6558,7 +7060,7 @@
     {"#comment":"The crew gets out behind the ambulance (always bearing2 180) and walks back along the side closest to the helicopter."},
     {"set":{"local":"cha_b_hoist"},"value":0},
     {"set":{"local":"cha_b_pax1"},"value":0},
-    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
+    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}}, "eq": 1,
       "then": [
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
@@ -7385,7 +7887,7 @@
     ]},
     {"set":{"param":"hp_v9"},"value":-1},
     {"try": [
-        {"set":{"param":"hp_v9"},"value":{"round":{"object":"hoist_crew","var":"distance:m","to":"$USER"},"to":1}}
+        {"set":{"param":"hp_v9"},"value":{"round":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m","to":"$USER"},"else":{"object":"hoist_crew","var":"distance:m","to":"$USER"}},"to":1}}
       ],
       "catch": [
         {"set":{"param":"hp_v9"},"value":-1}
@@ -7413,7 +7915,7 @@
     ]},
     {"set":{"param":"hp_v13"},"value":-1},
     {"try": [
-        {"set":{"param":"hp_v13"},"value":{"round":{"object":"hoist_crew","var":"distance:m","to":{"param":"str"}},"to":1}}
+        {"set":{"param":"hp_v13"},"value":{"round":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m","to":{"param":"str"}},"else":{"object":"hoist_crew","var":"distance:m","to":{"param":"str"}}},"to":1}}
       ],
       "catch": [
         {"set":{"param":"hp_v13"},"value":-1}
@@ -8270,7 +8772,10 @@
     {"set_hover_display":{"range":0}},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
-        {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
@@ -8284,8 +8789,22 @@
         {"call_macro":"pad send 8","params":{"cmd":1,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p8","var":"lat"},"lon":{"location":"pad_p8","var":"lon"},"flat":0,"flon":0,"hdg":{"add":[{"var":["A:PLANE HEADING DEGREES TRUE","degrees"]},100]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
         {"try": [
-            {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":20,"dist":3.1,"heading":100}}},
-            {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt13",
+                  "zones": [
+                    {"zone":{"location":{"bearing":20,"dist":3.1}}}
+                ]},
+                {"call_macro":"crew create 13"}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":20,"dist":3.1,"heading":100}}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+            ]}
           ],
           "catch": [
             {"call_macro":"crew spawn failure","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
@@ -8293,14 +8812,25 @@
     ]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
-        {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"if": {"local":"CHS_MEDIC_HURT"}, "ne": "yes",
       "then": [
@@ -8683,14 +9213,63 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":7,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":2}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":85,"dist":8},{"bearing":130,"dist":8},{"bearing":165,"dist":8},{"bearing":200,"dist":8},{"bearing":200,"dist":2}],"VAR1":2,"speed":7}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":40,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":85,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":130,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":165,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":200,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":200,"dist":2}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":7}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":85,"dist":8},{"bearing":130,"dist":8},{"bearing":165,"dist":8},{"bearing":200,"dist":8},{"bearing":200,"dist":2}],"VAR1":2,"speed":7}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"sleep":0.5},
     {"if": {"local":"pad_on"}, "eq": 1,
@@ -8698,7 +9277,15 @@
         {"set":{"local":"pad8_v1"},"value":-1},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":-1},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+        ]}
     ]},
     {"set":{"var":["H:{local:HXX}_SDK_PAX_4_ON","number"]},"value":0},
     {"call_macro":"ensure door","params":{"door":"cargo_right","want":"open"}},
@@ -8717,14 +9304,34 @@
         {"wait_for":{"has_location":"pad_p8"},"eq":1},
         {"call_macro":"pad send 8","params":{"cmd":1,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p8","var":"lat"},"lon":{"location":"pad_p8","var":"lon"},"flat":0,"flon":0,"hdg":{"add":[{"var":["A:PLANE HEADING DEGREES TRUE","degrees"]},0]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"move_object":"hoist_crew","to":{"bearing":195,"dist":2,"heading":0}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"call_macro":"crew remove 13"},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":195,"dist":2}}}
+            ]},
+            {"call_macro":"crew create 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"move_object":"hoist_crew","to":{"bearing":195,"dist":2,"heading":0}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":13},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":13},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13}
+        ]}
     ]},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_REMOVED"},
     {"sleep":0.5},
@@ -8760,12 +9367,55 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":6,"v1":11,"v2":{"local":"pad8_v2"},"end":11,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":11}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":120,"dist":8},{"bearing":88,"dist":8},{"bearing":47,"dist":8},{"bearing":5,"dist":9},{"bearing":345,"dist":8}],"VAR1":11,"speed":6}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":120,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":88,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":47,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":5,"dist":9}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":345,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":11,"spd":6}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":120,"dist":8},{"bearing":88,"dist":8},{"bearing":47,"dist":8},{"bearing":5,"dist":9},{"bearing":345,"dist":8}],"VAR1":11,"speed":6}}
+        ]}
     ]},
     {"#comment":"The medic with the trolley ends the first walk next to the hospital stretcher. The second drive goes to the closest of the four points 2 m from the stretcher, which is then 0.5 to 1.4 m away: a route that short made the crew walk off into the distance and never finish (tester report 2026-10-12, build 169.45, trace drive_start without drive_done for minutes; same defect as the quad SAR of 169.43). Already within 3 m of the stretcher the drive is skipped."},
     {"set":{"local":"hs_gap_m"},"value":-1},
     {"try": [
-        {"set":{"local":"hs_gap_m"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"hoist_crew","var":"distance:m","to":"ambustretcher"}}}
+        {"set": {"local":"hs_gap_m"},
+          "value": {
+            "if": {"local":"pad_on"},
+            "eq": 1,
+            "then": 20,
+            "else": {
+              "if": {"local":"crew_on"},
+              "eq": 1,
+              "then": {"location":"crew_at13","var":"distance:m","to":"ambustretcher"},
+              "else": {"object":"hoist_crew","var":"distance:m","to":"ambustretcher"}
+            }
+          }
+        }
       ],
       "catch": [
         {"set":{"local":"hs_gap_m"},"value":-1}
@@ -8778,7 +9428,19 @@
     {"set":{"local":"hs_crew_heli_m"},"value":-1},
     {"try": [
         {"set":{"local":"hs_str_heli_m"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"ambustretcher","var":"distance:m","to":"$USER"}}},
-        {"set":{"local":"hs_crew_heli_m"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"hoist_crew","var":"distance:m","to":"$USER"}}}
+        {"set": {"local":"hs_crew_heli_m"},
+          "value": {
+            "if": {"local":"pad_on"},
+            "eq": 1,
+            "then": 20,
+            "else": {
+              "if": {"local":"crew_on"},
+              "eq": 1,
+              "then": {"location":"crew_at13","var":"distance:m","to":"$USER"},
+              "else": {"object":"hoist_crew","var":"distance:m","to":"$USER"}
+            }
+          }
+        }
       ],
       "catch": [
         {"set":{"local":"hs_str_heli_m"},"value":-1}
@@ -8823,7 +9485,18 @@
             {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":2,"brg":180,"dist":2,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":11,"v2":{"local":"pad8_v2"},"end":11,"wait":180}},
             {"set":{"local":"pad8_v1"},"value":11}
           ],"else": [
-            {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":0,"dist":2,"object":"ambustretcher"},{"bearing2":90,"dist":2,"object":"ambustretcher"},{"bearing2":180,"dist":2,"object":"ambustretcher"},{"bearing2":270,"dist":2,"object":"ambustretcher"}],"to":"hoist_crew"}],"VAR1":11,"speed":5}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt13",
+                  "zones": [
+                    {"zone":{"location":{"bearing2":0,"dist":2,"object":"ambustretcher"}}}
+                ]},
+                {"call_macro":"crew walk 13","params":{"v1":11,"spd":5}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":0,"dist":2,"object":"ambustretcher"},{"bearing2":90,"dist":2,"object":"ambustretcher"},{"bearing2":180,"dist":2,"object":"ambustretcher"},{"bearing2":270,"dist":2,"object":"ambustretcher"}],"to":"hoist_crew"}],"VAR1":11,"speed":5}}
+            ]}
         ]},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
@@ -8837,7 +9510,15 @@
         {"set":{"local":"pad8_v1"},"value":13},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":13},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":13}
+        ]}
     ]},
     {"sleep":2},
     {"if": {"local":"pad_on"}, "ne": 1,
@@ -8873,7 +9554,15 @@
         {"set":{"local":"pad8_v1"},"value":12},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":12},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
@@ -8947,14 +9636,58 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":10,"v2":{"local":"pad8_v2"},"end":10,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":10}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":50,"dist":8},{"bearing":83,"dist":8},{"bearing":117,"dist":8},{"bearing":150,"dist":8},{"bearing":185,"dist":8},{"bearing":200,"dist":2}],"VAR1":10,"speed":5}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":50,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":83,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":117,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":150,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":185,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":200,"dist":2}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":10,"spd":5}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":50,"dist":8},{"bearing":83,"dist":8},{"bearing":117,"dist":8},{"bearing":150,"dist":8},{"bearing":185,"dist":8},{"bearing":200,"dist":2}],"VAR1":10,"speed":5}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":12},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":12},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+        ]}
     ]},
     {"set_message":{"text":"Patient unloading completed"}},
     {"call_macro":"post dispatcher message","params":{"from":"crew","text":"Patient handed over to ED."}},
@@ -8970,7 +9703,15 @@
         {"set":{"local":"pad8_v1"},"value":12},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":12},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":12}
+        ]}
     ]},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_EJECT"},
     {"sleep":1},
@@ -8984,7 +9725,15 @@
         {"set":{"local":"pad8_v1"},"value":-1},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":-1},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+        ]}
     ]},
     {"sleep":2},
     {"trigger":"H:{local:HXX}_SDK_HEMS_STRETCHER_RETRACT"},
@@ -9003,7 +9752,19 @@
         {"wait_for":{"has_location":"pad_p8"},"eq":1},
         {"call_macro":"pad send 8","params":{"cmd":1,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p8","var":"lat"},"lon":{"location":"pad_p8","var":"lon"},"flat":0,"flon":0,"hdg":{"add":[{"var":["A:PLANE HEADING DEGREES TRUE","degrees"]},0]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"move_object":"hoist_crew","to":{"bearing":200,"dist":2,"heading":0}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"call_macro":"crew remove 13"},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":200,"dist":2}}}
+            ]},
+            {"call_macro":"crew create 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"move_object":"hoist_crew","to":{"bearing":200,"dist":2,"heading":0}}
+        ]}
     ]},
     {"set":{"var":["H:{local:HXX}_SDK_PAX_4_OFF","number"]},"value":0},
     {"if": {"local":"pad_on"}, "eq": 1,
@@ -9011,7 +9772,15 @@
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"sleep":0.2},
     {"set":{"var":["L:HOLDING","number"]},"value":1},
@@ -9561,14 +10330,53 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":2}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":135,"dist":8},{"bearing":90,"dist":8},{"bearing":55,"dist":8},{"bearing":20,"dist":8},{"bearing":20,"dist":3.5}],"VAR1":2,"speed":5}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":135,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":90,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":55,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":3.5}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":135,"dist":8},{"bearing":90,"dist":8},{"bearing":55,"dist":8},{"bearing":20,"dist":8},{"bearing":20,"dist":3.5}],"VAR1":2,"speed":5}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"User destination1","state":"wait_local.PAPERWORK_eq_0"}},
     {"wait_for":{"local":"PAPERWORK"},"eq":0},
@@ -9583,14 +10391,38 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":2}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":10,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":10,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":10,"dist":2}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":10,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"if": {"local":"CHS_MEDIC_HURT"}, "ne": "yes",
       "then": [
@@ -9603,7 +10435,7 @@
             {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
         ]}
     ]},
-    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
+    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}}, "eq": 1,
       "then": [
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
@@ -10513,7 +11345,10 @@
     {"trigger":["H:{local:HXX}_SDK_HOIST_CONTROL_MODE_MANUAL"]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
-        {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
@@ -10527,8 +11362,22 @@
         {"call_macro":"pad send 8","params":{"cmd":1,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p8","var":"lat"},"lon":{"location":"pad_p8","var":"lon"},"flat":0,"flon":0,"hdg":{"add":[{"var":["A:PLANE HEADING DEGREES TRUE","degrees"]},270]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
         {"try": [
-            {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":50,"dist":3.5,"heading":270}}},
-            {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt13",
+                  "zones": [
+                    {"zone":{"location":{"bearing":50,"dist":3.5}}}
+                ]},
+                {"call_macro":"crew create 13"}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew","location":{"bearing":50,"dist":3.5,"heading":270}}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+            ]}
           ],
           "catch": [
             {"call_macro":"crew spawn failure","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
@@ -10536,14 +11385,25 @@
     ]},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
-        {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":-1},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":-1},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+        ]}
     ]},
     {"sleep":2},
     {"if": {"local":"pad_on"}, "eq": 1,
@@ -10551,7 +11411,15 @@
         {"set":{"local":"pad8_v1"},"value":1},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":1},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1}
+        ]}
     ]},
     {"set":{"var":["H:{local:HXX}_SDK_HOIST_OBJ_HUMAN_1_OFF","number"]},"value":0},
     {"set":{"var":["H:{local:HXX}_SDK_HOIST_OBJ_HUMAN_1_BAG_OFF","number"]},"value":0},
@@ -11477,14 +12345,38 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":2}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":20,"dist":3.5}],"VAR1":2,"speed":5}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":20,"dist":3.5}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":20,"dist":8},{"bearing":20,"dist":3.5}],"VAR1":2,"speed":5}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"User destination hoist","state":"wait_local.PAPERWORK_eq_0"}},
     {"wait_for":{"local":"PAPERWORK"},"eq":0},
@@ -11499,14 +12391,38 @@
         {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
         {"set":{"local":"pad8_v1"},"value":2}
       ],"else": [
-        {"drive_object":{"name":"hoist_crew","to":[{"bearing":10,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":10,"dist":8}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":10,"dist":2}}}
+            ]},
+            {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"drive_object":{"name":"hoist_crew","to":[{"bearing":10,"dist":8},{"bearing":10,"dist":2}],"VAR1":2,"speed":5}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"sleep":0.2},
     {"if": {"local":"CREW"}, "eq": 5,
@@ -11519,7 +12435,7 @@
         {"call_macro":"set station weight","params":{"station":6,"occupied":1}},
         {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
     ]},
-    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
+    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}}, "eq": 1,
       "then": [
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
@@ -11804,7 +12720,10 @@
         ]}},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
-            {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"call_macro":"crew spawn launch","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+            ]}
         ]},
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
@@ -11818,8 +12737,22 @@
             {"call_macro":"pad send 8","params":{"cmd":1,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p8","var":"lat"},"lon":{"location":"pad_p8","var":"lon"},"flat":0,"flon":0,"hdg":0,"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
           ],"else": [
             {"try": [
-                {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}},
-                {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+                {"if": {"local":"crew_on"}, "eq": 1,
+                  "then": [
+                    {"create_location": "crew_pt13",
+                      "zones": [
+                        {"zone":{"location":{"bearing":0,"dist":0}}}
+                    ]},
+                    {"call_macro":"crew create 13"}
+                ]},
+                {"if": {"local":"crew_on"}, "ne": 1,
+                  "then": [
+                    {"create_object":{"name":"hoist_crew","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}}
+                ]},
+                {"if": {"local":"crew_on"}, "ne": 1,
+                  "then": [
+                    {"call_macro":"object create log","params":{"name":"hoist_crew"}}
+                ]}
               ],
               "catch": [
                 {"call_macro":"crew spawn failure","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
@@ -11827,14 +12760,25 @@
         ]},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
-            {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"call_macro":"crew spawn wait","params":{"crew_name":"hoist_crew","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}}
+            ]}
         ]},
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
             {"set":{"local":"pad8_v1"},"value":0},
             {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
           ],"else": [
-            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"set":{"local":"crew13_v1"},"value":0},
+                {"call_macro":"crew pose 13"}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+            ]}
         ]},
         {"if": {"var":["L:AMBULANCE","number"]}, "ne": 0,
           "then": [
@@ -12135,7 +13079,19 @@
         {"wait_for":{"has_location":"pad_p8"},"eq":1},
         {"call_macro":"pad send 8","params":{"cmd":1,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_p8","var":"lat"},"lon":{"location":"pad_p8","var":"lon"},"flat":0,"flon":0,"hdg":{"add":[{"var":["A:PLANE HEADING DEGREES TRUE","degrees"]},100]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"move_object":"hoist_crew","to":{"bearing":45,"dist":2.9,"heading":100}}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"call_macro":"crew remove 13"},
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":{"bearing":45,"dist":2.9}}}
+            ]},
+            {"call_macro":"crew create 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"move_object":"hoist_crew","to":{"bearing":45,"dist":2.9,"heading":100}}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
@@ -12147,7 +13103,10 @@
         {"wait_for":{"has_location":"pad_f8"},"eq":1},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":{"location":"pad_f8","var":"lat"},"flon":{"location":"pad_f8","var":"lon"},"hdg":-2,"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"point_object":"hoist_crew","to":"$USER"}
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"point_object":"hoist_crew","to":"$USER"}
+        ]}
     ]},
     {"if": {"local":"VAR_MISSION_NUMBER"}, "eq": 101,
       "then": [
@@ -12174,10 +13133,20 @@
         {"wait_for":{"has_location":"pad_f8"},"eq":1},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":{"location":"pad_f8","var":"lat"},"flon":{"location":"pad_f8","var":"lon"},"hdg":-2,"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"point_object":"hoist_crew","to":{"bearing":60,"dist":6}}
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"point_object":"hoist_crew","to":{"bearing":60,"dist":6}}
+        ]}
     ]},
     {"sleep":0.5},
-    {"move_object":"box","to":{"bearing2":0,"dist":0.2,"heading":100,"object":"hoist_crew"}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"move_object":"box","to":{"bearing2":0,"dist":0.2,"heading":100,"object":"crew_at13"}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"move_object":"box","to":{"bearing2":0,"dist":0.2,"heading":100,"object":"hoist_crew"}}
+    ]},
     {"point_object":"box","to":{"bearing":60,"dist":6}},
     {"sleep":2.5},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Organ destination1","state":"wait_has_object.ambustretcher_eq_1"}},
@@ -12198,8 +13167,20 @@
       },
       "eq": 0
     },
-    {"set":{"local":"org_dest_d0"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"hoist_crew","var":"distance:m","to":"ambustretcher"}}},
-    {"set":{"local":"org_dest_d1"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"hoist_crew","var":"distance:m"}}},
+    {"set": {"local":"org_dest_d0"},
+      "value": {
+        "if": {"local":"pad_on"},
+        "eq": 1,
+        "then": 20,
+        "else": {
+          "if": {"local":"crew_on"},
+          "eq": 1,
+          "then": {"location":"crew_at13","var":"distance:m","to":"ambustretcher"},
+          "else": {"object":"hoist_crew","var":"distance:m","to":"ambustretcher"}
+        }
+      }
+    },
+    {"set":{"local":"org_dest_d1"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m"},"else":{"object":"hoist_crew","var":"distance:m"}}}},
     {"set":{"local":"org_dest_d2"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"ambustretcher","var":"distance:m"}}},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
@@ -12217,7 +13198,18 @@
                 {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":2,"brg":0,"dist":0.7,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
                 {"set":{"local":"pad8_v1"},"value":2}
               ],"else": [
-                {"drive_object":{"name":"hoist_crew","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":2,"speed":5}}
+                {"if": {"local":"crew_on"}, "eq": 1,
+                  "then": [
+                    {"create_location": "crew_pt13",
+                      "zones": [
+                        {"zone":{"location":{"bearing2":0,"dist":0.7,"object":"ambustretcher"}}}
+                    ]},
+                    {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+                ]},
+                {"if": {"local":"crew_on"}, "ne": 1,
+                  "then": [
+                    {"drive_object":{"name":"hoist_crew","to":[{"bearing2":0,"dist":0.7,"object":"ambustretcher"}],"VAR1":2,"speed":5}}
+                ]}
             ]}
           ],
           "catch": [
@@ -12228,14 +13220,37 @@
         ]},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
-            {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"Organ destination1","state":{"text":"drive_done crew {0} m from the medic","params":[{"object":"hoist_crew","var":"distance:m","to":"ambustretcher"}]}}}
+            {"call_macro": "ground crew runtime trace",
+              "params": {
+                "macro": "ambulance_ops",
+                "actor": "hoist_crew",
+                "target": "Organ destination1",
+                "state": {
+                  "text": "drive_done crew {0} m from the medic",
+                  "params": [
+                    {"if": {"local":"crew_on"},
+                      "eq": 1,
+                      "then": {"location":"crew_at13","var":"distance:m","to":"ambustretcher"},
+                      "else": {"object":"hoist_crew","var":"distance:m","to":"ambustretcher"}
+                    }
+                ]}
+              }
+            }
         ]},
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
             {"set":{"local":"pad8_v1"},"value":0},
             {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
           ],"else": [
-            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"set":{"local":"crew13_v1"},"value":0},
+                {"call_macro":"crew pose 13"}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+            ]}
         ]}
     ]}},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"box","target":"Organ destination1","state":"drive_start"}},
@@ -12781,9 +13796,17 @@
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
-    {"set":{"local":"org_back_d0"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"hoist_crew","var":"distance:m"}}},
+    {"set":{"local":"org_back_d0"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m"},"else":{"object":"hoist_crew","var":"distance:m"}}}},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"Organ destination1","state":{"text":"return_prep crew {0} m from the helicopter","params":[{"local":"org_back_d0"}]}}}
@@ -12807,7 +13830,23 @@
             {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
             {"set":{"local":"pad8_v1"},"value":2}
           ],"else": [
-            {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"hoist_crew"},"rpaxdoor"],"VAR1":2,"speed":5}}
+            {"if": {"local":"crew_on"}, "eq": 1,
+              "then": [
+                {"create_location": "crew_pt13",
+                  "zones": [
+                    {"zone":{"location":{"bearing":20,"dist":8}}}
+                ]},
+                {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+                {"create_location": "crew_pt13",
+                  "zones": [
+                    {"zone":{"location":"rpaxdoor"}}
+                ]},
+                {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+            ]},
+            {"if": {"local":"crew_on"}, "ne": 1,
+              "then": [
+                {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"hoist_crew"},"rpaxdoor"],"VAR1":2,"speed":5}}
+            ]}
         ]}
       ],
       "catch": [
@@ -12816,7 +13855,7 @@
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"Organ destination1","state":{"text":"return_drive_failed error {0}","params":[{"param":"$ERROR"}]}}}
         ]}
     ]},
-    {"set":{"local":"org_back_d1"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"object":"hoist_crew","var":"distance:m"}}},
+    {"set":{"local":"org_back_d1"},"value":{"if":{"local":"pad_on"},"eq":1,"then":20,"else":{"if":{"local":"crew_on"},"eq":1,"then":{"location":"crew_at13","var":"distance:m"},"else":{"object":"hoist_crew","var":"distance:m"}}}},
     {"if": {"local":"pad_on"}, "ne": 1,
       "then": [
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"Organ destination1","state":{"text":"return_done crew {0} m from the helicopter","params":[{"local":"org_back_d1"}]}}}
@@ -12846,7 +13885,23 @@
                 {"call_macro":"pad send 8","params":{"cmd":2,"kind":3,"ref":0,"brg":0,"dist":0,"lat":{"location":"pad_w8","var":"lat"},"lon":{"location":"pad_w8","var":"lon"},"flat":0,"flon":0,"hdg":-1,"spd":5,"v1":2,"v2":{"local":"pad8_v2"},"end":2,"wait":180}},
                 {"set":{"local":"pad8_v1"},"value":2}
               ],"else": [
-                {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"hoist_crew"},"rpaxdoor"],"VAR1":2,"speed":5}}
+                {"if": {"local":"crew_on"}, "eq": 1,
+                  "then": [
+                    {"create_location": "crew_pt13",
+                      "zones": [
+                        {"zone":{"location":{"bearing":20,"dist":8}}}
+                    ]},
+                    {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}},
+                    {"create_location": "crew_pt13",
+                      "zones": [
+                        {"zone":{"location":"rpaxdoor"}}
+                    ]},
+                    {"call_macro":"crew walk 13","params":{"v1":2,"spd":5}}
+                ]},
+                {"if": {"local":"crew_on"}, "ne": 1,
+                  "then": [
+                    {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing":20,"dist":8},{"bearing":40,"dist":8},{"bearing":150,"dist":12}],"to":"hoist_crew"},"rpaxdoor"],"VAR1":2,"speed":5}}
+                ]}
             ]}
           ],
           "catch": [
@@ -12857,7 +13912,22 @@
         ]},
         {"if": {"local":"pad_on"}, "ne": 1,
           "then": [
-            {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"Organ destination1","state":{"text":"return_retry_done crew {0} m from the helicopter","params":[{"object":"hoist_crew","var":"distance:m"}]}}}
+            {"call_macro": "ground crew runtime trace",
+              "params": {
+                "macro": "ambulance_ops",
+                "actor": "hoist_crew",
+                "target": "Organ destination1",
+                "state": {
+                  "text": "return_retry_done crew {0} m from the helicopter",
+                  "params": [
+                    {"if": {"local":"crew_on"},
+                      "eq": 1,
+                      "then": {"location":"crew_at13","var":"distance:m"},
+                      "else": {"object":"hoist_crew","var":"distance:m"}
+                    }
+                ]}
+              }
+            }
         ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
@@ -12865,14 +13935,30 @@
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"if": {"local":"pad_on"}, "eq": 1,
       "then": [
         {"set":{"local":"pad8_v1"},"value":0},
         {"call_macro":"pad send 8","params":{"cmd":3,"kind":3,"ref":0,"brg":0,"dist":0,"lat":0,"lon":0,"flat":0,"flon":0,"hdg":{"var":["L:HMC_PAD8_AHDG","number"]},"spd":0,"v1":{"local":"pad8_v1"},"v2":{"local":"pad8_v2"},"end":{"local":"pad8_v1"},"wait":5}}
       ],"else": [
-        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"set":{"local":"crew13_v1"},"value":0},
+            {"call_macro":"crew pose 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"set":{"object":"hoist_crew","var":"VAR 1"},"value":0}
+        ]}
     ]},
     {"set_objective_title":"DESTINATION PROCEDURES COMPLETED","color":"green"},
     {"sleep":[1,3]},
@@ -12895,7 +13981,7 @@
             {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
         ]}
     ]},
-    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
+    {"if": {"if":{"local":"pad_on"},"eq":1,"then":{"local":"pad8_has"},"else":{"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}}, "eq": 1,
       "then": [
         {"if": {"local":"pad_on"}, "eq": 1,
           "then": [
@@ -12923,7 +14009,14 @@
         {"require":{"local":"closest_police_crew_transfer"},"ne":"done"},
         {"require":{"has_object":"police7"},"eq":1},
         {"require":{"has_object":"injured_human"},"eq":1},
-        {"require":{"has_object":"hoist_crew"},"eq":1}
+        {"require": {
+            "if": {"local":"crew_on"},
+            "eq": 1,
+            "then": {"local":"crew13_on"},
+            "else": {"has_object":"hoist_crew"}
+          },
+          "eq": 1
+        }
       ]}, "eq": 1,
       "then": [
         {"wait_for":{"has_location":"landing_spot"},"eq":1},
@@ -12981,7 +14074,7 @@
                     {"call_macro":"drive police7 safe multiplier","params":{"to":"polya_closest","fallback":"polly_closest","speed":4,"var1":0,"timeout":{"add":[{"divide":[{"param":"$CREATE_ROUTE:DURATION"},1]},120]},"speedMultiplier":1}}
                 ]},
                 {"wait_for":{"object":"police7","var":"VELOCITY Z"},"eq":0},
-                {"if": {"has_object":"pax3"}, "eq": 1,
+                {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"has_object":"pax3"}}, "eq": 1,
                   "then": [
                     {"if": {"local":"CREW"}, "eq": 3,
                       "then": [
@@ -13012,7 +14105,7 @@
                     {"call_macro":"drive police7 safe multiplier","params":{"to":"polyb_closest","fallback":"closest_ambupolice_meetpnt","speed":4,"var1":0,"timeout":{"add":[{"divide":[{"param":"$CREATE_ROUTE:DURATION"},1]},120]},"speedMultiplier":1}}
                 ]},
                 {"call_macro":"park_closest_police"},
-                {"if": {"has_object":"pax3"}, "eq": 1,
+                {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew14_on"},"else":{"has_object":"pax3"}}, "eq": 1,
                   "then": [
                     {"if": {"local":"CREW"}, "eq": 3,
                       "then": [

@@ -1776,10 +1776,37 @@
     ]}}
   ],
   "shared repeated block 031": [
-    {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":90,"dist":2,"object":"police"},{"bearing2":270,"dist":2,"object":"police"}],"to":"hoist_crew"}],"VAR1":3,"speed":5}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":{"bearing2":90,"dist":2,"object":"police"}}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":3,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":90,"dist":2,"object":"police"},{"bearing2":270,"dist":2,"object":"police"}],"to":"hoist_crew"}],"VAR1":3,"speed":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1}
+    ]},
     {"sleep":2},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":-1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":-1}
+    ]},
     {"set":{"local":"hoistcrewonpolice"},"value":"yes"}
   ],
   "shared repeated block 032": [
@@ -1811,11 +1838,40 @@
   "shared repeated block 033": [
     {"sleep":[2,5]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"shared repeated block 033","state":"drive_start"}},
-    {"drive_object":{"name":"hoist_crew","to":[{"closest":["INJU12","INJU13"],"to":"hoist_crew"},"AMBWP","ambulance1"],"VAR1":3,"speed":5}},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":"INJU12"}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":3,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":"AMBWP"}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":3,"spd":5}},
+        {"create_location": "crew_pt13",
+          "zones": [
+            {"zone":{"location":"ambulance1"}}
+        ]},
+        {"call_macro":"crew walk 13","params":{"v1":3,"spd":5}}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"drive_object":{"name":"hoist_crew","to":[{"closest":["INJU12","INJU13"],"to":"hoist_crew"},"AMBWP","ambulance1"],"VAR1":3,"speed":5}}
+    ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"hoist_crew","target":"shared repeated block 033","state":"drive_done"}},
-    {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1},
+    {"if": {"local":"crew_on"}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew13_v1"},"value":1},
+        {"call_macro":"crew pose 13"}
+    ]},
+    {"if": {"local":"crew_on"}, "ne": 1,
+      "then": [
+        {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1}
+    ]},
     {"set":{"var":["L:STEP","number"]},"value":7},
-    {"if": {"has_object":"hoist_crew"}, "eq": 1,
+    {"if": {"if":{"local":"crew_on"},"eq":1,"then":{"local":"crew13_on"},"else":{"has_object":"hoist_crew"}}, "eq": 1,
       "then": [
         {"destroy_object":"hoist_crew"}
     ]},
@@ -2375,7 +2431,14 @@
     ]},
     {"if": {
       "and": [
-        {"require":{"has_object":"pax3"},"eq":1},
+        {"require": {
+            "if": {"local":"crew_on"},
+            "eq": 1,
+            "then": {"local":"crew14_on"},
+            "else": {"has_object":"pax3"}
+          },
+          "eq": 1
+        },
         {"or":[{"require":{"local":"CREW_EMERGENCY_FATAL"},"ne":"yes"},{"require":{"local":"CREW_IMPACT_OBJECT"},"ne":"pax3"}],"eq":1}
       ]}, "eq": 1,
       "then": [
@@ -2411,7 +2474,14 @@
     ]},
     {"if": {
       "and": [
-        {"require":{"has_object":"hoist_crew"},"eq":1},
+        {"require": {
+            "if": {"local":"crew_on"},
+            "eq": 1,
+            "then": {"local":"crew13_on"},
+            "else": {"has_object":"hoist_crew"}
+          },
+          "eq": 1
+        },
         {"or":[{"require":{"local":"CREW_EMERGENCY_FATAL"},"ne":"yes"},{"require":{"local":"CREW_IMPACT_OBJECT"},"ne":"hoist_crew"}],"eq":1}
       ]}, "eq": 1,
       "then": [
@@ -2436,7 +2506,14 @@
       "and": [
         {"require":{"local":"CREW_IMPACT_OBJECT"},"eq":"hoist_crew"},
         {"require":{"local":"CREW_EMERGENCY_FATAL"},"ne":"yes"},
-        {"require":{"has_object":"hoist_crew"},"eq":0}
+        {"require": {
+            "if": {"local":"crew_on"},
+            "eq": 1,
+            "then": {"local":"crew13_on"},
+            "else": {"has_object":"hoist_crew"}
+          },
+          "eq": 0
+        }
       ]}, "eq": 1,
       "then": [
         {"set":{"var":["H:{local:HXX}_SDK_HOIST_OBJ_HUMAN_1_OFF","number"]},"value":0},
