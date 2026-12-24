@@ -15,7 +15,7 @@ const all = Object.assign({}, ...files.map(read));
 const calls = (x, s) => { if (Array.isArray(x)) x.forEach((y) => calls(y, s)); else if (x && typeof x === 'object') { if (typeof x.call_macro === 'string') s.add(x.call_macro); Object.values(x).forEach((y) => calls(y, s)); } return s; };
 const scope = new Set(); const queue = ['ground ops'];
 while (queue.length) { const n = queue.pop(); if (scope.has(n) || !all[n]) continue; scope.add(n); calls(all[n], new Set()).forEach((c) => queue.push(c)); }
-const SKIP = /^(crew spawn (launch|wait|failure)|crew (scene|create|walk|pose|remove) ?.*|object create log|pad .*|ground ops checkpoint|ground crew runtime trace)$/;
+const SKIP = /^(crew spawn (launch|wait|failure)|crew (scene|create|walk|pose|face|remove) ?.*|object create log|pad .*|ground ops checkpoint|ground crew runtime trace)$/;
 
 const L = (name) => ({ local: name });
 const isCrew = (v) => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SLOT, v);
@@ -104,7 +104,12 @@ function command(c) {
     const s = SLOT[c.move_object];
     return both([call(`crew remove ${s}`), at(s, c.to), call(`crew create ${s}`)], [c]);
   }
-  if (c.point_object && isCrew(c.point_object)) return both([], [c]);
+  if (c.point_object && isCrew(c.point_object)) {
+    const s = SLOT[c.point_object];
+    // a bare bearing/distance is taken from the crew member who turns
+    const to = typeof c.to === 'object' && !c.to.object && !c.to.closest ? { ...c.to, object: `crew_at${s}` } : c.to;
+    return both([at(s, to), call(`crew face ${s}`)], [c]);
+  }
   if (c.set && c.set.object && isCrew(c.set.object)) {
     const s = SLOT[c.set.object];
     const which = { 'VAR 1': 'v1', 'VAR 2': 'v2' }[c.set.var];
@@ -112,7 +117,12 @@ function command(c) {
   }
   // another object placed or moved next to a crew member, or a command aimed at one
   if ((c.create_object || c.move_object || c.drive_object || c.create_location) && refsCrewObject(c)) return both([relocate(c)], [c]);
-  if ((c.point_object || c.drive_object) && isCrew(c.to)) return both([], [c]);
+  // another object turns to a crew member: under the Companion it turns to the tracked position of that crew member
+  if (c.point_object && isCrew(c.to)) {
+    const s = SLOT[c.to];
+    return both([{ if: L(`crew${s}_on`), eq: 1, then: [{ point_object: c.point_object, to: `crew_at${s}` }] }], [c]);
+  }
+  if (c.drive_object && isCrew(c.to)) return both([], [c]);
   return [c];
 }
 
@@ -160,6 +170,8 @@ for (const [actor, s] of Object.entries(SLOT)) {
   ok.then = [set(`crew${s}_on`, 1)];
   ok.else = [call('crew scene abort', { why: `create ${actor} not answered` })];
   const guard = { if: ON, ne: 1, then: [{ return: 0 }] };
+  // point_object: the pose command with hdg -2 and the point in lat/lon, the Companion turns the crew member to face it
+  rt[`crew face ${s}`] = [guard, { if: L(`crew${s}_on`), eq: 1, then: [send(s, 3, { hdg: -2, lat: { location: `crew_pt${s}`, var: 'lat' }, lon: { location: `crew_pt${s}`, var: 'lon' } })] }];
   rt[`crew create ${s}`] = [guard, send(s, 1, { lat: { location: `crew_pt${s}`, var: 'lat' }, lon: { location: `crew_pt${s}`, var: 'lon' } }), ok];
   // the walk waits itself: DONE, a refusal or the end of the Companion crew (beat stopped) end the wait; only a
   // refused or unanswered create and a stopped beat fall back to the mission (Companion instruction of 2026-12-24)

@@ -25,4 +25,4 @@ Status: merged in the sources 2026-11-13 (data and macros); artifact NOT built, 
 
 ## Texts
 
-358 new English texts (`id`, `diagnosis`, `medical_symptoms`, `medical_action_N`) are translated in `tools/pending-translations/health-patch-2026-11-13.json`; they take their keys after `node tools/ui-texts.js sync` on an authorized build (UI_TRANSLATION.md). The old translations of rewritten texts become unused.
+The translations of the new English texts were applied to `uitexts/` (the pending file was removed on 2026-12-24; UI_TRANSLATION.md). The old translations of rewritten texts stay unused.

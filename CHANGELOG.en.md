@@ -1,3 +1,7 @@
+## Release 0.997 170.115
+
+- Paperwork voice lines, German and French voice texts, turns toward the crew run by the Companion, text typo
+
 ## Release 0.997 170.114
 
 - Crew at the accident site run by the Companion (creation and movement) with mission fallback

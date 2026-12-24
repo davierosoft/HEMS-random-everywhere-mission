@@ -1,6 +1,6 @@
 # Dispatch status reports (keys 0-9 and internal phases), after the status patch of Dr.DougRoss
 
-Status 2026-11-22: SOURCES ONLY (unbuilt, runtime pending). Merged by `tools/apply-status-patch-2026-11-22.js` from his notes "Status Patch 170.32 - Developer Notes" (his script `apply_status_patch.py` was not supplied; the steps S1-S8 were implemented from the PDF). His second script (N1-N8) was already in the sources.
+Status 2026-11-22: SOURCES ONLY (unbuilt, runtime pending). Merged by `apply-status-patch-2026-11-22.js` (one-off script, removed 2026-12-24; in git history) from his notes "Status Patch 170.32 - Developer Notes" (his script `apply_status_patch.py` was not supplied; the steps S1-S8 were implemented from the PDF). His second script (N1-N8) was already in the sources.
 
 ## Key and phase
 `L:DISPATCH_PHASE_RAW` is the key pressed (0-9, 100 = no dispatch yet), `L:DISPATCH_PHASE` the internal phase the mission logic uses (LVAR 0-8, 100). The key is translated only through the tables `statusMessages{RESCUETRACK_ID}translation` (data 06). Internal phases: 0 accepted, 1 on the way to the scene, 2 at the scene, 3 on the way to the hospital, 4 at the hospital, 5 available on the way back, 6 available at base, 7 unavailable, 8 logged off (new), 9 not assigned.

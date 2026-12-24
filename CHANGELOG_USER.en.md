@@ -1153,6 +1153,18 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.105-170.110.
 - **Test:** Run a road call with ambulance and police and deboard at the scene: the crew must get out even if an object is missing.
 
+### The crew turns the right way, and the paperwork is announced before it starts
+
+- With the Mission Companion crew option on, crew members now turn towards the person or object they are working with. At the hospital the crew says that the paperwork is starting, not that it is already finished.
+- **Build history:** 0.997 170.115.
+- **Test:** Fly a road call with the Companion crew and a hospital handover: watch who the crew members face and listen to the paperwork call.
+
+### German and French voice packs have the missing lines
+
+- The German and French voice packs now contain the dispatch descriptions and calls that were missing.
+- **Build history:** 0.997 170.115.
+- **Test:** Play a new dispatch with the German or French voice and verify that the description is spoken in that language.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message

@@ -4,8 +4,8 @@ All commands run with the Node runtime already required by the repository. No pa
 
 | Command | Purpose | Writes files |
 | --- | --- | --- |
-| `node tools/assert-cicers-branch.js` | Fails unless the checked-out branch is `main`. | No |
-| `node tools/assert-safe-push.js` | Pre-push stdin validator; rejects any branch destination other than `refs/heads/main`. | No |
+| `node tools/assert-cicers-branch.js` | Fails unless the checked-out branch is `dev`, `main` or a translator branch `pack/*`. | No |
+| `node tools/assert-safe-push.js` | Pre-push stdin validator; rejects any branch destination other than `main`, `dev` and `pack/*`. | No |
 | `node tools/check-workspace-consistency.js` | Verifies manifest/module/docs/scripts/AGENTS consistency and retired-handoff cleanup. | No |
 | `node tools/check-dead-macros.js [--list]` | Finds macros that no thread, root section or data entry reaches (also through call_macro placeholders such as `ELT {local:ELT}`); fails for a dead macro missing from `tools/dead-macros-allowlist.json` (with its reason) and for a listed one that is no longer dead. | No |
 | `node tools/test-hvar-command-compatibility.js` | Verifies every current HVAR trigger and assignment form against the documented HPG command contract. | No |
@@ -32,4 +32,4 @@ All commands run with the Node runtime already required by the repository. No pa
 
 Existing focused validators remain available: `validate-mission.js`, `validate-df-regression.js`, and `test-crew-emergency.js`.
 
-Install the tracked hook protection once per clone with `git config core.hooksPath .githooks` (or `npm run hooks:install`). Pre-commit blocks commits outside `main`, runs the workspace gate (a targeted subset for doc-only commits, the full suite otherwise), and checks staged whitespace. Pre-push also rejects explicit refspecs that target any branch other than `main`.
+Install the tracked hook protection once per clone with `git config core.hooksPath .githooks` (or `npm run hooks:install`). Pre-commit blocks commits outside `dev`, `main` and `pack/*`, runs the workspace gate (a targeted subset for doc-only commits, the full suite otherwise), and checks staged whitespace. Pre-push also rejects explicit refspecs that target any other branch.
