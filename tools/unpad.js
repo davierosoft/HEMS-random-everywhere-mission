@@ -1,13 +1,13 @@
 'use strict';
 // Removes the Companion helipad branches (docs/architecture/COMPANION_HELIPAD.md) and returns the commands the
-// mission runs with its own objects, so the ground choreography tests keep reading them.
+// mission runs with its own objects (and without the object creation log rows), so the ground choreography tests keep reading them.
 const isOn = (value) => Boolean(value) && typeof value === 'object' && value.local === 'pad_on';
 
 function unpad(node) {
   if (Array.isArray(node)) {
     const out = [];
     for (const item of node) {
-      if (item && typeof item === 'object' && (item.call_macro === 'pad begin' || item.call_macro === 'pad reset')) continue;
+      if (item && typeof item === 'object' && (item.call_macro === 'pad begin' || item.call_macro === 'pad reset' || item.call_macro === 'object create log')) continue;
       if (item && isOn(item.if) && item.eq === 1 && Array.isArray(item.then) && Array.isArray(item.else)) out.push(...unpad(item.else));
       else if (item && isOn(item.if) && item.ne === 1 && Array.isArray(item.then) && !item.else) out.push(...unpad(item.then));
       else out.push(unpad(item));

@@ -2325,3 +2325,10 @@ Every build in the requested coverage has been reviewed. The ledger avoids repea
 - **0.997 170.04:** The copilot message after the engine checks is completed and cleared, and payload weight diagnostics in every phase (see The copilot message after the engine checks is completed and removed).
 - **0.997 170.57-170.73 (alpha line):** Offline search extension, settings wording, RescueTrack lists, custom missions and live map with the Companion, radio multiplayer channels, escaping crew button, CICERS selection fixes; the other changes are troubleshooting records.
 - **0.997 170.74-170.104 (alpha line):** Back buttons return to the right page, the objects test page, V3 fire fighters and police, troubleshooting records with the running build, the medical team transport, the scene address, no optional objects in fallbacks, the crashed car of every road collision, and the required object packages; the other changes are internal.
+
+### Every mission object creation is recorded
+
+- **Type:** FIX
+- **What changed:** The troubleshooting records now show how many mission objects were created and whether each one appeared.
+- **Build history:** 0.997 170.111.
+- **Test:** Run a road call and send the report: it lists the number of objects created and any that did not appear.

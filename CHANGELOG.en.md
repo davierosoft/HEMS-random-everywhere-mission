@@ -1,3 +1,7 @@
+## Release 0.997 170.111
+
+- Object creation log: count and outcome of every create_object; crew scene foundations (inactive)
+
 ## Release 0.997 170.110
 
 - Base fallback on every object creation; crew spawn no longer blocks

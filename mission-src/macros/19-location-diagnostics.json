@@ -253,6 +253,15 @@
         {"set":{"local":"ground_ops_checkpoint_log"},"value":{"create_array":0}}
     ]},
     {"set":{"table":{"param":"snapshot_table"},"key":"ground_ops_checkpoint_log"},"value":{"json:copy":{"local":"ground_ops_checkpoint_log"}}},
+    {"if": {"local":"object_create_total"}, "eq": null,
+      "then": [
+        {"set":{"local":"object_create_log"},"value":{"create_array":0}},
+        {"set":{"local":"object_create_total"},"value":0},
+        {"set":{"local":"object_create_missing"},"value":0}
+    ]},
+    {"set":{"table":{"param":"snapshot_table"},"key":"object_create_log"},"value":{"json:copy":{"local":"object_create_log"}}},
+    {"set":{"table":{"param":"snapshot_table"},"key":"object_create_total"},"value":{"local":"object_create_total"}},
+    {"set":{"table":{"param":"snapshot_table"},"key":"object_create_missing"},"value":{"local":"object_create_missing"}},
     {"if": {"local":"ground_ops_watch_log"}, "eq": null,
       "then": [
         {"set":{"local":"ground_ops_watch_log"},"value":{"create_array":0}}
@@ -1499,6 +1508,15 @@
     {"set":{"table":{"static":"Debug_Dispatch_Table"},"key":"dispatch_archive"},"value":{"json:copy":{"local":"dispatch_archive"}}},
     {"sleep":0.02},
     {"set":{"table":{"static":"Debug_Dispatch_Table"},"key":"ground_ops_checkpoint_log"},"value":{"json:copy":{"local":"ground_ops_checkpoint_log"}}},
+    {"if": {"local":"object_create_total"}, "eq": null,
+      "then": [
+        {"set":{"local":"object_create_log"},"value":{"create_array":0}},
+        {"set":{"local":"object_create_total"},"value":0},
+        {"set":{"local":"object_create_missing"},"value":0}
+    ]},
+    {"set":{"table":{"static":"Debug_Dispatch_Table"},"key":"object_create_log"},"value":{"json:copy":{"local":"object_create_log"}}},
+    {"set":{"table":{"static":"Debug_Dispatch_Table"},"key":"object_create_total"},"value":{"local":"object_create_total"}},
+    {"set":{"table":{"static":"Debug_Dispatch_Table"},"key":"object_create_missing"},"value":{"local":"object_create_missing"}},
     {"sleep":0.02},
     {"set":{"table":{"static":"Debug_Dispatch_Table"},"key":"ground_ops_watch_log"},"value":{"json:copy":{"local":"ground_ops_watch_log"}}},
     {"save_table":{"static":"Debug_Dispatch_Table"}}
@@ -2046,6 +2064,30 @@
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copy_missing"},"value":{"local":"prev_copy_missing"}},
         {"set":{"table":{"static":"Debug_Prev_Table"},"key":"prev_copied_at"},"value":{"fn":"get_time_string"}},
         {"save_table":{"static":"Debug_Prev_Table"}}
+    ]}
+  ],
+  "object create log": [
+    {"#comment":"User order 2026-12-24: the number of mission objects created and the outcome of every create_object. Ring of 300 rows in object_create_log, totals in object_create_total and object_create_missing, copied into the snapshots next to the checkpoint log. ok is has_object right after the create. Keep this macro flat."},
+    {"if": {"local":"object_create_total"}, "eq": null,
+      "then": [
+        {"set":{"local":"object_create_log"},"value":{"create_array":0}},
+        {"set":{"local":"object_create_total"},"value":0},
+        {"set":{"local":"object_create_missing"},"value":0}
+    ]},
+    {"set":{"param":"ok"},"value":0},
+    {"if": {"has_object":{"param":"name"}}, "eq": 1,
+      "then": [
+        {"set":{"param":"ok"},"value":1}
+    ]},
+    {"set":{"local":"object_create_total"},"value":{"add":[{"local":"object_create_total"},1]}},
+    {"if": {"param":"ok"}, "eq": 0,
+      "then": [
+        {"set":{"local":"object_create_missing"},"value":{"add":[{"local":"object_create_missing"},1]}}
+    ]},
+    {"modify_array":{"local":"object_create_log"},"append":{"create_struct":{"seq":{"local":"object_create_total"},"t":{"var":["L:MISSION_TIME","number"]},"name":{"param":"name"},"ok":{"param":"ok"},"missing":{"local":"object_create_missing"}}}},
+    {"if": {"struct":{"local":"object_create_log"},"path":"length"}, "gt": 300,
+      "then": [
+        {"modify_array":{"local":"object_create_log"},"remove_at":0}
     ]}
   ]
 }

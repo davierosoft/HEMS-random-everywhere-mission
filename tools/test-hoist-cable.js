@@ -7,10 +7,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { unpad } = require('./unpad');
 
 const root = path.join(__dirname, '..');
 const macros = {};
-for (const file of fs.readdirSync(path.join(root, 'mission-src', 'macros')).filter((name) => name.endsWith('.json'))) Object.assign(macros, JSON.parse(fs.readFileSync(path.join(root, 'mission-src', 'macros', file), 'utf8')));
+for (const file of fs.readdirSync(path.join(root, 'mission-src', 'macros')).filter((name) => name.endsWith('.json'))) Object.assign(macros, unpad(JSON.parse(fs.readFileSync(path.join(root, 'mission-src', 'macros', file), 'utf8'))));
 const json = (name) => JSON.stringify(macros[name]);
 const collect = (value, predicate, found = []) => {
   if (Array.isArray(value)) value.forEach((item) => collect(item, predicate, found));

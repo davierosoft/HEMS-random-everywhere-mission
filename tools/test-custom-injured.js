@@ -10,9 +10,10 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { unpad } = require('./unpad');
 const root = path.join(__dirname, '..', 'mission-src');
-const medical = JSON.parse(fs.readFileSync(path.join(root, 'macros/07-patient-medical.json'), 'utf8'));
-const lifecycle = JSON.parse(fs.readFileSync(path.join(root, 'macros/11-mission-lifecycle.json'), 'utf8'));
+const medical = unpad(JSON.parse(fs.readFileSync(path.join(root, 'macros/07-patient-medical.json'), 'utf8')));
+const lifecycle = unpad(JSON.parse(fs.readFileSync(path.join(root, 'macros/11-mission-lifecycle.json'), 'utf8')));
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data/03-people-and-names.json'), 'utf8'));
 const statics = { injured: data.injured, injured_workers: data.injured_workers, injured_motorcyclists: data.injured_motorcyclists, injured_fallback: data.injured_fallback };
 
