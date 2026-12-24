@@ -19,7 +19,7 @@
             {"call_macro":"technician pick","params":{"scene":"boarding"},"result":"tech_sex"},
             {"call_macro":"technician title","params":{"sex":{"param":"tech_sex"}},"result":"tech_title"},
             {"call_macro":"create trace begin","params":{"obj_name":"engineera","obj_title":{"param":"tech_title"}}},
-            {"create_object":{"name":"engineera","title":{"param":"tech_title"}}},
+            {"create_object":{"name":"engineera","title":{"param":"tech_title"},"fallback_title":"Airbus H145 ADAC Crew"}},
             {"call_macro":"create trace end","params":{"obj_name":"engineera"}},
             {"set":{"object":"engineera","var":"VAR 1"},"value":0},
             {"call_macro":"create trace begin","params":{"obj_name":"GPUzzo","obj_title":"Airbus H145 Ground Power Unit"}},
@@ -6449,7 +6449,7 @@
             {"if": {"local":"truckerf_sex"}, "eq": 0,
               "then": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":{"param":"truckerf_title"}}},
-                {"create_object":{"name":"truckerf","title":{"param":"truckerf_title"},"location":{"bearing2":270,"dist":2.5,"heading":0,"object":"ftruck"}}},
+                {"create_object":{"name":"truckerf","title":{"param":"truckerf_title"},"location":{"bearing2":270,"dist":2.5,"heading":0,"object":"ftruck"},"fallback_title":"Airbus H145 Civilian 3"}},
                 {"if": {"has_object":"ftruck"}, "eq": 1,
                   "then": [
                     {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
@@ -6458,7 +6458,7 @@
                 {"set":{"object":"truckerf","var":"VAR 1"},"value":0}
               ],"else": [
                 {"call_macro":"create trace begin","params":{"obj_name":"truckerf","obj_title":{"param":"truckerf_title"}}},
-                {"create_object":{"name":"truckerf","title":{"param":"truckerf_title"},"location":{"bearing2":270,"dist":2.5,"heading":70,"object":"ftruck"}}},
+                {"create_object":{"name":"truckerf","title":{"param":"truckerf_title"},"location":{"bearing2":270,"dist":2.5,"heading":70,"object":"ftruck"},"fallback_title":"Airbus H145 Civilian 3"}},
                 {"if": {"has_object":"ftruck"}, "eq": 1,
                   "then": [
                     {"set":{"object":"ftruck","var":"VAR 2"},"value":0}
@@ -8406,6 +8406,36 @@
     ]}
   ],
   "scene address lookup": [
+    {"#comment":"Report 2026-12-22: the dispatcher said 'near Atlantic Ocean' because the point was asked before accident_location had real coordinates. The lookup now waits for them (at most 90 s), runs once at a time and writes the answer on the dispatch messages."},
+    {"if": {"local":"sa_busy"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"set":{"local":"sa_busy"},"value":1},
+    {"set":{"local":"sa_wait0"},"value":0},
+    {"while": {"local":"sa_wait0"}, "lt": 90,
+      "do": [
+        {"if": {
+          "or": [
+            {"require":{"location":"accident_location","var":"lat"},"gt":0.01},
+            {"require":{"location":"accident_location","var":"lat"},"lt":-0.01},
+            {"require":{"location":"accident_location","var":"lon"},"gt":0.01},
+            {"require":{"location":"accident_location","var":"lon"},"lt":-0.01}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"sa_wait0"},"value":{"add":[{"local":"sa_wait0"},1000]}}
+          ],"else": [
+            {"sleep":1},
+            {"set":{"local":"sa_wait0"},"value":{"add":[{"local":"sa_wait0"},1]}}
+        ]}
+    ]},
+    {"call_macro":"ground ops checkpoint","params":{"id":"scene_address_point","detail":{"text":"waited {0} lat {1} lon {2}","params":[{"local":"sa_wait0"},{"location":"accident_location","var":"lat"},{"location":"accident_location","var":"lon"}]}}},
+    {"if": {"local":"sa_wait0"}, "lt": 1000,
+      "then": [
+        {"call_macro":"ground ops checkpoint","params":{"id":"scene_address_nopoint","detail":{"text":"no valid coordinates","params":[]}}},
+        {"set":{"local":"sa_busy"},"value":0},
+        {"return":0}
+    ]},
     {"#comment":"User order of 2026-12-13: street address of the scene. CUS_ADDRESS (custom script train.json or the Companion table) wins; otherwise OSM around accident_location: street and house number within about 60 m, else the name of a near road, else nothing. Runs in its own thread, never blocks the mission. Simulator runtime to verify (OSM tag paths)."},
     {"create_location": "scene_addr_loc",
       "zones": [
@@ -8439,6 +8469,7 @@
                     {"set":{"local":"sa_wait"},"value":{"add":[{"local":"sa_wait"},1]}}
                 ]}
             ]},
+            {"call_macro":"ground ops checkpoint","params":{"id":"scene_address_companion","detail":{"text":"seq {0} done {1} sent {2} {3}","params":[{"local":"sa_seq"},{"var":["L:HMC_ADDR_DONE","number"]},{"var":["L:HMC_ADDR_LAT","number"]},{"var":["L:HMC_ADDR_LON","number"]}]}}},
             {"if": {"var":["L:HMC_ADDR_DONE","number"]}, "eq": {"local":"sa_seq"},
               "then": [
                 {"try": [
@@ -8590,7 +8621,50 @@
             {"set":{"var":["L:HMC_ADDR_SPEAK","number"]},"value":1},
             {"set":{"var":["L:HMC_ADDR_SEQ","number"]},"value":{"add":[{"var":["L:HMC_ADDR_SEQ","number"]},1]}}
         ]}
-    ]}
+    ]},
+    {"if": {"local":"scene_address"}, "ne": "",
+      "then": [
+        {"modify_array": {"local":"Dispatcher_Messages"},
+          "prepend": {
+            "create_struct": {
+              "from": {"global":"GRPNAME"},
+              "time": {
+                "text": "{0:TIME}{1}",
+                "params": [
+                  {"floor":{"if":{"global":"CLOCK_MODE"},"eq":"local","then":{"var":["E:LOCAL TIME","seconds"]},"else":{"var":["E:ZULU TIME","seconds"]}}},
+                  {"if": {"global":"CLOCK_MODE"},
+                    "eq": "local",
+                    "then": "L",
+                    "else": "Z"
+                  }
+              ]},
+              "text": {"text":"Scene address: {0}","params":[{"local":"scene_address"}]}
+            }
+          }
+        },
+        {"set_message":{"text":"Scene address: {0}","params":[{"local":"scene_address"}]}}
+      ],"else": [
+        {"modify_array": {"local":"Dispatcher_Messages"},
+          "prepend": {
+            "create_struct": {
+              "from": {"global":"GRPNAME"},
+              "time": {
+                "text": "{0:TIME}{1}",
+                "params": [
+                  {"floor":{"if":{"global":"CLOCK_MODE"},"eq":"local","then":{"var":["E:LOCAL TIME","seconds"]},"else":{"var":["E:ZULU TIME","seconds"]}}},
+                  {"if": {"global":"CLOCK_MODE"},
+                    "eq": "local",
+                    "then": "L",
+                    "else": "Z"
+                  }
+              ]},
+              "text": "Scene address: not found"
+            }
+          }
+        },
+        {"set_message":{"text":"Scene address: not found"}}
+    ]},
+    {"set":{"local":"sa_busy"},"value":0}
   ],
   "voice target call": [
     {"#comment":"User request of 2026-11-15 (communication rules with the dispatcher, point 1; source: real HEMS cases where the crew confirms by radio that it has the target and is going in, EmSpedia Pisa case): half a nautical mile from the accident, between MISSION_PHASE 2 and 7, once for each dispatch, the copilot calls the dispatcher on the radio (DSP.TGT, target in sight) and the dispatcher confirms in a few words (DSP.TGT.A). Only with the radio working (voice radio ready: power and CARLS connected), otherwise the call of that dispatch is skipped, never said late. Mission Companion only (voice say), chatter (AUDIO_DECLUT levels 1 to 3 skip it). The crew talk about a dispatch waits around the exchange (vda_dsp, voice dsp gate). Started by delayed threads. The flag vtc_done is cleared when a new dispatch is shown (MISSION_PHASE below 2). The status report of the dispatch phase stays a data exchange, no voice."},

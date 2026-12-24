@@ -235,6 +235,7 @@
         ]},
         {"set":{"object":"ambulance3","var":"WP INDEX"},"value":0},
         {"set":{"object":"ambulance3","var":"VELOCITY Z"},"value":0},
+        {"call_macro":"companion park detect"},
         {"sleep":1},
         {"wait_for":{"local":"rescue_parking_lock"},"ne":1},
         {"set":{"local":"rescue_parking_lock"},"value":1},
@@ -262,207 +263,211 @@
           "then": [
             {"set":{"local":"rescue_parking_last_side"},"value":null}
         ]},
-        {"set":{"local":"ambu3_park_side"},"value":90},
-        {"if": {
-          "and": [
-            {"require":{"has_object":"firetruck2"},"eq":1},
-            {"require":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0},
-            {"require":{"object":"ambulance3","var":"distance:m","to":"firetruck2"},"lt":12}
-          ]}, "eq": 1,
+        {"#comment":"User order of 2026-12-21: with the Companion alive the vehicle stays where the route stopped it; the Companion chooses and sets the parking place. The side, clearance and patient moves below are only for a mission without the Companion."},
+        {"if": {"local":"comp_park"}, "ne": 1,
           "then": [
-            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
-            {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck2"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck2"},"speed":5,"var1":1,"timeout":420}},
-            {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
-          ],"else": [
+            {"set":{"local":"ambu3_park_side"},"value":90},
             {"if": {
               "and": [
-                {"require":{"has_object":"firetruck1"},"eq":1},
-                {"require":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
-                {"require":{"object":"ambulance3","var":"distance:m","to":"firetruck1"},"lt":12}
+                {"require":{"has_object":"firetruck2"},"eq":1},
+                {"require":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0},
+                {"require":{"object":"ambulance3","var":"distance:m","to":"firetruck2"},"lt":12}
               ]}, "eq": 1,
               "then": [
                 {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
-                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck1"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck1"},"speed":5,"var1":1,"timeout":420}},
+                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck2"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck2"},"speed":5,"var1":1,"timeout":420}},
                 {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                 {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
               ],"else": [
                 {"if": {
                   "and": [
-                    {"require":{"has_object":"ambulance1"},"eq":1},
-                    {"require":{"object":"ambulance1","var":"VELOCITY Z"},"eq":0},
-                    {"require":{"object":"ambulance3","var":"distance:m","to":"ambulance1"},"lt":12}
+                    {"require":{"has_object":"firetruck1"},"eq":1},
+                    {"require":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
+                    {"require":{"object":"ambulance3","var":"distance:m","to":"firetruck1"},"lt":12}
                   ]}, "eq": 1,
                   "then": [
                     {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
-                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"ambulance1"}],"fallback":{"bearing2":180,"dist":12,"object":"ambulance1"},"speed":5,"var1":1,"timeout":420}},
+                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck1"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck1"},"speed":5,"var1":1,"timeout":420}},
                     {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                     {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                   ],"else": [
                     {"if": {
                       "and": [
-                        {"require":{"has_object":"police"},"eq":1},
-                        {"require":{"object":"police","var":"VELOCITY Z"},"eq":0},
-                        {"require":{"object":"ambulance3","var":"distance:m","to":"police"},"lt":12}
+                        {"require":{"has_object":"ambulance1"},"eq":1},
+                        {"require":{"object":"ambulance1","var":"VELOCITY Z"},"eq":0},
+                        {"require":{"object":"ambulance3","var":"distance:m","to":"ambulance1"},"lt":12}
                       ]}, "eq": 1,
                       "then": [
                         {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
-                        {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":0,"dist":12,"object":"police"}],"fallback":{"bearing2":0,"dist":12,"object":"police"},"speed":5,"var1":1,"timeout":420}},
-                        {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-                        {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
-                    ]}
-                ]}
-            ]}
-        ]},
-        {"if": {"local":"ambu3_park_side"}, "eq": 90,
-          "then": [
-            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
-            {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
-              "then": [
-                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
-              ],"else": [
-                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":5,"object":"ambulance3"}],"fallback":{"bearing2":90,"dist":5,"object":"ambulance3"},"speed":5,"var1":1,"timeout":420}}
-            ]},
-            {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
-          ],"else": [
-            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
-            {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
-              "then": [
-                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
-              ],"else": [
-                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":5,"object":"ambulance3"}],"fallback":{"bearing2":270,"dist":5,"object":"ambulance3"},"speed":5,"var1":1,"timeout":420}}
-            ]},
-            {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
-        ]},
-        {"if": {
-          "and": [
-            {"require":{"has_object":"injured_human"},"eq":1},
-            {"require":{"object":"ambulance3","var":"distance:m","to":"injured_human"},"lt":5}
-          ]}, "eq": 1,
-          "then": [
-            {"set":{"local":"ambu3_patient_clear_bearing"},"value":{"bearing":{"from":"injured_human","to":"ambulance3"}}},
-            {"if": {
-              "and": [
-                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
-              ]}, "eq": 1,
-              "then": [
-                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":14,"object":"injured_human"}],"fallback":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
-                {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-                {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
-              ],"else": [
-                {"if": {
-                  "and": [
-                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
-                  ]}, "eq": 1,
-                  "then": [
-                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
-                    {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-                    {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
-                  ],"else": [
-                    {"if": {
-                      "and": [
-                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
-                      ]}, "eq": 1,
-                      "then": [
-                        {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                        {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"ambulance1"}],"fallback":{"bearing2":180,"dist":12,"object":"ambulance1"},"speed":5,"var1":1,"timeout":420}},
                         {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                         {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                       ],"else": [
                         {"if": {
                           "and": [
-                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                            {"require":{"has_object":"police"},"eq":1},
+                            {"require":{"object":"police","var":"VELOCITY Z"},"eq":0},
+                            {"require":{"object":"ambulance3","var":"distance:m","to":"police"},"lt":12}
                           ]}, "eq": 1,
                           "then": [
-                            {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
+                            {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":0,"dist":12,"object":"police"}],"fallback":{"bearing2":0,"dist":12,"object":"police"},"speed":5,"var1":1,"timeout":420}},
+                            {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                            {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+                        ]}
+                    ]}
+                ]}
+            ]},
+            {"if": {"local":"ambu3_park_side"}, "eq": 90,
+              "then": [
+                {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
+                {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
+                  "then": [
+                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
+                  ],"else": [
+                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":5,"object":"ambulance3"}],"fallback":{"bearing2":90,"dist":5,"object":"ambulance3"},"speed":5,"var1":1,"timeout":420}}
+                ]},
+                {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+              ],"else": [
+                {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0},
+                {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
+                  "then": [
+                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
+                  ],"else": [
+                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":5,"object":"ambulance3"}],"fallback":{"bearing2":270,"dist":5,"object":"ambulance3"},"speed":5,"var1":1,"timeout":420}}
+                ]},
+                {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"has_object":"injured_human"},"eq":1},
+                {"require":{"object":"ambulance3","var":"distance:m","to":"injured_human"},"lt":5}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"ambu3_patient_clear_bearing"},"value":{"bearing":{"from":"injured_human","to":"ambulance3"}}},
+                {"if": {
+                  "and": [
+                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":14,"object":"injured_human"}],"fallback":{"bearing":{"local":"ambu3_patient_clear_bearing"},"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                    {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                    {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+                  ],"else": [
+                    {"if": {
+                      "and": [
+                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                      ]}, "eq": 1,
+                      "then": [
+                        {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                        {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                        {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+                      ],"else": [
+                        {"if": {
+                          "and": [
+                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                          ]}, "eq": 1,
+                          "then": [
+                            {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                             {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                             {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                           ],"else": [
                             {"if": {
                               "and": [
-                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                               ]}, "eq": 1,
                               "then": [
-                                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                 {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                                 {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                               ],"else": [
                                 {"if": {
                                   "and": [
-                                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                   ]}, "eq": 1,
                                   "then": [
-                                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                     {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                                     {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                                   ],"else": [
                                     {"if": {
                                       "and": [
-                                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                       ]}, "eq": 1,
                                       "then": [
-                                        {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                        {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                         {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                                         {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                                       ],"else": [
                                         {"if": {
                                           "and": [
-                                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                           ]}, "eq": 1,
                                           "then": [
-                                            {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                            {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                             {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                                             {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                                           ],"else": [
                                             {"if": {
                                               "and": [
-                                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                               ]}, "eq": 1,
                                               "then": [
-                                                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                                 {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
                                                 {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
                                               ],"else": [
-                                                {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
-                                                {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
-                                                {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+                                                {"if": {
+                                                  "and": [
+                                                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                                    {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                                                    {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+                                                  ],"else": [
+                                                    {"call_macro":"drive ambulance3 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                                    {"set":{"object":"ambulance3","var":"VAR 1"},"value":1},
+                                                    {"wait_for":{"object":"ambulance3","var":"VELOCITY Z"},"eq":0}
+                                                ]}
                                             ]}
                                         ]}
                                     ]}
@@ -475,6 +480,10 @@
         ]},
         {"set":{"local":"AMBU_AVAIL"},"value":1},
         {"set":{"var":["L:VARAMBUAVAIL","number"]},"value":1},
+        {"if": {"local":"comp_park"}, "eq": 1,
+          "then": [
+            {"sleep":6}
+        ]},
         {"set":{"local":"rescue_parking_lock"},"value":0},
         {"set":{"local":"ambu3_parked"},"value":"yes"},
         {"set":{"local":"ambu3_parking"},"value":"no"},
@@ -1244,6 +1253,7 @@
         ]},
         {"set":{"object":"ambulance4","var":"WP INDEX"},"value":0},
         {"set":{"object":"ambulance4","var":"VELOCITY Z"},"value":0},
+        {"call_macro":"companion park detect"},
         {"sleep":1},
         {"wait_for":{"local":"rescue_parking_lock"},"ne":1},
         {"set":{"local":"rescue_parking_lock"},"value":1},
@@ -1283,207 +1293,211 @@
           "then": [
             {"set":{"local":"rescue_parking_last_side"},"value":null}
         ]},
-        {"set":{"local":"ambu4_park_side"},"value":90},
-        {"if": {
-          "and": [
-            {"require":{"has_object":"firetruck2"},"eq":1},
-            {"require":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0},
-            {"require":{"object":"ambulance4","var":"distance:m","to":"firetruck2"},"lt":12}
-          ]}, "eq": 1,
+        {"#comment":"User order of 2026-12-21: with the Companion alive the vehicle stays where the route stopped it; the Companion chooses and sets the parking place. The side, clearance and patient moves below are only for a mission without the Companion."},
+        {"if": {"local":"comp_park"}, "ne": 1,
           "then": [
-            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
-            {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck2"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck2"},"speed":5,"var1":1,"timeout":420}},
-            {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
-          ],"else": [
+            {"set":{"local":"ambu4_park_side"},"value":90},
             {"if": {
               "and": [
-                {"require":{"has_object":"firetruck1"},"eq":1},
-                {"require":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
-                {"require":{"object":"ambulance4","var":"distance:m","to":"firetruck1"},"lt":12}
+                {"require":{"has_object":"firetruck2"},"eq":1},
+                {"require":{"object":"firetruck2","var":"VELOCITY Z"},"eq":0},
+                {"require":{"object":"ambulance4","var":"distance:m","to":"firetruck2"},"lt":12}
               ]}, "eq": 1,
               "then": [
                 {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
-                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck1"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck1"},"speed":5,"var1":1,"timeout":420}},
+                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck2"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck2"},"speed":5,"var1":1,"timeout":420}},
                 {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                 {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
               ],"else": [
                 {"if": {
                   "and": [
-                    {"require":{"has_object":"ambulance1"},"eq":1},
-                    {"require":{"object":"ambulance1","var":"VELOCITY Z"},"eq":0},
-                    {"require":{"object":"ambulance4","var":"distance:m","to":"ambulance1"},"lt":12}
+                    {"require":{"has_object":"firetruck1"},"eq":1},
+                    {"require":{"object":"firetruck1","var":"VELOCITY Z"},"eq":0},
+                    {"require":{"object":"ambulance4","var":"distance:m","to":"firetruck1"},"lt":12}
                   ]}, "eq": 1,
                   "then": [
                     {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
-                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"ambulance1"}],"fallback":{"bearing2":180,"dist":12,"object":"ambulance1"},"speed":5,"var1":1,"timeout":420}},
+                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"firetruck1"}],"fallback":{"bearing2":180,"dist":12,"object":"firetruck1"},"speed":5,"var1":1,"timeout":420}},
                     {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                     {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                   ],"else": [
                     {"if": {
                       "and": [
-                        {"require":{"has_object":"police"},"eq":1},
-                        {"require":{"object":"police","var":"VELOCITY Z"},"eq":0},
-                        {"require":{"object":"ambulance4","var":"distance:m","to":"police"},"lt":12}
+                        {"require":{"has_object":"ambulance1"},"eq":1},
+                        {"require":{"object":"ambulance1","var":"VELOCITY Z"},"eq":0},
+                        {"require":{"object":"ambulance4","var":"distance:m","to":"ambulance1"},"lt":12}
                       ]}, "eq": 1,
                       "then": [
                         {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
-                        {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":0,"dist":12,"object":"police"}],"fallback":{"bearing2":0,"dist":12,"object":"police"},"speed":5,"var1":1,"timeout":420}},
-                        {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-                        {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
-                    ]}
-                ]}
-            ]}
-        ]},
-        {"if": {"local":"ambu4_park_side"}, "eq": 90,
-          "then": [
-            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
-            {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
-              "then": [
-                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
-              ],"else": [
-                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":5,"object":"ambulance4"}],"fallback":{"bearing2":90,"dist":5,"object":"ambulance4"},"speed":5,"var1":1,"timeout":420}}
-            ]},
-            {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
-          ],"else": [
-            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
-            {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
-              "then": [
-                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
-              ],"else": [
-                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":5,"object":"ambulance4"}],"fallback":{"bearing2":270,"dist":5,"object":"ambulance4"},"speed":5,"var1":1,"timeout":420}}
-            ]},
-            {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
-        ]},
-        {"if": {
-          "and": [
-            {"require":{"has_object":"injured_human"},"eq":1},
-            {"require":{"object":"ambulance4","var":"distance:m","to":"injured_human"},"lt":5}
-          ]}, "eq": 1,
-          "then": [
-            {"set":{"local":"ambu4_patient_clear_bearing"},"value":{"bearing":{"from":"injured_human","to":"ambulance4"}}},
-            {"if": {
-              "and": [
-                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
-              ]}, "eq": 1,
-              "then": [
-                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":14,"object":"injured_human"}],"fallback":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
-                {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-                {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
-              ],"else": [
-                {"if": {
-                  "and": [
-                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
-                  ]}, "eq": 1,
-                  "then": [
-                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
-                    {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-                    {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
-                  ],"else": [
-                    {"if": {
-                      "and": [
-                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
-                      ]}, "eq": 1,
-                      "then": [
-                        {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                        {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":12,"object":"ambulance1"}],"fallback":{"bearing2":180,"dist":12,"object":"ambulance1"},"speed":5,"var1":1,"timeout":420}},
                         {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                         {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                       ],"else": [
                         {"if": {
                           "and": [
-                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                            {"require":{"has_object":"police"},"eq":1},
+                            {"require":{"object":"police","var":"VELOCITY Z"},"eq":0},
+                            {"require":{"object":"ambulance4","var":"distance:m","to":"police"},"lt":12}
                           ]}, "eq": 1,
                           "then": [
-                            {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
+                            {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":0,"dist":12,"object":"police"}],"fallback":{"bearing2":0,"dist":12,"object":"police"},"speed":5,"var1":1,"timeout":420}},
+                            {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                            {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+                        ]}
+                    ]}
+                ]}
+            ]},
+            {"if": {"local":"ambu4_park_side"}, "eq": 90,
+              "then": [
+                {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
+                {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
+                  "then": [
+                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":90,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
+                  ],"else": [
+                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":5,"object":"ambulance4"}],"fallback":{"bearing2":90,"dist":5,"object":"ambulance4"},"speed":5,"var1":1,"timeout":420}}
+                ]},
+                {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+              ],"else": [
+                {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0},
+                {"if": {"has_location":"ambulance_scene_destination"}, "eq": 1,
+                  "then": [
+                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"fallback":[{"bearing2":270,"dist":4,"object":"ambulance_scene_destination","heading":{"local":"ambulance_scene_heading"}}],"speed":5,"var1":1,"timeout":420}}
+                  ],"else": [
+                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":5,"object":"ambulance4"}],"fallback":{"bearing2":270,"dist":5,"object":"ambulance4"},"speed":5,"var1":1,"timeout":420}}
+                ]},
+                {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"has_object":"injured_human"},"eq":1},
+                {"require":{"object":"ambulance4","var":"distance:m","to":"injured_human"},"lt":5}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"ambu4_patient_clear_bearing"},"value":{"bearing":{"from":"injured_human","to":"ambulance4"}}},
+                {"if": {
+                  "and": [
+                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":14,"object":"injured_human"}],"fallback":{"bearing":{"local":"ambu4_patient_clear_bearing"},"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                    {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                    {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+                  ],"else": [
+                    {"if": {
+                      "and": [
+                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                      ]}, "eq": 1,
+                      "then": [
+                        {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                        {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                        {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+                      ],"else": [
+                        {"if": {
+                          "and": [
+                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                          ]}, "eq": 1,
+                          "then": [
+                            {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                             {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                             {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                           ],"else": [
                             {"if": {
                               "and": [
-                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                               ]}, "eq": 1,
                               "then": [
-                                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                 {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                                 {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                               ],"else": [
                                 {"if": {
                                   "and": [
-                                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":8,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                   ]}, "eq": 1,
                                   "then": [
-                                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                     {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                                     {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                                   ],"else": [
                                     {"if": {
                                       "and": [
-                                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                        {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                        {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":0,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                       ]}, "eq": 1,
                                       "then": [
-                                        {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                        {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":0,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":0,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                         {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                                         {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                                       ],"else": [
                                         {"if": {
                                           "and": [
-                                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                            {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                            {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":90,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                           ]}, "eq": 1,
                                           "then": [
-                                            {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                            {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":90,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":90,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                             {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                                             {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                                           ],"else": [
                                             {"if": {
                                               "and": [
-                                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
-                                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                                {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                                {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":180,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
                                               ]}, "eq": 1,
                                               "then": [
-                                                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":180,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":180,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
                                                 {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
                                                 {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
                                               ],"else": [
-                                                {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
-                                                {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
-                                                {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+                                                {"if": {
+                                                  "and": [
+                                                    {"or":[{"require":{"has_object":"ambulance1"},"ne":1},{"require":{"has_object":"ambulance2"},"ne":1},{"require":{"has_object":"ambulance3"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance1"},"gte":12},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance2"},"gte":12},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"ambulance3"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"police"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"police7"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"police7"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"firetruck1"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck1"},"gte":12}],"eq":1},
+                                                    {"or":[{"require":{"has_object":"firetruck2"},"ne":1},{"require":{"location":{"bearing2":270,"dist":14,"object":"injured_human"},"var":"distance:m","to":"firetruck2"},"gte":12}],"eq":1}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                                    {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                                                    {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+                                                  ],"else": [
+                                                    {"call_macro":"drive ambulance4 safe","params":{"to":[{"bearing2":270,"dist":14,"object":"injured_human"}],"fallback":{"bearing2":270,"dist":14,"object":"injured_human"},"speed":5,"var1":1,"timeout":420}},
+                                                    {"set":{"object":"ambulance4","var":"VAR 1"},"value":1},
+                                                    {"wait_for":{"object":"ambulance4","var":"VELOCITY Z"},"eq":0}
+                                                ]}
                                             ]}
                                         ]}
                                     ]}
@@ -1496,6 +1510,10 @@
         ]},
         {"set":{"local":"AMBU_AVAIL"},"value":1},
         {"set":{"var":["L:VARAMBUAVAIL","number"]},"value":1},
+        {"if": {"local":"comp_park"}, "eq": 1,
+          "then": [
+            {"sleep":6}
+        ]},
         {"set":{"local":"rescue_parking_lock"},"value":0},
         {"set":{"local":"ambu4_parked"},"value":"yes"},
         {"set":{"local":"ambu4_parking"},"value":"no"},

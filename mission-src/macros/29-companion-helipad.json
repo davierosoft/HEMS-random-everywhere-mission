@@ -748,5 +748,26 @@
             {"return":0}
         ]}
     ]}
+  ],
+  "companion park detect": [
+    {"#comment":"User order of 2026-12-21 (all vehicle parking belongs to the Companion when it is there). Decides once per dispatch whether the Companion is alive: the beat L:HMC_PAD_BEAT must change within 2.5 s. comp_park 1 = alive: the park macros stop the vehicle on the route and do no side, reverse, clearance or patient moves, and wait 6 s before the crew uses the doors (the Companion may move the stopped vehicle a few metres). comp_park 0 or empty = the old behaviour. comp_park_chk: empty, run, done; reset at every dispatch."},
+    {"if": {"local":"comp_park_chk"}, "eq": "done",
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {"local":"comp_park_chk"}, "eq": "run",
+      "then": [
+        {"wait_for":{"local":"comp_park_chk"},"eq":"done"},
+        {"return":0}
+    ]},
+    {"set":{"local":"comp_park_chk"},"value":"run"},
+    {"set":{"local":"comp_park"},"value":0},
+    {"set":{"local":"cp_beat0"},"value":{"var":["L:HMC_PAD_BEAT","number"]}},
+    {"sleep":2.5},
+    {"if": {"var":["L:HMC_PAD_BEAT","number"]}, "ne": {"local":"cp_beat0"},
+      "then": [
+        {"set":{"local":"comp_park"},"value":1}
+    ]},
+    {"set":{"local":"comp_park_chk"},"value":"done"}
   ]
 }

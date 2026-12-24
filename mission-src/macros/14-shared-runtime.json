@@ -88,6 +88,15 @@
     ]},
     {"set":{"local":"crew_medic_title"},"value":{"text":"RANDE Medic {0}{1} {2}","params":[{"local":"crew_liv"},{"local":"crew_role"},{"local":"crew_person_m"}]}},
     {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+    {"#comment":"User rule of 2026-12-23: empty stretchers while the Companion is in charge. L:HMC_STR_FOLLOW=1 = the Companion puts the set B patient on the mission's empty stretcher."},
+    {"if": {
+      "and": [
+        {"require":{"var":["L:HMC_STR_FOLLOW","number"]},"eq":1},
+        {"require":{"or":[{"require":{"local":"pad_on"},"eq":1},{"require":{"local":"comp_park"},"eq":1}]},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"{0} Empty","params":[{"local":"crew_stretcher_title"}]}}
+    ]},
     {"#comment":"Is the national medic of the chosen person installed (bag poses only then; the fallback medic has other VAR1 meanings)."},
     {"set":{"local":"crew_ok"},"value":"NO"},
     {"if": {"local":"crew_person_m"}, "eq": "Man 1",
@@ -175,7 +184,7 @@
                           "then": [
                             {"if": {"has_object":"ambubag7"}, "eq": 0,
                               "then": [
-                                {"create_object":{"name":"ambubag7","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic7"}}}
+                                {"create_object":{"name":"ambubag7","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic7"},"fallback_title":"Airbus H145 Medical Bag"}}
                             ]},
                             {"set":{"local":"ambu_pose_roll"},"value":{"floor":{"rand":[0,3]}}},
                             {"if": {"local":"ambu_pose_roll"}, "gte": 2,
@@ -240,7 +249,7 @@
                           "then": [
                             {"if": {"has_object":"ambubag2"}, "eq": 0,
                               "then": [
-                                {"create_object":{"name":"ambubag2","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic2"}}}
+                                {"create_object":{"name":"ambubag2","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic2"},"fallback_title":"Airbus H145 Medical Bag"}}
                             ]},
                             {"set":{"local":"ambu_pose_roll"},"value":{"floor":{"rand":[0,3]}}},
                             {"if": {"local":"ambu_pose_roll"}, "gte": 2,
@@ -305,7 +314,7 @@
                           "then": [
                             {"if": {"has_object":"ambubag8"}, "eq": 0,
                               "then": [
-                                {"create_object":{"name":"ambubag8","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic8"}}}
+                                {"create_object":{"name":"ambubag8","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic8"},"fallback_title":"Airbus H145 Medical Bag"}}
                             ]},
                             {"set":{"local":"ambu_pose_roll"},"value":{"floor":{"rand":[0,3]}}},
                             {"if": {"local":"ambu_pose_roll"}, "gte": 2,
@@ -370,7 +379,7 @@
                           "then": [
                             {"if": {"has_object":"ambubag9"}, "eq": 0,
                               "then": [
-                                {"create_object":{"name":"ambubag9","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic9"}}}
+                                {"create_object":{"name":"ambubag9","title":"RANDE Medical Bag","location":{"bearing2":90,"dist":0.7,"object":"ambumedic9"},"fallback_title":"Airbus H145 Medical Bag"}}
                             ]},
                             {"set":{"local":"ambu_pose_roll"},"value":{"floor":{"rand":[0,3]}}},
                             {"if": {"local":"ambu_pose_roll"}, "gte": 2,
@@ -2497,8 +2506,23 @@
       ],"else": [
         {"set":{"local":"CREW_SPAWN_DEBUG_STATE"},"value":{"if":{"param":"crew_spawn_state"},"eq":"failed","then":"create_object_failed","else":"created_flag_timeout"}},
         {"set":{"local":"crew_spawn_log"},"value":{"text":"FAILED: {0}; title={1}; fallback={2}","params":[{"param":"crew_name"},{"param":"crew_title"},{"param":"crew_fallback"}]}},
-        {"set_message":{"text":"ERROR: crew creation failed for {0}. Check active livery or crew package.","params":[{"param":"crew_name"}],"color":"red"}},
-        {"wait_for":{"and":[{"require":{"has_object":{"param":"crew_name"}},"eq":1},{"require":{"object":{"param":"crew_name"},"var":"CREATED"},"eq":1}]},"eq":1}
+        {"#comment":"User order of 2026-12-24: never block on a crew object that was not created. One retry with the base crew asset, bounded wait."},
+        {"if": {"has_object":{"param":"crew_name"}}, "eq": 1,
+          "then": [
+            {"destroy_object":{"param":"crew_name"}},
+            {"sleep":1}
+        ]},
+        {"create_object":{"name":{"param":"crew_name"},"title":"Airbus H145 ADAC Crew","location":{"bearing":90,"dist":3}}},
+        {"set":{"param":"crew_retry_seconds"},"value":0},
+        {"while": {"param":"crew_retry_seconds"}, "lt": 20,
+          "do": [
+            {"sleep":0.5},
+            {"set":{"param":"crew_retry_seconds"},"value":{"add":[{"param":"crew_retry_seconds"},0.5]}},
+            {"if": {"has_object":{"param":"crew_name"}}, "eq": 1,
+              "then": [
+                {"set":{"param":"crew_retry_seconds"},"value":20}
+            ]}
+        ]}
     ]},
     {"set":{"local":"CREW_SPAWN_DEBUG_STATE"},"value":{"if":{"param":"crew_spawn_state"},"eq":"created","then":"created","else":"recovered_created"}},
     {"set":{"local":"CREW_SPAWN_DEBUG_HAS_OBJECT"},"value":{"has_object":{"param":"crew_name"}}},
@@ -2644,6 +2668,7 @@
   "firefighter pose": [
     {"#comment":"2026-12-18 (user order): realistic poses by scene. Fire on scene (VFXA fire level, VAR 1 from 5): hose, jet level for the first fire fighter, jet down for the second. Road crash with a wreck: hydraulic cutter for the first, axe for the second. Otherwise standing."},
     {"set":{"object":{"param":"obj"},"var":"VAR 1"},"value":0},
+    {"set":{"object":{"param":"obj"},"var":"VAR 2"},"value":0},
     {"if": {
       "and": [
         {"require":{"var":["L:HMC_RESP_FIRE_OK","number"]},"eq":1},
@@ -2656,6 +2681,8 @@
             {"require":{"var":["L:HMC_VFX_VAR1","number"]},"gte":5}
           ]}, "eq": 1,
           "then": [
+            {"#comment":"User order of 2026-12-21: the Companion puts the breathing mask only with VAR 2 = 1; a scene without fire keeps VAR 2 = 0."},
+            {"set":{"object":{"param":"obj"},"var":"VAR 2"},"value":1},
             {"if": {"param":"idx"}, "eq": 1,
               "then": [
                 {"set":{"object":{"param":"obj"},"var":"VAR 1"},"value":8}
@@ -2787,9 +2814,13 @@
     ]}
   ],
   "fire second title": [
-    {"#comment":"User order of 2026-12-21: the mask only with a fire. The second fire fighter takes the title list with the mask (FireTitleB) when the scene has a FIRE location, otherwise the list without mask (FireTitleA); the second look ' B' is part of the draw (v3 title suffix). Result in fire_t2."},
+    {"#comment":"User order of 2026-12-21: the mask only with a fire. The second fire fighter takes the title list with the mask (FireTitleB) only when a fire or smoke effect really exists (report 2026-12-23: the FIRE location is only a spot and exists on scenes without fire), otherwise the list without mask (FireTitleA); the second look ' B' is part of the draw (v3 title suffix). Result in fire_t2."},
     {"call_macro":"v3 title suffix"},
-    {"if": {"has_location":"FIRE"}, "eq": 1,
+    {"if": {
+      "or": [
+        {"require":{"var":["L:HMC_VFXA_EXISTS","number"]},"eq":1},
+        {"require":{"var":["L:HMC_VFX2_EXISTS","number"]},"eq":1}
+      ]}, "eq": 1,
       "then": [
         {"set":{"local":"fire_t2"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"FireTitleB"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}}
       ],"else": [

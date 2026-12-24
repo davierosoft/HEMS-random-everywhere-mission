@@ -1147,6 +1147,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.104.
 - **Test:** Install all packages and start a road call with patients: the new stretchers and patients appear; with an optional package removed the older objects still appear.
 
+### A missing object no longer stops the mission at deboarding
+
+- A crew member who cannot be created is tried once more with the base crew, and every object the mission creates has a base replacement. Ambulance and police parking manoeuvres run only for the Mission Companion, a dead patient stays dead, fire fighters carry mask and bottle only with fire or smoke, and the scene address waits for valid coordinates. With a Mission Companion that can handle them, ambulance stretchers are empty stretchers with a separate patient.
+- **Build history:** 0.997 170.105-170.110.
+- **Test:** Run a road call with ambulance and police and deboard at the scene: the crew must get out even if an object is missing.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message

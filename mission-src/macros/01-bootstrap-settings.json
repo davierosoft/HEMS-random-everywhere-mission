@@ -1,6 +1,6 @@
 {"version check": [
     {"set":{"local":"MISSION_VERSION"},"value":"0.997"},
-    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.104"},
+    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.110"},
     {"#comment":"User request of 2026-10-19: the build number follows the release (DEV_VERSION is the second word of RELEASE_IDENTITY, written by release-workflow, so there is a single place to change) and the type is ALPHA until the mission is stable. BUILD_MAJOR / BUILD_MINOR / BUILD_N (major * 1000 + minor: 169.9 comes before 169.64) are what the update notice compares."},
     {"set":{"local":"DEV_VERSION"},"value":{"string:split":{"local":"RELEASE_IDENTITY"},"delimiter":" ","index":1}},
     {"set":{"local":"DEV_TYPE"},"value":"(ALPHA)"},
@@ -1139,7 +1139,7 @@
         {"if": {"local":"rande_ok_iveco_daily_dhl"}, "eq": "OK",
           "then": [
             {"try": [
-                {"create_object":{"name":"newvan","title":"RANDE Iveco Daily DHL","location":{"bearing2":270,"dist":5,"heading":90,"object":"injured_human"}}},
+                {"create_object":{"name":"newvan","title":"RANDE Iveco Daily DHL","location":{"bearing2":270,"dist":5,"heading":90,"object":"injured_human"},"fallback_title":"Airbus H145 Service Van"}},
                 {"#comment":"2026-12-19 (3D chat): Daily/T6 VAR 3 4 side sliding door, 5 both rear doors, 6 both. The courier unloads from the back: rear doors open."},
                 {"set":{"object":"newvan","var":"VAR 3"},"value":5}
               ],
@@ -1150,7 +1150,7 @@
         {"if": {"local":"rande_ok_delivery_parcel"}, "eq": "OK",
           "then": [
             {"try": [
-                {"create_object":{"name":"newparcel","title":"RANDE Delivery Parcel","location":{"bearing2":90,"dist":2,"heading":0,"object":"injured_human"}}},
+                {"create_object":{"name":"newparcel","title":"RANDE Delivery Parcel","location":{"bearing2":90,"dist":2,"heading":0,"object":"injured_human"},"fallback_title":"Airbus H145 Cargo Bag"}},
                 {"set":{"object":"newparcel","var":"VAR 1"},"value":5}
               ],
               "catch": [
@@ -1405,7 +1405,16 @@
     {"set":{"var":["L:HMC_PAD_PATIENT","number"]},"value":{"param":"rpv"}},
     {"if": {"param":"object"}, "ne": "",
       "then": [
-        {"set":{"object":{"param":"object"},"var":"VAR 3"},"value":{"param":"rpv"}}
+        {"set":{"object":{"param":"object"},"var":"VAR 3"},"value":{"param":"rpv"}},
+        {"#comment":"2026-12-23 (Companion): on an empty stretcher VAR 3 is read only by the Companion and is patient+1; 0 = not written. Same condition as the Empty title."},
+        {"if": {
+          "and": [
+            {"require":{"var":["L:HMC_STR_FOLLOW","number"]},"eq":1},
+            {"require":{"or":[{"require":{"local":"pad_on"},"eq":1},{"require":{"local":"comp_park"},"eq":1}]},"eq":1}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"object":{"param":"object"},"var":"VAR 3"},"value":{"add":[{"param":"rpv"},1]}}
+        ]}
     ]}
   ],
   "rande helmet place": [
@@ -1425,7 +1434,7 @@
                     {"if": {"local":"rande_ok_helmet_motocross"}, "eq": "OK",
                       "then": [
                         {"try": [
-                            {"create_object":{"name":"randehelmet1","title":"RANDE Helmet Motocross","location":{"bearing2":90,"dist":1.2,"object":"injured_human"}}},
+                            {"create_object":{"name":"randehelmet1","title":"RANDE Helmet Motocross","location":{"bearing2":90,"dist":1.2,"object":"injured_human"},"fallback_title":"Airbus H145 Medical Bag"}},
                             {"set":{"object":"randehelmet1","var":"VAR 1"},"value":{"floor":{"rand":[0,2]}}}
                           ],
                           "catch": [
@@ -1436,7 +1445,7 @@
                     {"if": {"local":"rande_ok_helmet_racing"}, "eq": "OK",
                       "then": [
                         {"try": [
-                            {"create_object":{"name":"randehelmet1","title":"RANDE Helmet Racing","location":{"bearing2":90,"dist":1.2,"object":"injured_human"}}},
+                            {"create_object":{"name":"randehelmet1","title":"RANDE Helmet Racing","location":{"bearing2":90,"dist":1.2,"object":"injured_human"},"fallback_title":"Airbus H145 Medical Bag"}},
                             {"set":{"object":"randehelmet1","var":"VAR 1"},"value":{"floor":{"rand":[0,2]}}}
                           ],
                           "catch": [
@@ -1462,7 +1471,7 @@
                     {"if": {"local":"rande_ok_helmet_motocross"}, "eq": "OK",
                       "then": [
                         {"try": [
-                            {"create_object":{"name":"randehelmet2","title":"RANDE Helmet Motocross","location":{"bearing2":90,"dist":1.2,"object":"injured_human2"}}},
+                            {"create_object":{"name":"randehelmet2","title":"RANDE Helmet Motocross","location":{"bearing2":90,"dist":1.2,"object":"injured_human2"},"fallback_title":"Airbus H145 Medical Bag"}},
                             {"set":{"object":"randehelmet2","var":"VAR 1"},"value":{"floor":{"rand":[0,2]}}}
                           ],
                           "catch": [
@@ -1473,7 +1482,7 @@
                     {"if": {"local":"rande_ok_helmet_racing"}, "eq": "OK",
                       "then": [
                         {"try": [
-                            {"create_object":{"name":"randehelmet2","title":"RANDE Helmet Racing","location":{"bearing2":90,"dist":1.2,"object":"injured_human2"}}},
+                            {"create_object":{"name":"randehelmet2","title":"RANDE Helmet Racing","location":{"bearing2":90,"dist":1.2,"object":"injured_human2"},"fallback_title":"Airbus H145 Medical Bag"}},
                             {"set":{"object":"randehelmet2","var":"VAR 1"},"value":{"floor":{"rand":[0,2]}}}
                           ],
                           "catch": [
@@ -1499,7 +1508,7 @@
                     {"if": {"local":"rande_ok_helmet_motocross"}, "eq": "OK",
                       "then": [
                         {"try": [
-                            {"create_object":{"name":"randehelmet3","title":"RANDE Helmet Motocross","location":{"bearing2":90,"dist":1.2,"object":"injured_human3"}}},
+                            {"create_object":{"name":"randehelmet3","title":"RANDE Helmet Motocross","location":{"bearing2":90,"dist":1.2,"object":"injured_human3"},"fallback_title":"Airbus H145 Medical Bag"}},
                             {"set":{"object":"randehelmet3","var":"VAR 1"},"value":{"floor":{"rand":[0,2]}}}
                           ],
                           "catch": [
@@ -1510,7 +1519,7 @@
                     {"if": {"local":"rande_ok_helmet_racing"}, "eq": "OK",
                       "then": [
                         {"try": [
-                            {"create_object":{"name":"randehelmet3","title":"RANDE Helmet Racing","location":{"bearing2":90,"dist":1.2,"object":"injured_human3"}}},
+                            {"create_object":{"name":"randehelmet3","title":"RANDE Helmet Racing","location":{"bearing2":90,"dist":1.2,"object":"injured_human3"},"fallback_title":"Airbus H145 Medical Bag"}},
                             {"set":{"object":"randehelmet3","var":"VAR 1"},"value":{"floor":{"rand":[0,2]}}}
                           ],
                           "catch": [
@@ -1603,7 +1612,7 @@
             {"if": {"local":"rande_ok_crowd_skier_boy"}, "eq": "OK",
               "then": [
                 {"try": [
-                    {"create_object":{"name":"randeski1","title":"RANDE Crowd Skier Boy","location":{"bearing2":40,"dist":4,"heading":220,"object":"injured_human"}}},
+                    {"create_object":{"name":"randeski1","title":"RANDE Crowd Skier Boy","location":{"bearing2":40,"dist":4,"heading":220,"object":"injured_human"},"fallback_title":"Airbus H145 Civilian 3"}},
                     {"set":{"object":"randeski1","var":"VAR 1"},"value":0}
                   ],
                   "catch": [
@@ -1613,7 +1622,7 @@
             {"if": {"local":"rande_ok_crowd_skiing_woman"}, "eq": "OK",
               "then": [
                 {"try": [
-                    {"create_object":{"name":"randeski2","title":"RANDE Crowd Skiing Woman","location":{"bearing2":140,"dist":5,"heading":320,"object":"injured_human"}}},
+                    {"create_object":{"name":"randeski2","title":"RANDE Crowd Skiing Woman","location":{"bearing2":140,"dist":5,"heading":320,"object":"injured_human"},"fallback_title":"Airbus H145 Civilian 3"}},
                     {"set":{"object":"randeski2","var":"VAR 1"},"value":0}
                   ],
                   "catch": [
@@ -1623,7 +1632,7 @@
             {"if": {"local":"rande_ok_crowd_snowboarder"}, "eq": "OK",
               "then": [
                 {"try": [
-                    {"create_object":{"name":"randeski3","title":"RANDE Crowd Snowboarder","location":{"bearing2":300,"dist":5,"heading":120,"object":"injured_human"}}},
+                    {"create_object":{"name":"randeski3","title":"RANDE Crowd Snowboarder","location":{"bearing2":300,"dist":5,"heading":120,"object":"injured_human"},"fallback_title":"Airbus H145 Civilian 3"}},
                     {"set":{"object":"randeski3","var":"VAR 1"},"value":0}
                   ],
                   "catch": [
@@ -1644,7 +1653,7 @@
             {"if": {"local":"rande_ok_crowd_swimmer"}, "eq": "OK",
               "then": [
                 {"try": [
-                    {"create_object":{"name":"randeswim1","title":"RANDE Crowd Swimmer","location":{"bearing2":60,"dist":4,"heading":240,"object":"injured_human"}}},
+                    {"create_object":{"name":"randeswim1","title":"RANDE Crowd Swimmer","location":{"bearing2":60,"dist":4,"heading":240,"object":"injured_human"},"fallback_title":"Airbus H145 Civilian 3"}},
                     {"set":{"object":"randeswim1","var":"VAR 1"},"value":0}
                   ],
                   "catch": [
@@ -1675,7 +1684,7 @@
                 {"if": {"local":"rande_ok_delivery_parcel"}, "eq": "OK",
                   "then": [
                     {"try": [
-                        {"create_object":{"name":"randeparcel","title":"RANDE Delivery Parcel","location":{"bearing2":270,"dist":2,"object":"injured_human"}}},
+                        {"create_object":{"name":"randeparcel","title":"RANDE Delivery Parcel","location":{"bearing2":270,"dist":2,"object":"injured_human"},"fallback_title":"Airbus H145 Cargo Bag"}},
                         {"set":{"object":"randeparcel","var":"VAR 1"},"value":5}
                       ],
                       "catch": [
@@ -1688,7 +1697,7 @@
                 {"if": {"local":"rande_ok_scooter_wreck"}, "eq": "OK",
                   "then": [
                     {"try": [
-                        {"create_object":{"name":"randescooter","title":"RANDE Scooter Wreck","location":{"bearing2":270,"dist":3,"object":"injured_human"}}},
+                        {"create_object":{"name":"randescooter","title":"RANDE Scooter Wreck","location":{"bearing2":270,"dist":3,"object":"injured_human"},"fallback_title":"Airbus H145 Motorcycle Crash"}},
                         {"set":{"object":"randescooter","var":"VAR 1"},"value":0}
                       ],
                       "catch": [
@@ -1705,7 +1714,7 @@
             {"if": {"local":"rande_ok_rescue_sled"}, "eq": "OK",
               "then": [
                 {"try": [
-                    {"create_object":{"name":"randesled","title":"RANDE Rescue Sled","location":{"bearing2":90,"dist":2.5,"object":"injured_human"}}},
+                    {"create_object":{"name":"randesled","title":"RANDE Rescue Sled","location":{"bearing2":90,"dist":2.5,"object":"injured_human"},"fallback_title":"Airbus H145 Cargo Bag"}},
                     {"set":{"object":"randesled","var":"VAR 1"},"value":0}
                   ],
                   "catch": [

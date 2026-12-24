@@ -1,3 +1,31 @@
+## Release 0.997 170.110
+
+- Base fallback on every object creation; crew spawn no longer blocks
+
+## Release 0.997 170.109
+
+- Masked fire fighters only with real fire or smoke; empty stretchers with Companion (patient+1 on VAR 3)
+
+## Release 0.997 170.108
+
+- Scene address waits for real coordinates, written on dispatch, diagnostics
+
+## Release 0.997 170.107
+
+- Companion parking, VAR2 fire fighter, dead patient fix, crew stand-off before fence
+
+## Release 0.997 170.106
+
+- Companion parking, VAR2 fire fighter, dead patient floor fix
+
+## Release 0.997 170.105
+
+- comment split for start modes test
+- fix table name
+- declare carried scope 170.103-170.105
+- reset comp_park in objective1
+- Companion owns vehicle parking when alive; fire fighter VAR 2 by fire
+
 ## Release 0.997 170.104
 
 - Alpha: required RANDE packages (1-basic, 2a, 2b) are never checked or replaced by a fallback

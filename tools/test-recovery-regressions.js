@@ -160,8 +160,9 @@ for (const initial of [1, -1]) {
   h.query = (q, p) => q?.object && q.var === 'CREATED' ? created : query(q, p);
   h.commands = (commands, p) => {
     for (const c of commands) {
-      if (c.wait_for?.and) {
-        assert.equal(h.locals.CREW_SPAWN_DEBUG_STATE, 'create_object_failed'); created = 1;
+      if (c.create_object) {
+        // User order of 2026-12-24: no unbounded wait, one retry with the base crew.
+        assert.equal(h.locals.CREW_SPAWN_DEBUG_STATE, 'create_object_failed'); created = 1; run([c], p);
       } else run([c], p);
     }
   };
