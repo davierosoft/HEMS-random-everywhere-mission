@@ -8,7 +8,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const macros = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src/macros/09-hoist-ground-ops.json'), 'utf8'));
+const macros = Object.assign({}, ...['09-hoist-ground-ops.json', '30-ground-ops-rear-crew.json'].map((f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src/macros', f), 'utf8'))));
 const gate = macros['ground return gate'];
 assert.ok(Array.isArray(gate), 'the macro exists');
 

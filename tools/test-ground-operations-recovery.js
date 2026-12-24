@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const checklistDefinitions = Object.assign({}, loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/03-aircraft-crew-checklists.json'), 'utf8')), loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/22-checklists.json'), 'utf8')));
 const runtime = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/14-shared-runtime.json'), 'utf8'));
 const ground = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/08-ground-response.json'), 'utf8'));
-const hoist = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/09-hoist-ground-ops.json'), 'utf8'));
+const hoist = Object.assign({}, ...['09-hoist-ground-ops.json', '30-ground-ops-rear-crew.json'].map((f) => loadSource(fs.readFileSync(path.join(root, 'mission-src/macros', f), 'utf8'))));
 const debug = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/15-debug-and-df-ui.json'), 'utf8'));
 const scene = loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/06-scene-generation.json'), 'utf8'));
 const checklists = Object.assign({}, loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/03-aircraft-crew-checklists.json'), 'utf8')), loadSource(fs.readFileSync(path.join(root, 'mission-src/macros/22-checklists.json'), 'utf8')));

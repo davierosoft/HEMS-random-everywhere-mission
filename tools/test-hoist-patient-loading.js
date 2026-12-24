@@ -1,6 +1,6 @@
 const fs = require('fs');
 
-const hoistData = JSON.parse(fs.readFileSync('mission-src/macros/09-hoist-ground-ops.json', 'utf8'));
+const hoistData = Object.assign({}, ...['09-hoist-ground-ops.json', '30-ground-ops-rear-crew.json'].map((f) => JSON.parse(fs.readFileSync('mission-src/macros/' + f, 'utf8'))));
 const medicalData = JSON.parse(fs.readFileSync('mission-src/macros/07-patient-medical.json', 'utf8'));
 const selectorData = JSON.parse(fs.readFileSync('mission-src/macros/18-hems-patient-selection.json', 'utf8'));
 const groundData = JSON.parse(fs.readFileSync('mission-src/macros/08-ground-response.json', 'utf8'));

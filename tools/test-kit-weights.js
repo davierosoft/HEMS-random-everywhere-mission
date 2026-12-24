@@ -147,7 +147,7 @@ assert.deepEqual(writers, ['station weights recompute'], 'only the recompute mac
 assert.ok(!Object.hasOwn(macros, 'weights') && !Object.hasOwn(macros, 'kit weights sync'), 'the parked weights macro and the delta sync are gone');
 // the remaining hoist-flag writers are the hoist macros only
 const holders = Object.entries(macros).filter(([, body]) => text(body).includes('"call_macro":"set station weight"')).map(([name]) => name);
-const hoistFile = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros/09-hoist-ground-ops.json'), 'utf8')));
+const hoistFile = ['09-hoist-ground-ops.json', '30-ground-ops-rear-crew.json'].flatMap((f) => Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'mission-src/macros', f), 'utf8'))));
 assert.ok(holders.length > 0 && holders.every((name) => hoistFile.includes(name) || /hoist/i.test(name)), `set station weight is called only by hoist macros: ${holders.filter((n) => !hoistFile.includes(n) && !/hoist/i.test(n))}`);
 const calls = (all.match(/"call_macro":"set station weight"/g) || []).length;
 assert.ok(calls > 150 && calls < 260, `the hoist operations keep their station flags (${calls} calls)`);

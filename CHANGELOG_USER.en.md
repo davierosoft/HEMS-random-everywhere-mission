@@ -2231,7 +2231,7 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 
 - **Type:** NEW FUNCTION
 - **What changed:** With the Mission Companion crew option on, the Companion creates and moves the rescuer, the doctor and the pilot at the accident site, from getting out to coming back. Without the option, or if the Companion does not answer, the mission uses its own crew as before. This has not been flown in the simulator yet.
-- **Build history:** 0.997 170.113.
+- **Build history:** 0.997 170.113-170.114.
 - **Test:** Turn the Companion crew option on, run a road call and deboard: the crew must get out, reach the patient and come back. Then repeat with the option off.
 
 ## Build coverage ledger

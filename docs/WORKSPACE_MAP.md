@@ -60,6 +60,7 @@ This repository ships an HPG mission for the H145. The simulator consumes `every
 | `07-patient-medical.json` | Patient creation, physiology, treatment, CPR, identity, multi-patient state. |
 | `08-ground-response.json` | Ambulance, police, fire, travel, parking, handover, secondary rescue. |
 | `09-hoist-ground-ops.json` | Hoist, skid/ground operations, heli-rescuer and crew choreography. |
+| `30-ground-ops-rear-crew.json` | Ground operations of the 4 and 5 crew helicopters. |
 | `10-transfer-special-missions.json` | Patient/organ transfers, ELT, special missions, midway loading. |
 | `11-mission-lifecycle.json` | Dispatch objectives, cancellation, reporting, RTB, RescueTrack updates. |
 | `12-marshalling.json` | Base/hospital/technical marshaller state and animation. |

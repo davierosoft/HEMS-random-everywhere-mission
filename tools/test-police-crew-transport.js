@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const macros = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src', 'macros', '09-hoist-ground-ops.json'), 'utf8'));
+const macros = Object.assign({}, ...['09-hoist-ground-ops.json', '30-ground-ops-rear-crew.json'].map((f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src', 'macros', f), 'utf8'))));
 const collect = (value, predicate, found = [], ancestors = []) => {
   if (Array.isArray(value)) value.forEach((item) => collect(item, predicate, found, ancestors));
   else if (value && typeof value === 'object') {
@@ -49,7 +49,7 @@ for (const name of ['3 crew ground ops', '4 or 5 crew ground ops']) {
 // nothing, the timeout was not a number, the watchdog fired at once and moved the car to the accident (teleport) while the route drive went on and led
 // it away from the crew. The duration is saved in poli_polya_s / poli_polyb_s right after create_route, and the timeout reads the local.
 {
-  const files = ['08-ground-response.json', '09-hoist-ground-ops.json', '14-shared-runtime.json'];
+  const files = ['08-ground-response.json', '09-hoist-ground-ops.json', '30-ground-ops-rear-crew.json', '14-shared-runtime.json'];
   let routes = 0; let drives = 0;
   for (const file of files) {
     const mod = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src', 'macros', file), 'utf8'));

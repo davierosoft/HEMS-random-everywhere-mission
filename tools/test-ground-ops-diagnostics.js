@@ -12,7 +12,7 @@ const vm = require('node:vm');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mission-src', 'macros', `${name}.json`), 'utf8'));
 const modules = {
   ground: read('08-ground-response'),
-  hoist: read('09-hoist-ground-ops'),
+  hoist: Object.assign({}, read('09-hoist-ground-ops'), read('30-ground-ops-rear-crew')),
   shared: read('14-shared-runtime'),
   diagnostics: read('19-location-diagnostics'),
 };

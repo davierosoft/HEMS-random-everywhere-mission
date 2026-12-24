@@ -33,6 +33,25 @@ const spec = (p) => {
   return out;
 };
 const at = (slot, p) => ({ create_location: `crew_pt${slot}`, zones: [{ zone: { location: spec(p) } }] });
+// {"closest":[candidates],"to":crew or object}: the Companion instruction of 2026-12-24, the nearest candidate as
+// drive_object does it (the first candidate would change the door or the side of the patient).
+const point = (s, p) => {
+  if (!p || typeof p !== 'object' || !p.closest) return [at(s, p)];
+  const own = isCrew(p.to) ? SLOT[p.to] : null;
+  const to = own ? `crew_at${own}` : p.to;
+  const fresh = own ? [{ create_location: `crew_at${own}`, zones: [{ zone: { location: position(own) } }] }] : [];
+  const cand = (i) => `crew_c${s}_${i}`;
+  const distance = (i) => ({ location: cand(i), var: 'distance:m', to });
+  return [
+    ...fresh,
+    ...p.closest.map((c, i) => ({ create_location: cand(i), zones: [{ zone: { location: spec(c) } }] })),
+    { set: L(`crew${s}_pick`), value: 0 },
+    { set: L(`crew${s}_best`), value: distance(0) },
+    ...p.closest.slice(1).map((c, i) => ({ if: distance(i + 1), lt: L(`crew${s}_best`), then: [{ set: L(`crew${s}_pick`), value: i + 1 }, { set: L(`crew${s}_best`), value: distance(i + 1) }] })),
+    ...p.closest.map((c, i) => ({ if: L(`crew${s}_pick`), eq: i, then: [at(s, c)] })),
+  ];
+};
+const position = (s) => ({ resolve_location: { create_array: [{ var: [`L:HMC_PAD${s}_ALAT`, 'number'] }, { var: [`L:HMC_PAD${s}_ALON`, 'number'] }] } });
 const call = (name, params) => (params ? { call_macro: name, params } : { call_macro: name });
 const refsCrewObject = (x) => x && typeof x === 'object' && (isCrew(x.object) || Object.values(x).some((v) => v && typeof v === 'object' && refsCrewObject(v)));
 const relocate = (x) => { if (Array.isArray(x)) return x.map(relocate); if (!x || typeof x !== 'object') return x; return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'object' && isCrew(v) ? `crew_at${SLOT[v]}` : relocate(v)])); };
@@ -77,7 +96,7 @@ function command(c) {
   if (/^crew spawn (launch|wait)$/.test(c.call_macro || '') && isCrew(c.params.crew_name)) return both([], [c]);
   if (c.drive_object && isCrew(c.drive_object.name)) {
     const d = c.drive_object; const s = SLOT[d.name];
-    const legs = [].concat(d.to).flatMap((p) => [at(s, p), call(`crew walk ${s}`, { v1: d.VAR1, spd: d.speed })]);
+    const legs = [].concat(d.to).flatMap((p) => [...point(s, p), call(`crew walk ${s}`, { v1: d.VAR1, spd: d.speed })]);
     return both(legs, [c]);
   }
   if (c.destroy_object && isCrew(c.destroy_object)) return both([call(`crew remove ${SLOT[c.destroy_object]}`)], [c]);
@@ -142,15 +161,25 @@ for (const [actor, s] of Object.entries(SLOT)) {
   ok.else = [call('crew scene abort', { why: `create ${actor} not answered` })];
   const guard = { if: ON, ne: 1, then: [{ return: 0 }] };
   rt[`crew create ${s}`] = [guard, send(s, 1, { lat: { location: `crew_pt${s}`, var: 'lat' }, lon: { location: `crew_pt${s}`, var: 'lon' } }), ok];
-  const arrived = done(s);
-  arrived.then = [set(`crew${s}_moving`, 0)];
-  arrived.else = [set(`crew${s}_moving`, 0), call('crew scene abort', { why: `walk of ${actor} not answered` })];
+  // the walk waits itself: DONE, a refusal or the end of the Companion crew (beat stopped) end the wait; only a
+  // refused or unanswered create and a stopped beat fall back to the mission (Companion instruction of 2026-12-24)
+  const param = (n, value) => ({ set: { param: n }, value });
+  const finish = [param('walked', 999)];
   rt[`crew walk ${s}`] = [
     guard,
     set(`crew${s}_moving`, 1),
     set(`crew${s}_v1`, { param: 'v1' }),
-    send(s, 2, { lat: { location: `crew_pt${s}`, var: 'lat' }, lon: { location: `crew_pt${s}`, var: 'lon' }, spd: { param: 'spd' }, wait: 180 }),
-    arrived,
+    send(s, 2, { lat: { location: `crew_pt${s}`, var: 'lat' }, lon: { location: `crew_pt${s}`, var: 'lon' }, spd: { param: 'spd' }, wait: 0 }),
+    param('seq', L0(`L:HMC_PAD${s}_SEQ`)),
+    param('walked', 0),
+    { while: { param: 'walked' }, lt: 180, do: [
+      { sleep: 0.25 },
+      param('walked', { add: [{ param: 'walked' }, 0.25] }),
+      { if: L0(`L:HMC_PAD${s}_DONE`), eq: { param: 'seq' }, then: finish },
+      { if: L0(`L:HMC_PAD${s}_ACK`), eq: { subtract: [0, { param: 'seq' }] }, then: finish },
+      { if: ON, ne: 1, then: finish },
+    ] },
+    set(`crew${s}_moving`, 0),
   ];
   rt[`crew pose ${s}`] = [{ if: L(`crew${s}_on`), eq: 1, then: [send(s, 3, { hdg: L0(`L:HMC_PAD${s}_AHDG`), wait: 2 })] }];
   rt[`crew remove ${s}`] = [{ if: L(`crew${s}_on`), eq: 1, then: [set(`crew${s}_on`, 0), send(s, 4, { wait: 2 })] }];
@@ -158,7 +187,6 @@ for (const [actor, s] of Object.entries(SLOT)) {
 const slots = Object.values(SLOT);
 const clear = { set: { var: ['L:HMC_PAD_CLEAR', 'number'] }, value: { add: [L0('L:HMC_PAD_CLEAR'), 1] } };
 const reset = [set('crew_on', 0), ...slots.flatMap((s) => [set(`crew${s}_on`, 0), set(`crew${s}_v1`, 0), set(`crew${s}_v2`, 0), set(`crew${s}_moving`, 0)])];
-const position = (s) => ({ resolve_location: { create_array: [L0(`L:HMC_PAD${s}_ALAT`), L0(`L:HMC_PAD${s}_ALON`)] } });
 const track = (s) => ({ if: L(`crew${s}_on`), eq: 1, then: [{ create_location: `crew_at${s}`, zones: [{ zone: { location: position(s) } }] }] });
 rt['crew scene decide'] = [
   { '#comment': 'User order of 2026-12-24, Companion instructions: once per scene the crew at the accident site is run by the Companion (slot 13 hoist_crew, 14 pax3, 15 pilot) only with L:HMC_CREW_SCENE 1 and a moving L:HMC_CREW_BEAT. The thread keeps the locations crew_at13..15 at the positions the Companion reports.' },
@@ -167,7 +195,16 @@ rt['crew scene decide'] = [
     set('crew_beat0', L0('L:HMC_CREW_BEAT')), { sleep: 2.5 },
     { if: L0('L:HMC_CREW_BEAT'), ne: L('crew_beat0'), then: [
       set('crew_on', 1),
-      { create_thread: { commands: [{ while: ON, eq: 1, do: [...slots.map(track), { sleep: 1 }] }] } },
+      { create_thread: { commands: [
+        set('crew_stale', 0),
+        { while: ON, eq: 1, do: [
+          ...slots.map(track),
+          set('crew_beat0', L0('L:HMC_CREW_BEAT')),
+          { sleep: 1 },
+          { if: L0('L:HMC_CREW_BEAT'), eq: L('crew_beat0'), then: [set('crew_stale', { add: [L('crew_stale'), 1] })], else: [set('crew_stale', 0)] },
+          { if: L('crew_stale'), gte: 5, then: [call('crew scene abort', { why: 'the Companion crew beat stopped' })] },
+        ] },
+      ] } },
     ] },
   ] },
   call('ground ops checkpoint', { id: 'crew_companion', detail: { text: 'crew at the scene run by the Companion: {0}', params: [ON] } }),
@@ -206,5 +243,5 @@ const insert = (x) => {
   return Boolean(x) && typeof x === 'object' && Object.values(x).some(insert);
 };
 const found = insert(h['ground ops']);
-write(hoistFile, h);
+write(hoistFile, h); // '4 or 5 crew ground ops' lives in 30-ground-ops-rear-crew.json (module size limit)
 console.log('macros changed', changed, 'dispatch hooked', found);
