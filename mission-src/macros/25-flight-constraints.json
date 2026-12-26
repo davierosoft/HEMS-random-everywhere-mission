@@ -41,7 +41,9 @@
     {"set":{"local":"fc_cd_PDOWN"},"value":0},
     {"set":{"local":"fc_state_ALT"},"value":0},
     {"set":{"local":"fc_cd_ALT"},"value":0},
-    {"set":{"local":"fc_clear_due"},"value":0}
+    {"set":{"local":"fc_clear_due"},"value":0},
+    {"set":{"local":"fc_warned"},"value":0},
+    {"set":{"local":"fc_next_warn"},"value":0}
   ],
   "flight constraints sample": [
     {"#comment":"One sample of the flight constraints (doctor review v2, minimal set: altitude above 3000 ft AMSL, vertical load, bank, pitch up). Runs every 0.5 s while the stretcher holds a patient (SDK_CABIN_PAX_5 = 2). Penalty at 100 percent of the limit: 5 points, at 130 percent: 10, every 10 s while exceeded; a warning on every tier change; CLEAR when all are below 80 percent. Altitude: SpO2 (patient 1 SPO2, others Pn_SPO2), the others: lifescore. Pitch: nose-up is NEGATIVE in the simulator. Needs the patient profile Pn_FC_PROFILE (data field flight_constraint_profile)."},
@@ -53,6 +55,35 @@
     {"if": {"local":"fc_n"}, "lt": 1,
       "then": [
         {"set":{"local":"fc_n"},"value":1}
+    ]},
+    {"#comment":"Tester report 2026-12-26: nothing on the ground, nothing for a dead patient."},
+    {"if": {"var":["SIM ON GROUND","bool"]}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"fc_n"},"eq":1},
+        {"require":{"local":"patientlife"},"eq":"died"}
+      ]}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"fc_n"},"eq":2},
+        {"require":{"local":"patientlife2"},"eq":"died"}
+      ]}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"fc_n"},"eq":3},
+        {"require":{"local":"patientlife3"},"eq":"died"}
+      ]}, "eq": 1,
+      "then": [
+        {"return":0}
     ]},
     {"set":{"local":"fc_profile"},"value":null},
     {"if": {"local":"fc_n"}, "eq": 1,
@@ -162,7 +193,6 @@
             {"if": {"local":"fc_state_G"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_G"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.G"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"G"}}
             ]}
           ],"else": [
@@ -202,7 +232,6 @@
             {"if": {"local":"fc_state_GX"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_GX"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.GX"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"GX"}}
             ]}
           ],"else": [
@@ -242,7 +271,6 @@
             {"if": {"local":"fc_state_GZ"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_GZ"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.GZ"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"GZ"}}
             ]}
           ],"else": [
@@ -282,7 +310,6 @@
             {"if": {"local":"fc_state_PDOWN"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_PDOWN"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.PDOWN"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"PDOWN"}}
             ]}
           ],"else": [
@@ -330,7 +357,6 @@
             {"if": {"local":"fc_state_NOISE"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_NOISE"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.NOISE"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"NOISE"}}
             ]}
           ],"else": [
@@ -370,7 +396,6 @@
             {"if": {"local":"fc_state_BANK"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_BANK"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.BANK"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"BANK"}}
             ]}
           ],"else": [
@@ -410,7 +435,6 @@
             {"if": {"local":"fc_state_PITCH"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_PITCH"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.PITCH"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"PITCH"}}
             ]}
           ],"else": [
@@ -446,7 +470,6 @@
             {"if": {"local":"fc_state_ALT"}, "lt": {"local":"fc_tier"},
               "then": [
                 {"set":{"local":"fc_state_ALT"},"value":{"local":"fc_tier"}},
-                {"call_macro":"voice say","params":{"key":"FC.ALT"}},
                 {"call_macro":"flight constraints tablet","params":{"kind":"ALT"}}
             ]}
           ],"else": [
@@ -479,7 +502,11 @@
                                   "then": [
                                     {"if": {"local":"fc_state_PDOWN"}, "eq": 0,
                                       "then": [
-                                        {"call_macro":"voice say","params":{"key":"FC.CLEAR"}}
+                                        {"if": {"local":"fc_warned"}, "eq": 1,
+                                          "then": [
+                                            {"set":{"local":"fc_warned"},"value":0},
+                                            {"call_macro":"voice say","params":{"key":"FC.CLEAR"}}
+                                        ]}
                                     ]}
                                 ]}
                             ]}
@@ -724,37 +751,52 @@
     {"return":1}
   ],
   "flight constraints tablet": [
+    {"#comment":"Warning of the crew for the kind in param kind. It is a cockpit matter: voice and on-screen message only, no RescueTrack message. At most one warning every 90 s, whatever the kind; the penalties are not affected."},
+    {"if": {"var":["L:MISSION_TIME","number"]}, "lt": {"local":"fc_next_warn"},
+      "then": [
+        {"return":0}
+    ]},
+    {"set":{"local":"fc_next_warn"},"value":{"add":[{"var":["L:MISSION_TIME","number"]},90]}},
+    {"set":{"local":"fc_warned"},"value":1},
     {"if": {"param":"kind"}, "eq": "G",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: vertical load too high for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.G"}},
+        {"set_message":{"text":"FLIGHT LIMIT: vertical load too high for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "BANK",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: too much bank for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.BANK"}},
+        {"set_message":{"text":"FLIGHT LIMIT: too much bank for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "PITCH",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: nose too high for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.PITCH"}},
+        {"set_message":{"text":"FLIGHT LIMIT: nose too high for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "ALT",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: too high for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.ALT"}},
+        {"set_message":{"text":"FLIGHT LIMIT: too high for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "GX",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: sideways load too high for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.GX"}},
+        {"set_message":{"text":"FLIGHT LIMIT: sideways load too high for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "GZ",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: braking or acceleration too hard for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.GZ"}},
+        {"set_message":{"text":"FLIGHT LIMIT: braking or acceleration too hard for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "PDOWN",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: nose too low for the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.PDOWN"}},
+        {"set_message":{"text":"FLIGHT LIMIT: nose too low for the patient."}}
     ]},
     {"if": {"param":"kind"}, "eq": "NOISE",
       "then": [
-        {"call_macro":"post dispatcher message","params":{"from":"crew","text":"FLIGHT LIMIT: engine and rotor noise is hurting the patient."}}
+        {"call_macro":"voice say","params":{"key":"FC.NOISE"}},
+        {"set_message":{"text":"FLIGHT LIMIT: engine and rotor noise is hurting the patient."}}
     ]}
   ],
   "fit patient headset": [

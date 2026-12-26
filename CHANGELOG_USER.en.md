@@ -1165,6 +1165,30 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.115.
 - **Test:** Play a new dispatch with the German or French voice and verify that the description is spoken in that language.
 
+### The ambulance brings the patient to the helicopter in one trip
+
+- When the patient has to reach the helicopter by ambulance, the ambulance now drives there once with the patient aboard instead of going there and straight back. With more than one injured, the helicopter patient goes first and the others wait for the ambulance.
+- **Build history:** 0.997 170.116-170.117.
+- **Test:** Run a call where the ambulance takes the patient to the helicopter and follow it to the end.
+
+### Calmer flight limit warnings
+
+- The medical crew no longer complains about attitude and acceleration on the ground or after the patient has died, speaks at most once every 90 seconds, and these warnings stay inside the helicopter instead of arriving as dispatch messages.
+- **Build history:** 0.997 170.116-170.117.
+- **Test:** Fly roughly with a patient aboard, then on the ground, and count the warnings.
+
+### Vital signs of a deceased patient
+
+- After a death the values on the medical page fall to zero in 90 seconds and are replaced by -- after two minutes.
+- **Build history:** 0.997 170.116-170.117.
+- **Test:** Open the medical page of a patient who dies and watch it for two minutes.
+
+### Scene address and ambulance on the way
+
+- The scene address is yellow, right below the dispatch description, and the call waits for the voice connection. The tablet now says that the ambulance is on the way, not only that it has arrived.
+- **Build history:** 0.997 170.116-170.117.
+- **Test:** Open a new dispatch, read and listen for the address, then wait for the ambulance message.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message

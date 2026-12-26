@@ -1,3 +1,14 @@
+## Release 0.997 170.117
+
+- Declare briefing address row and the ambulance transfer changes of 170.116
+- Include 170.116 ambulance transfer scope, not yet committed
+- Dead patient vitals decay, scene address row and call, ambulance on the way text, flight limit warnings
+
+## Release 0.997 170.116
+
+- Fix of the nested condition of the ambulance priority hold
+- Ambulance brings patient and crew to the helicopter in one trip; with more patients ambulance1 keeps the helicopter patient first
+
 ## Release 0.997 170.115
 
 - Paperwork voice lines, German and French voice texts, turns toward the crew run by the Companion, text typo

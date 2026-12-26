@@ -8864,6 +8864,18 @@
         {"set":{"local":"sa_err"},"value":{"param":"$ERROR"}}
     ]},
     {"call_macro":"ground ops checkpoint","params":{"id":"scene_address","detail":{"text":"{0}","params":[{"local":"scene_address"}]}}},
+    {"#comment":"User report of 2026-12-26 (address never said): the lookup can end before the voice server is connected; wait up to 120 s for it."},
+    {"set":{"local":"addr_voice_wait"},"value":0},
+    {"while": {
+      "and": [
+        {"require":{"local":"VCP"},"eq":"APP"},
+        {"require":{"local":"TTS"},"ne":1},
+        {"require":{"local":"addr_voice_wait"},"lt":60}
+      ]}, "eq": 1,
+      "do": [
+        {"sleep":2},
+        {"set":{"local":"addr_voice_wait"},"value":{"add":[{"local":"addr_voice_wait"},1]}}
+    ]},
     {"if": {"local":"scene_address"}, "ne": "",
       "then": [
         {"if": {"local":"MISSION_PHASE"}, "lt": 5,

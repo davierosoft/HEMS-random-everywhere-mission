@@ -4328,6 +4328,15 @@
             ]}
         ]}
     ]},
+    {"if": {
+      "and": [
+        {"require":{"param":"resource"},"eq":"ambulance1"},
+        {"require":{"param":"ticket"},"eq":null},
+        {"require":{"local":"HELOVICTIMS"},"gt":1}
+      ]}, "eq": 1,
+      "then": [
+        {"call_macro":"ambulance heli priority hold"}
+    ]},
     {"if": {"param":"ticket"}, "eq": null,
       "then": [
         {"call_macro":"multipatient registry submit","params":{"operation":"live_reserve","arguments":{"create_struct":{"resource":{"param":"resource"}}}},"result":"ticket"}
@@ -4397,6 +4406,33 @@
         ]}
     ]},
     {"return":{"param":"ok"}}
+  ],
+  "ambulance heli priority hold": [
+    {"#comment":"User rule 2026-12-26: with more than one patient the helicopter patient has priority on ambulance1. When the helicopter cannot land close to him, ambulance1 brings him to the helicopter first and the next patient waits to be loaded. ambulance1 keeps waiting while the helicopter is in the air or landed far and the ground operations have not decided; it is free as soon as they decide to walk, after the transfer, with a hoist, with a landing close to the patient, or after 1800 s. Other ambulances are not held."},
+    {"set":{"var":["L:AMBUSTRETCHERFULL","number"]},"value":0},
+    {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"ambulance heli priority hold","state":"started"}},
+    {"set":{"local":"ambu_heli_hold"},"value":1},
+    {"set":{"local":"ambu_heli_hold_deadline"},"value":{"add":[{"var":["L:MISSION_TIME","number"]},1800]}},
+    {"while": {"local":"ambu_heli_hold"}, "eq": 1,
+      "do": [
+        {"if": {
+          "or": [
+            {"require":{"local":"ambu_transfer_decided"},"eq":"walk"},
+            {"require":{"local":"ambu_transfer_decided"},"eq":"done"},
+            {"require":{"var":["L:MISSION_HOIST","number"]},"eq":1},
+            {"require":{"local":"AMBU_AVAIL"},"ne":1},
+            {"require":{"local":"whobringpatient"},"eq":"ambulance"},
+            {"require":{"var":["L:RESCUED","number"]},"gt":0},
+            {"require":{"var":["L:MISSION_TIME","number"]},"gte":{"local":"ambu_heli_hold_deadline"}},
+            {"and":[{"require":{"var":["SIM ON GROUND","bool"]},"eq":1},{"require":{"location":"INJURED","var":"distance:m"},"lt":{"local":"ambulance_return_crew_min_dist"}}],"eq":1}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"ambu_heli_hold"},"value":0}
+          ],"else": [
+            {"sleep":3}
+        ]}
+    ]},
+    {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"ambulance heli priority hold","state":"released"}}
   ],
   "multipatient registry live ground load": [
     {"call_macro":"ground crew runtime trace","params":{"macro":"live_ground_load","actor":{"param":"medic"},"target":{"param":"vehicle"},"state":"started"}},
