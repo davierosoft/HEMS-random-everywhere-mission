@@ -65048,6 +65048,35 @@
     {"wait_for":{"var":["L:{local:HXX}_SDK_ROTOR_RPM","number"]},"lt":90},
     {"create_thread": {
       "commands": [
+        {"wait_for":{"var":["L:{local:HXX}_SDK_ROTOR_RPM","number"]},"lt":79},
+        {"open_door":"cockpit_left"},
+        {"sleep":1},
+        {"call_macro":"crew spawn launch","params":{"crew_name":"copilott","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
+        {"try": [
+            {"create_object":{"name":"copilott","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}},
+            {"call_macro":"object create log","params":{"name":"copilott"}}
+          ],
+          "catch": [
+            {"call_macro":"crew spawn failure","params":{"crew_name":"copilott","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
+        ]},
+        {"call_macro":"crew spawn wait","params":{"crew_name":"copilott","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
+        {"set":{"object":"copilott","var":"VAR 1"},"value":14},
+        {"set":{"object":"copilott","var":"VAR 2"},"value":3},
+        {"move_object":"copilott","to":"lcocdoor"},
+        {"trigger":"H:{local:HXX}_SDK_PILOT_FO_OFF"},
+        {"set":{"local":"COPILOT"},"value":0},
+        {"sleep":1},
+        {"drive_object":{"name":"copilott","to":[{"bearing":300,"dist":3.5}],"VAR1":16,"speed":5}},
+        {"set":{"object":"copilott","var":"VAR 1"},"value":14},
+        {"sleep":1.5},
+        {"point_object":"copilott","to":"$USER"},
+        {"close_door":"cockpit_left"},
+        {"drive_object":{"name":"copilott","to":[{"bearing":340,"dist":8},{"bearing":15,"dist":22},{"bearing":18,"dist":20}],"VAR1":16,"speed":5}},
+        {"set":{"object":"copilott","var":"VAR 1"},"value":14},
+        {"set":{"local":"COPILOT"},"value":2}
+    ]}},
+    {"create_thread": {
+      "commands": [
         {"if": {"var":["L:BACK_TO_HOSPITAL","number"]}, "eq": 1,
           "then": [
             {"call_macro":"Query closest building for boarding"},
@@ -65093,6 +65122,7 @@
     {"set":{"var":["L:PLT{local:VCP}2","number"]},"value":{"add":[{"var":["L:PLT{local:VCP}2","number"]},1]}},
     {"call_macro":"ensure door","params":{"door":"pax_right","want":"open"}},
     {"sleep":2},
+    {"set":{"local":"deboard_pax2_done"},"value":0},
     {"create_thread": {
       "commands": [
         {"if": {"local":"CREW"}, "eq": 5,
@@ -65133,11 +65163,15 @@
             ]},
             {"drive_object":{"name":"pax2","to":[{"bearing":25,"dist":11},{"bearing":20,"dist":14}],"VAR1":2,"speed":7}},
             {"set":{"object":"pax2","var":"VAR 1"},"value":0},
-            {"sleep":1}
+            {"sleep":1},
+            {"set":{"local":"deboard_pax2_done"},"value":1}
+          ],"else": [
+            {"set":{"local":"deboard_pax2_done"},"value":1}
         ]}
     ]}},
     {"if": {"local":"CREW"}, "gt": 3,
       "then": [
+        {"set":{"local":"deboard_pax1_done"},"value":0},
         {"sleep":2.5},
         {"create_thread": {
           "commands": [
@@ -65167,8 +65201,11 @@
             ]},
             {"close_door":"pax_left"},
             {"drive_object":{"name":"pax1","to":[{"bearing":335,"dist":6},{"bearing":20,"dist":13},{"bearing":18,"dist":14}],"VAR1":2,"speed":5}},
-            {"set":{"object":"pax1","var":"VAR 1"},"value":0}
+            {"set":{"object":"pax1","var":"VAR 1"},"value":0},
+            {"set":{"local":"deboard_pax1_done"},"value":1}
         ]}}
+      ],"else": [
+        {"set":{"local":"deboard_pax1_done"},"value":1}
     ]},
     {"if": {"local":"DEBOARDING_MAINTENANCE_PRESENCE"}, "eq": "yes",
       "then": [
@@ -65182,6 +65219,7 @@
             {"sleep":3.5}
         ]}
     ]},
+    {"set":{"local":"deboard_pax3_done"},"value":0},
     {"create_thread": {
       "commands": [
         {"if": {"local":"crew_on"}, "ne": 1,
@@ -65259,40 +65297,13 @@
         {"if": {"local":"crew_on"}, "ne": 1,
           "then": [
             {"set":{"object":"pax3","var":"VAR 1"},"value":0}
-        ]}
+        ]},
+        {"set":{"local":"deboard_pax3_done"},"value":1}
     ]}},
     {"sleep":1},
     {"set_message":{"text":"COMPLETE SHUT DOWN PROCEDURE AND SET THE BATTERY SWITCH TO OFF TO COMPLETE THE MISSION"}},
     {"wait_for":{"var":["L:{local:HXX}_SDK_OH_BATTERY_MASTER","number"]},"eq":0},
     {"wait_for":{"var":["L:{local:HXX}_SDK_ROTOR_RPM","number"]},"lt":30},
-    {"create_thread": {
-      "commands": [
-        {"open_door":"cockpit_left"},
-        {"sleep":1},
-        {"call_macro":"crew spawn launch","params":{"crew_name":"copilott","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
-        {"try": [
-            {"create_object":{"name":"copilott","title":"$TITLE Crew","fallback_title":"Airbus H145 ADAC Crew"}},
-            {"call_macro":"object create log","params":{"name":"copilott"}}
-          ],
-          "catch": [
-            {"call_macro":"crew spawn failure","params":{"crew_name":"copilott","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew","error":{"param":"$ERROR"}}}
-        ]},
-        {"call_macro":"crew spawn wait","params":{"crew_name":"copilott","crew_title":"$TITLE Crew","crew_fallback":"Airbus H145 ADAC Crew"}},
-        {"set":{"object":"copilott","var":"VAR 1"},"value":14},
-        {"set":{"object":"copilott","var":"VAR 2"},"value":3},
-        {"move_object":"copilott","to":"lcocdoor"},
-        {"trigger":"H:{local:HXX}_SDK_PILOT_FO_OFF"},
-        {"set":{"local":"COPILOT"},"value":0},
-        {"sleep":1},
-        {"drive_object":{"name":"copilott","to":[{"bearing":300,"dist":3.5}],"VAR1":16,"speed":5}},
-        {"set":{"object":"copilott","var":"VAR 1"},"value":14},
-        {"sleep":1.5},
-        {"point_object":"copilott","to":"$USER"},
-        {"close_door":"cockpit_left"},
-        {"drive_object":{"name":"copilott","to":[{"bearing":340,"dist":8},{"bearing":15,"dist":22},{"bearing":18,"dist":20}],"VAR1":16,"speed":5}},
-        {"set":{"object":"copilott","var":"VAR 1"},"value":14},
-        {"set":{"local":"COPILOT"},"value":2}
-    ]}},
     {"sleep":3},
     {"#comment":"MISSION_END_WAITING is raised only at the end of the macro, when the copilot and the pilot have finished (deboard_pilot_done): the end menu never appears while somebody is still leaving the helicopter."},
     {"set":{"local":"deboard_pilot_done"},"value":0},
@@ -65677,6 +65688,9 @@
         ]}
     ]}},
     {"wait_for":{"local":"COPILOT"},"eq":2},
+    {"wait_for":{"local":"deboard_pax3_done"},"eq":1},
+    {"wait_for":{"local":"deboard_pax1_done"},"eq":1},
+    {"wait_for":{"local":"deboard_pax2_done"},"eq":1},
     {"if": {"var":["L:BACK_TO_HOSPITAL","number"]}, "ne": 1,
       "then": [
         {"sleep":2},
