@@ -92567,12 +92567,21 @@
     {"set":{"local":"registry_pump_count"},"value":0},
     {"set":{"local":"registry_pump_last"},"value":"never run"},
     {"set":{"local":"registry_pump_heartbeat"},"value":0},
+    {"set":{"local":"registry_pump_busy"},"value":0},
     {"set":{"local":"registry_pump_rescue_active"},"value":0}
   ],
   "multipatient registry submit": [
     {"#comment":"Workers enqueue once and wait. Only the service executes mutations, so commands from different HPG threads cannot interleave a reservation transaction."},
     {"call_macro":"ground crew runtime trace","params":{"macro":"multipatient registry submit","actor":"n/a","target":{"param":"operation"},"state":"entered"}},
     {"set":{"param":"request"},"value":{"create_struct":{"operation":{"param":"operation"},"arguments":{"param":"arguments"},"status":"queued","result":null}}},
+    {"if": {"local":"registry_pump_busy"}, "eq": null,
+      "then": [
+        {"set":{"local":"registry_pump_busy"},"value":0}
+    ]},
+    {"while": {"local":"registry_pump_busy"}, "eq": 1,
+      "do": [
+        {"sleep":0.05}
+    ]},
     {"modify_array":{"local":"patient_registry_requests"},"append":{"param":"request"}},
     {"create_thread": {
       "commands": [
@@ -92591,10 +92600,15 @@
     {"return":{"param":"request","path":"result"}}
   ],
   "multipatient registry pump": [
+    {"if": {"local":"registry_pump_busy"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
     {"if": {"struct":{"local":"patient_registry_requests"},"path":"length"}, "eq": 0,
       "then": [
         {"return":0}
     ]},
+    {"set":{"local":"registry_pump_busy"},"value":1},
     {"set":{"local":"registry_pump_count"},"value":{"add":[{"local":"registry_pump_count"},1]}},
     {"set":{"param":"request"},"value":{"struct":{"local":"patient_registry_requests"},"index":0}},
     {"set":{"param":"args"},"value":{"param":"request","path":"arguments"}},
@@ -92615,6 +92629,7 @@
         ]}
     ]},
     {"set":{"local":"patient_registry_requests"},"value":{"local":"patient_registry_requests_rebuilt"}},
+    {"set":{"local":"registry_pump_busy"},"value":0},
     {"return":1}
   ],
   "multipatient registry service": [
@@ -96510,6 +96525,7 @@
                 {"call_macro":"multipatient registry pump"}
               ],
               "catch": [
+                {"set":{"local":"registry_pump_busy"},"value":0},
                 {"set":{"local":"registry_pump_error"},"value":{"text":"pump: {0}","params":[{"param":"$ERROR"}]}},
                 {"sleep":1}
             ]},
@@ -102260,7 +102276,9 @@
             {"call_macro":"multipatient registry pump"}
           ],
           "catch": [
+            {"set":{"local":"registry_pump_busy"},"value":0},
             {"set":{"local":"registry_pump_error"},"value":{"text":"rescue pump: {0}","params":[{"param":"$ERROR"}]}},
+            {"set":{"local":"registry_pump_rescue_active"},"value":0},
             {"return":0}
         ]},
         {"sleep":0.1}
