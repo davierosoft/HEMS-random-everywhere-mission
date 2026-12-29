@@ -1192,37 +1192,37 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 ### Copilot deboards earlier during shutdown
 
 - During shutdown deboarding, the copilot now opens the cockpit door and exits as soon as rotor RPM drops below 79% instead of waiting for battery off and below 30% RPM, and mission completion waits until all crew members have finished leaving the helicopter.
-- **Build history:** After 0.997 170.117 (unreleased on dev).
+- **Build history:** 0.997 170.118.
 - **Test:** Complete a mission, land and shut down: watch the copilot exit below 79% rotor RPM and confirm the end-of-mission menu waits until the crew finishes deboarding.
 
 ### Custom object test waits reliably for object creation
 
 - On the tablet objects test page, testing a custom object now checks explicitly that the object exists before waiting for it to finish appearing.
-- **Build history:** After 0.997 170.117 (unreleased on dev).
+- **Build history:** 0.997 170.118.
 - **Test:** Open the tablet objects test page, test a custom object and confirm it waits cleanly without stalling or false errors.
 
 ### Organ box delivery and pickup work with Companion ground crew
 
 - When the Mission Companion manages ground crew, organ box delivery and pickup no longer rely on local crew or stretcher objects that are absent in that mode, using the Companion coordinates and fallback positions instead.
-- **Build history:** After 0.997 170.117 (unreleased on dev).
+- **Build history:** 0.997 170.118.
 - **Test:** Turn on the Mission Companion crew option and fly an organ pickup or delivery call through handoff and return.
 
 ### Secondary transfer mission keeps its assigned patient profile
 
 - Secondary transfer mission 99 no longer overwrites its zeroed pathology type with a random pathology when the patient record is initialized.
-- **Build history:** After 0.997 170.117 (unreleased on dev).
+- **Build history:** 0.997 170.118.
 - **Test:** Start secondary transfer mission 99 and verify the patient keeps the expected transfer profile instead of receiving a random injury or illness.
 
 ### Transfer paperwork walk no longer targets a missing stretcher
 
 - During hospital transfer paperwork without Companion ground crew, the crew member now walks to a valid offset beside the helicopter instead of targeting a missing stretcher object.
-- **Build history:** After 0.997 170.117 (unreleased on dev).
+- **Build history:** 0.997 170.118.
 - **Test:** Complete a hospital transfer mission with Companion ground crew turned off and watch the crew complete the paperwork walk without stalling.
 
 ### Multi-patient status updates no longer collide
 
 - Concurrent patient-registry requests from different background tasks are now serialized so simultaneous updates cannot interleave or corrupt the queue.
-- **Build history:** After 0.997 170.117 (unreleased on dev).
+- **Build history:** 0.997 170.118.
 - **Test:** Run a multi-patient call with simultaneous assessments and transport updates and confirm every patient status updates cleanly.
 
 ## UI

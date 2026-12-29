@@ -1,3 +1,7 @@
+## Release 0.997 170.118
+
+- Alpha release 170.118: copilot deboarding below 79% RPM, objtest custom has_object check, organ box pad_on guards, secondary mission 99 pathology, transfer paperwork target, serialized multipatient registry queue
+
 ## Release 0.997 170.117
 
 - Declare briefing address row and the ambulance transfer changes of 170.116
