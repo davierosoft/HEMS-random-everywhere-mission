@@ -60,7 +60,7 @@ const scripts = [
   'test-hvar-command-compatibility.js',
   'test-aircraft-profile-presets.js',
   'test-radio-context.js',
-  'test-voice-texts.js',
+  'test-voice-texts.js', 'test-effect-object-guards.js',
   'pack-versions.js',
   'ui-texts.js',
   'test-ui-text-width.js',

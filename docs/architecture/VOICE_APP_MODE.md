@@ -122,7 +122,7 @@ The 21 rows without a call site, against the conditions of the mission (`tools/t
 
 | LVAR | Trigger of the spreadsheet | Condition in the mission | State |
 | --- | --- | --- | --- |
-| MAR 5 landing area clear | a valid landing is committed inside the landing area | `marshall_landing_commit` set to 1 (`marshaller animation monitor`) | wired |
+| MAR 5 landing area clear | by radio (ext) about 1 NM out, once per approach (issue 58) | local `marshall_far` (`marshaller animation monitor`): armed beyond 1852 m, said in flight when back inside | wired |
 | PAX3 30 CPR awaits the landing | `L:CPR` 1 in the air with `MCPR_ONBOARD` off | `CPR`: patient aboard, `MCPR_ONBOARD` not yes (`cpr_mode` awaiting_landing), `SIM ON GROUND` 0, once per CPR start | wired |
 | PAX3 31 CPR stopped | the tablet STOP CPR sets `L:CPR` 5 | both STOP CPR buttons of the medical page | wired |
 | PAX3 32 ambulance on scene | ambulance arrival | `ambu1arrived` set to yes (3 parking branches) through `wav unit arrival`, phases 5 to 7, once in 120 s | wired |

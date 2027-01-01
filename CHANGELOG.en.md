@@ -1,3 +1,15 @@
+## Release 0.997 170.122
+
+- Effect objects touched only when created; three-crew pilot returns from the deceased to the patient; crew face the casualty before kneeling and before packing
+
+## Release 0.997 170.121
+
+- Issue 58: marshal landing clearance by radio about 1 NM out, marshal voice messages radio ext
+
+## Release 0.997 170.120
+
+- 25 December Santa road collision scene: sleigh wreck, injured Santa and standing Santa with base fallbacks
+
 ## Release 0.997 170.118
 
 - Alpha release 170.118: copilot deboarding below 79% RPM, objtest custom has_object check, organ box pad_on guards, secondary mission 99 pathology, transfer paperwork target, serialized multipatient registry queue

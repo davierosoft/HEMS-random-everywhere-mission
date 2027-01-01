@@ -668,6 +668,8 @@
         {"drive_object":{"name":"hoist_crew","to":[{"closest":[{"bearing2":40,"dist":0.2,"object":"poordead"},{"bearing2":140,"dist":0.2,"object":"poordead"}],"to":"hoist_crew"}],"VAR1":3,"speed":5}},
         {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1},
         {"sleep":1},
+        {"#comment":"Face the casualty before kneeling (user report 2027-01-01: crew kneeling with the back to the patient)."},
+        {"point_object":"hoist_crew","to":"poordead"},
         {"set":{"object":"hoist_crew","var":"VAR 1"},"value":5},
         {"sleep":[3,9]},
         {"set":{"object":"hoist_crew","var":"VAR 1"},"value":1}
@@ -725,6 +727,8 @@
     ]},
     {"wait_for":{"local":"HOLDHOISTED"},"eq":1},
     {"sleep":[1,3]},
+    {"#comment":"Face the casualty before kneeling (user report 2027-01-01: crew kneeling with the back to the patient)."},
+    {"point_object":"hoist_crew","to":"{local:HEMS_VISIT_OBJECT}"},
     {"set":{"object":"hoist_crew","var":"VAR 1"},"value":5},
     {"sleep":[2,8]},
     {"set":{"object":"hoist_crew","var":"VAR 1"},"value":6},
@@ -6145,6 +6149,69 @@
                                 {"if": {"local":"crew_on"}, "ne": 1,
                                   "then": [
                                     {"set":{"object":"pax3","var":"VAR 1"},"value":14}
+                                ]},
+                                {"#comment":"Point 9 (2027-01-01): with three crew the pilot does not stay by the casualty who died: back to the patient under treatment, facing them."},
+                                {"if": {"local":"crew_on"}, "eq": 1,
+                                  "then": [
+                                    {"create_location": "crew_at14",
+                                      "zones": [
+                                        {"zone":{"location":{"resolve_location":{"create_array":[{"var":["L:HMC_PAD14_ALAT","number"]},{"var":["L:HMC_PAD14_ALON","number"]}]}}}}
+                                    ]},
+                                    {"create_location": "crew_c14_0",
+                                      "zones": [
+                                        {"zone":{"location":{"bearing2":230,"dist":3,"object":"{local:HEMS_VISIT_OBJECT}"}}}
+                                    ]},
+                                    {"create_location": "crew_c14_1",
+                                      "zones": [
+                                        {"zone":{"location":{"bearing2":310,"dist":3,"object":"{local:HEMS_VISIT_OBJECT}"}}}
+                                    ]},
+                                    {"set":{"local":"crew14_pick"},"value":0},
+                                    {"set":{"local":"crew14_best"},"value":{"location":"crew_c14_0","var":"distance:m","to":"crew_at14"}},
+                                    {"if": {"location":"crew_c14_1","var":"distance:m","to":"crew_at14"}, "lt": {"local":"crew14_best"},
+                                      "then": [
+                                        {"set":{"local":"crew14_pick"},"value":1},
+                                        {"set":{"local":"crew14_best"},"value":{"location":"crew_c14_1","var":"distance:m","to":"crew_at14"}}
+                                    ]},
+                                    {"if": {"local":"crew14_pick"}, "eq": 0,
+                                      "then": [
+                                        {"create_location": "crew_pt14",
+                                          "zones": [
+                                            {"zone":{"location":{"bearing2":230,"dist":3,"object":"{local:HEMS_VISIT_OBJECT}"}}}
+                                        ]}
+                                    ]},
+                                    {"if": {"local":"crew14_pick"}, "eq": 1,
+                                      "then": [
+                                        {"create_location": "crew_pt14",
+                                          "zones": [
+                                            {"zone":{"location":{"bearing2":310,"dist":3,"object":"{local:HEMS_VISIT_OBJECT}"}}}
+                                        ]}
+                                    ]},
+                                    {"call_macro":"crew walk 14","params":{"v1":16,"spd":5}}
+                                ]},
+                                {"if": {"local":"crew_on"}, "ne": 1,
+                                  "then": [
+                                    {"drive_object":{"name":"pax3","to":[{"closest":[{"bearing2":230,"dist":3,"object":"{local:HEMS_VISIT_OBJECT}"},{"bearing2":310,"dist":3,"object":"{local:HEMS_VISIT_OBJECT}"}],"to":"pax3"}],"VAR1":16,"speed":5}}
+                                ]},
+                                {"if": {"local":"crew_on"}, "eq": 1,
+                                  "then": [
+                                    {"create_location": "crew_pt14",
+                                      "zones": [
+                                        {"zone":{"location":"{local:HEMS_VISIT_OBJECT}"}}
+                                    ]},
+                                    {"call_macro":"crew face 14"}
+                                ]},
+                                {"if": {"local":"crew_on"}, "ne": 1,
+                                  "then": [
+                                    {"point_object":"pax3","to":"{local:HEMS_VISIT_OBJECT}"}
+                                ]},
+                                {"if": {"local":"crew_on"}, "eq": 1,
+                                  "then": [
+                                    {"set":{"local":"crew14_v1"},"value":14},
+                                    {"call_macro":"crew pose 14"}
+                                ]},
+                                {"if": {"local":"crew_on"}, "ne": 1,
+                                  "then": [
+                                    {"set":{"object":"pax3","var":"VAR 1"},"value":14}
                                 ]}
                             ]},
                             {"set":{"var":["L:STEP","number"]},"value":3}
@@ -7206,6 +7273,31 @@
                                 {"call_macro":"ground ops checkpoint","params":{"id":"c3_wait","detail":"('local':'CREW_ASSISTANT_BUSY')"}},
                                 {"wait_for":{"local":"CREW_ASSISTANT_BUSY"},"eq":0},
                                 {"call_macro":"ground ops checkpoint","params":{"id":"c3_wait_ok","detail":"('local':'CREW_ASSISTANT_BUSY')"}},
+                                {"#comment":"Point 10 (2027-01-01): the medic and the pilot are on the patient and face them while the patient is packed."},
+                                {"if": {"local":"crew_on"}, "eq": 1,
+                                  "then": [
+                                    {"create_location": "crew_pt13",
+                                      "zones": [
+                                        {"zone":{"location":"{local:HEMS_PATIENT_OBJECT}"}}
+                                    ]},
+                                    {"call_macro":"crew face 13"}
+                                ]},
+                                {"if": {"local":"crew_on"}, "ne": 1,
+                                  "then": [
+                                    {"point_object":"hoist_crew","to":"{local:HEMS_PATIENT_OBJECT}"}
+                                ]},
+                                {"if": {"local":"crew_on"}, "eq": 1,
+                                  "then": [
+                                    {"create_location": "crew_pt14",
+                                      "zones": [
+                                        {"zone":{"location":"{local:HEMS_PATIENT_OBJECT}"}}
+                                    ]},
+                                    {"call_macro":"crew face 14"}
+                                ]},
+                                {"if": {"local":"crew_on"}, "ne": 1,
+                                  "then": [
+                                    {"point_object":"pax3","to":"{local:HEMS_PATIENT_OBJECT}"}
+                                ]},
                                 {"call_macro":"multipatient registry live pack hems patient once"},
                                 {"call_macro":"ground crew runtime trace","params":{"macro":"hems_3crew","actor":"hems","target":"n/a","state":"patient_packed"}},
                                 {"sleep":1},
@@ -10908,6 +11000,22 @@
             {"call_macro":"multipatient registry live pack hems patient once"}
         ]}
     ]}},
+    {"#comment":"Face the casualty before kneeling (user report 2027-01-01)."},
+    {"if": {"has_object":"{local:HEMS_PATIENT_OBJECT}"}, "eq": 1,
+      "then": [
+        {"if": {"local":"crew_on"}, "eq": 1,
+          "then": [
+            {"create_location": "crew_pt13",
+              "zones": [
+                {"zone":{"location":"{local:HEMS_PATIENT_OBJECT}"}}
+            ]},
+            {"call_macro":"crew face 13"}
+        ]},
+        {"if": {"local":"crew_on"}, "ne": 1,
+          "then": [
+            {"point_object":"hoist_crew","to":"{local:HEMS_PATIENT_OBJECT}"}
+        ]}
+    ]},
     {"if": {"local":"crew_on"}, "eq": 1,
       "then": [
         {"set":{"local":"crew13_v1"},"value":5},
@@ -13232,6 +13340,8 @@
     {"set":{"local":"crewarrived"},"value":"yes"},
     {"set":{"var":["L:HOLD","number"]},"value":0},
     {"sleep":[1,3]},
+    {"#comment":"Face the casualty before kneeling (user report 2027-01-01: crew kneeling with the back to the patient)."},
+    {"point_object":"hoist_crew","to":"{local:HEMS_VISIT_OBJECT}"},
     {"set":{"object":"hoist_crew","var":"VAR 1"},"value":5},
     {"sleep":[2,4]},
     {"set":{"object":"hoist_crew","var":"VAR 1"},"value":6},

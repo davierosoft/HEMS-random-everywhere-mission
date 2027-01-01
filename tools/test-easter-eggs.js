@@ -106,3 +106,19 @@ assert.equal(menuButtons.length, 3);
 assert.ok(menuButtons.every((button) => button.includes('"call_macro":"mark aircraft profile custom"')), 'each button marks the profile CUSTOM');
 
 console.log('Easter eggs PASS: enabled / auto (once per session) / disabled on 1 April and 31 October, marks survive reloads, setting in menu, defaults, profiles and reset.');
+
+// 25 December (user order of 2026-12-24): the Santa day follows the local date and the setting; the road collision uses the Santa models with base fallbacks.
+{
+  const day = (month, date, setting) => { const s = session(); start(s, month, date, setting); return s.locals.santa_day; };
+  assert.equal(day(12, 25, 'auto'), 1);
+  assert.equal(day(12, 25, 'enabled'), 1);
+  assert.equal(day(12, 25, 'disabled'), 0);
+  assert.equal(day(12, 24, 'enabled'), 0);
+  const scene = text(macros.CRASH_SITE);
+  for (const [title, fallback] of [['RANDE Santa Sleigh', 'Airbus H145 Car Crash 1'], ['RANDE Santa', 'Airbus H145 Waving Civilian']]) {
+    assert.ok(scene.includes(`"title":"${title}","fallback_title":"${fallback}"`), `${title} needs the fallback ${fallback}`);
+  }
+  assert.ok(text(macros['random injured']).includes('"injured1"},"value":"RANDE Casualty Santa"'), 'the patient of the Santa scene is the injured Santa');
+  assert.ok(text(macros.CAMPING_SITE).includes('"santa"},"value":0'), 'the camping scene never uses the injured Santa');
+  console.log('Santa day PASS');
+}

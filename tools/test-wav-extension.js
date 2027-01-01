@@ -70,9 +70,15 @@ assert.ok(medical.includes(inc('L:PAX3{local:VCP}30')) && medical.includes('"var
 assert.equal(count(text(macros), '{"title":"STOP CPR","commands":[{"set":{"var":["L:CPR","number"]},"value":5},' + inc('L:PAX3{local:VCP}31')), 2, 'both STOP CPR buttons call PAX3 31');
 assert.equal(count(medical, '"value":"awaiting_landing"'), 2, 'the CPR loop keeps its own awaiting_landing (not a call site: it repeats every 5 s)');
 
-// 4. marshal: MAR 5 when the landing is committed inside the landing area
+// 4. marshal: MAR 5 about 1 NM out, once per approach (issue 58); radio ext
 const commit = text(macros['marshaller animation monitor']);
-assert.ok(commit.includes('{"set":{"local":"marshall_landing_commit"},"value":1},' + inc('L:MAR{local:VCP}5')), 'MAR 5 at the landing commit');
+assert.ok(commit.includes('{"set":{"local":"marshall_far"},"value":0},' + inc('L:MAR{local:VCP}5')), 'MAR 5 once per approach');
+assert.ok(commit.includes('{"if":{"local":"marshall_lz_distance"},"gt":1852,'), 'MAR 5 is armed beyond 1 NM');
+assert.ok(!commit.includes('{"set":{"local":"marshall_landing_commit"},"value":1},' + inc('L:MAR{local:VCP}5')), 'MAR 5 no longer waits for the confirmed landing');
+for (const lang of ['EN', 'DE', 'FR']) {
+  const pack = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'voicepacks', `${lang}.xml`), 'utf8');
+  for (let n = 1; n <= 5; n += 1) assert.ok(pack.includes(`<message key="MAR.${n}" actor="9" radio="ext"`), `${lang} MAR.${n} is radio ext`);
+}
 assert.equal(count(commit, 'L:MAR{local:VCP}'), 2, 'the marshal corrections MAR 1-4 are not wired: the animation states are not documented (see docs/architecture/VOICE_APP_MODE.md)');
 
 // 5. engine start held by the marshal guard or the pisteur guidance: CPL 64 in both engine threads

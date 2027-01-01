@@ -27,6 +27,7 @@
                     {"set":{"local":"marshall_landing_commit"},"value":0},
                     {"set":{"local":"marshall_final_facing_done"},"value":0},
                     {"set":{"local":"marshall_wind_rotation_lock"},"value":0},
+                    {"set":{"local":"marshall_far"},"value":0},
                     {"set":{"local":"marshall_guidance_initialized"},"value":1},
                     {"if": {"local":"halloween"}, "eq": 1,
                       "then": [
@@ -54,6 +55,21 @@
                             {"set":{"local":"marshall_ground_ops_active"},"value":1}
                         ]},
                         {"set":{"local":"marshall_lz_distance"},"value":{"location":"marshall_guidance_location","var":"distance:m","to":"$USER"}},
+                        {"#comment":"Issue 58 (agreed with d41k4n on Discord, 2026-12-29): MAR 5 (cleared to land) is said by radio about 1 NM out, once per approach: armed beyond 1852 m, said when the helicopter comes back inside, in flight. A departure never says it."},
+                        {"if": {"local":"marshall_lz_distance"}, "gt": 1852,
+                          "then": [
+                            {"set":{"local":"marshall_far"},"value":1}
+                        ]},
+                        {"if": {
+                          "and": [
+                            {"require":{"local":"marshall_far"},"eq":1},
+                            {"require":{"local":"marshall_lz_distance"},"lte":1852},
+                            {"require":{"var":["SIM ON GROUND","bool"]},"eq":0}
+                          ]}, "eq": 1,
+                          "then": [
+                            {"set":{"local":"marshall_far"},"value":0},
+                            {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                        ]},
                         {"if": {
                           "and": [
                             {"require":{"var":["SIM ON GROUND","bool"]},"eq":1},
@@ -150,7 +166,6 @@
                                 {"if": {"local":"marshall_departure_armed"}, "ne": 1,
                                   "then": [
                                     {"set":{"local":"marshall_landing_commit"},"value":1},
-                                    {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}},
                                     {"set":{"local":"marshall_wind_rotation_lock"},"value":1},
                                     {"set":{"local":"marshall_approach_armed"},"value":0},
                                     {"set":{"local":"marshall_departure_armed"},"value":1},

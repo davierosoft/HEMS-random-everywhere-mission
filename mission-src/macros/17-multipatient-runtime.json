@@ -2063,6 +2063,37 @@
             {"set":{"local":"HEMS_PATIENT_NUMBER"},"value":{"param":"patient"}},
             {"set":{"local":"HEMS_PATIENT_OBJECT"},"value":{"param":"visit","path":"object"}},
             {"set":{"local":"HEMS_DECISION_STATE"},"value":"hems_selected"},
+            {"#comment":"Face the casualty before kneeling (user report 2027-01-01: crew kneeling with the back to the patient)."},
+            {"if": {"param":"actor"}, "eq": "hoist_crew",
+              "then": [
+                {"if": {"local":"crew_on"}, "eq": 1,
+                  "then": [
+                    {"create_location": "crew_pt13",
+                      "zones": [
+                        {"zone":{"location":"{local:HEMS_VISIT_OBJECT}"}}
+                    ]},
+                    {"call_macro":"crew face 13"}
+                ]},
+                {"if": {"local":"crew_on"}, "ne": 1,
+                  "then": [
+                    {"point_object":"hoist_crew","to":"{local:HEMS_VISIT_OBJECT}"}
+                ]}
+            ]},
+            {"if": {"param":"actor"}, "eq": "pax3",
+              "then": [
+                {"if": {"local":"crew_on"}, "eq": 1,
+                  "then": [
+                    {"create_location": "crew_pt14",
+                      "zones": [
+                        {"zone":{"location":"{local:HEMS_VISIT_OBJECT}"}}
+                    ]},
+                    {"call_macro":"crew face 14"}
+                ]},
+                {"if": {"local":"crew_on"}, "ne": 1,
+                  "then": [
+                    {"point_object":"pax3","to":"{local:HEMS_VISIT_OBJECT}"}
+                ]}
+            ]},
             {"call_macro":"multipatient registry crew set assessment","params":{"actor":{"param":"actor"}}},
             {"call_macro":"multipatient registry scene defibrillator place","params":{"patient":{"param":"patient"}}},
             {"call_macro":"voice hoist visit","params":{"stage":"ARR","patient":{"param":"patient"}}},
@@ -9597,6 +9628,22 @@
                   ]}, "eq": 1,
                   "then": [
                     {"set":{"local":"CREW_ASSISTANT_CROUCHED"},"value":1},
+                    {"#comment":"Face the casualty before kneeling (user report 2027-01-01: crew kneeling with the back to the patient)."},
+                    {"if": {"local":"CREW"}, "ne": 3,
+                      "then": [
+                        {"if": {"local":"crew_on"}, "eq": 1,
+                          "then": [
+                            {"create_location": "crew_pt14",
+                              "zones": [
+                                {"zone":{"location":"{local:CREW_ASSISTANT_OBJECT}"}}
+                            ]},
+                            {"call_macro":"crew face 14"}
+                        ]},
+                        {"if": {"local":"crew_on"}, "ne": 1,
+                          "then": [
+                            {"point_object":"pax3","to":"{local:CREW_ASSISTANT_OBJECT}"}
+                        ]}
+                    ]},
                     {"call_macro":"multipatient registry crew set assessment","params":{"actor":"pax3"}}
                   ],"else": [
                     {"call_macro":"multipatient registry crew set standing","params":{"actor":{"local":"CREW_ASSISTANT_ACTOR"},"walk":{"local":"CREW_ASSISTANT_WALK"}}}

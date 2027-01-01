@@ -1225,6 +1225,30 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.118.
 - **Test:** Run a multi-patient call with simultaneous assessments and transport updates and confirm every patient status updates cleanly.
 
+### Landing clearance from the marshaller arrives before you land
+
+- The marshaller now clears you to land by radio about 1 NM out, once per approach, instead of after touchdown.
+- **Build history:** 0.997 170.121.
+- **Test:** Approach a marshalled helipad from more than 2 NM and listen: one call at about 1 NM, none after touchdown or at departure.
+
+### Smoke and fire of a scene no longer stop the mission
+
+- The mission now moves or removes smoke and fire effects only when they really exist, so a missing effect no longer raises an error.
+- **Build history:** 0.997 170.122.
+- **Test:** Run road and fire calls, with the Mission Companion on and off, and watch for error messages about missing objects.
+
+### The pilot no longer stays beside a deceased patient
+
+- With three crew members, the pilot returns to the living patient after visiting a deceased one.
+- **Build history:** 0.997 170.122.
+- **Test:** Run a call with a deceased and an injured patient with three crew and follow the pilot.
+
+### The crew face the casualty before kneeling
+
+- Crew members turn towards the casualty before they kneel and before they prepare the patient for transport.
+- **Build history:** 0.997 170.122.
+- **Test:** Watch the crew at the scene and during packaging.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message
@@ -2306,8 +2330,15 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.113-170.114.
 - **Test:** Turn the Companion crew option on, run a road call and deboard: the crew must get out, reach the patient and come back. Then repeat with the option off.
 
+### Santa Claus road collision on 25 December
+
+- On 25 December a road collision can show a wrecked sleigh, an injured Santa Claus and a standing Santa Claus. Without the required objects, ordinary objects are used instead.
+- **Build history:** 0.997 170.120.
+- **Test:** Run a road call on 25 December.
+
 ## Build coverage ledger
 
+- **0.997 170.120-170.122:** The 25 December Santa Claus scene, the marshaller clearance before landing and fixes to scene effects and crew movements (see the sections above).
 Every build in the requested coverage has been reviewed. The ledger avoids repeating player-facing descriptions already listed above.
 
 - **0.997 1-9:** Initial rescue, crew, vehicle, dispatch, map and heli-rescuer improvements.

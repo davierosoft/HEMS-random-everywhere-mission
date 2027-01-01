@@ -115,6 +115,10 @@ class Scene extends Base {
         this.commands(c.create_thread.commands, p);
       } else if (c.wait_for) {
         assert.ok(this.compare(this.query(c.wait_for, p), c, p), 'Synchronous worker wait did not complete');
+      } else if (c.point_object) {
+        const actor = this.text(c.point_object, p); const target = this.text(c.to, p);
+        assert.ok(this.objects.has(actor) && this.objects.has(target), 'Facing needs the crew member and the casualty');
+        this.events.push(['face', actor, target]);
       } else if (c.set?.object) {
         assert.ok(this.objects.has(this.text(c.set.object, p)));
         this.events.push(['animation', this.text(c.set.object, p), this.query(c.value, p)]);
