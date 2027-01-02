@@ -1,5 +1,5 @@
 {
-"title": "HEMS RANDOM AND EVERYWHERE MISSIONS 0.997 170.122",
+"title": "HEMS RANDOM AND EVERYWHERE MISSIONS 0.997 170.123",
 
 "id": "HEMSRandE",
 
@@ -17,7 +17,7 @@
 
 "macros": {"version check": [
     {"set":{"local":"MISSION_VERSION"},"value":"0.997"},
-    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.122"},
+    {"set":{"local":"RELEASE_IDENTITY"},"value":"0.997 170.123"},
     {"#comment":"User request of 2026-10-19: the build number follows the release (DEV_VERSION is the second word of RELEASE_IDENTITY, written by release-workflow, so there is a single place to change) and the type is ALPHA until the mission is stable. BUILD_MAJOR / BUILD_MINOR / BUILD_N (major * 1000 + minor: 169.9 comes before 169.64) are what the update notice compares."},
     {"set":{"local":"DEV_VERSION"},"value":{"string:split":{"local":"RELEASE_IDENTITY"},"delimiter":" ","index":1}},
     {"set":{"local":"DEV_TYPE"},"value":"(ALPHA)"},
@@ -17585,6 +17585,7 @@
         {"set":{"local":"var_compatible1"},"value":"no"},
         {"set":{"local":"SEX1"},"value":"male"}
     ]},
+    {"set":{"local":"rstr_pack1"},"value":0},
     {"if": {"var":["L:RELOADSAVED","number"]}, "ne": 1,
       "then": [
         {"call_macro":"custom injured asset","params":{"slot":1}}
@@ -17680,6 +17681,7 @@
     {"sleep":0.5},
     {"set":{"local":"injured2_fallback"},"value":"Airbus H145 Injured Human"},
     {"call_macro":"rande casualty installed","params":{"slot":2}},
+    {"set":{"local":"rstr_pack2"},"value":0},
     {"if": {"var":["L:RELOADSAVED","number"]}, "ne": 1,
       "then": [
         {"call_macro":"custom injured asset","params":{"slot":2}}
@@ -17832,6 +17834,7 @@
     {"sleep":0.5},
     {"set":{"local":"injured3_fallback"},"value":"Airbus H145 Injured Human"},
     {"call_macro":"rande casualty installed","params":{"slot":3}},
+    {"set":{"local":"rstr_pack3"},"value":0},
     {"if": {"var":["L:RELOADSAVED","number"]}, "ne": 1,
       "then": [
         {"call_macro":"custom injured asset","params":{"slot":3}}
@@ -20447,6 +20450,7 @@
                 {"call_macro":"create trace begin","params":{"obj_name":"policeman","obj_title":"Airbus H145 Policeman"}},
                 {"call_macro":"v3 title suffix"},
                 {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+                {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
                 {"create_object":{"name":"policeman","title":{"param":"ct_title"},"location":{"bearing2":270,"dist":2.5,"heading":270,"object":"police7"},"fallback_title":"Airbus H145 Policeman"}},
                 {"call_macro":"object create log","params":{"name":"policeman"}},
                 {"call_macro":"create trace end","params":{"obj_name":"policeman"}},
@@ -20455,6 +20459,7 @@
                 {"call_macro":"create trace begin","params":{"obj_name":"policeman2","obj_title":"Airbus H145 Policeman"}},
                 {"call_macro":"v3 title suffix"},
                 {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+                {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
                 {"create_object":{"name":"policeman2","title":{"param":"ct_title"},"location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police7"},"fallback_title":"Airbus H145 Policeman"}},
                 {"call_macro":"object create log","params":{"name":"policeman2"}},
                 {"call_macro":"create trace end","params":{"obj_name":"policeman2"}},
@@ -26159,7 +26164,7 @@
         {"sleep":25},
         {"if": {"has_object":"injured_human2"}, "eq": 1,
           "then": [
-            {"set":{"object":"injured_human2","var":"VAR 1"},"value":1}
+            {"call_macro":"from_any_injured2_to_ready_for_transport"}
         ]},
         {"sleep":5},
         {"if": {"has_object":"injured_human2"}, "eq": 1,
@@ -26225,7 +26230,7 @@
                 {"sleep":14},
                 {"if": {"has_object":"injured_human2"}, "eq": 1,
                   "then": [
-                    {"set":{"object":"injured_human2","var":"VAR 1"},"value":1}
+                    {"call_macro":"from_any_injured2_to_ready_for_transport"}
                 ]}
             ]}},
             {"sleep":5},
@@ -26287,7 +26292,7 @@
                 {"sleep":14},
                 {"if": {"has_object":"injured_human3"}, "eq": 1,
                   "then": [
-                    {"set":{"object":"injured_human3","var":"VAR 1"},"value":1}
+                    {"call_macro":"from_any_injured3_to_ready_for_transport"}
                 ]}
             ]}},
             {"sleep":5},
@@ -26879,7 +26884,7 @@
                 {"sleep":15},
                 {"if": {"has_object":"injured_human2"}, "eq": 1,
                   "then": [
-                    {"set":{"object":"injured_human2","var":"VAR 1"},"value":1}
+                    {"call_macro":"from_any_injured2_to_ready_for_transport"}
                 ]}
             ]}},
             {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"ambustretcher far","state":"wait_local.crewpatientloaded_eq_yes"}},
@@ -29351,7 +29356,8 @@
               ]},
               "then": [
                 {"set":{"object":"car_crash","var":"VAR 1"},"value":{"floor":{"rand":[0,4]}}},
-                {"set":{"object":"car_crash","var":"VAR 2"},"value":0},
+                {"set":{"param":"lie_side"},"value":{"floor":{"rand":[0,2]}}},
+                {"set":{"object":"car_crash","var":"VAR 2"},"value":{"if":{"param":"lie_side"},"eq":1,"then":66,"else":33}},
                 {"set":{"object":"car_crash","var":"VAR 3"},"value":{"floor":{"rand":[1,3]}}}
               ],
               "eq": 1
@@ -31564,6 +31570,7 @@
         {"call_macro":"create trace begin","params":{"obj_name":"policeman","obj_title":"Airbus H145 Policeman"}},
         {"call_macro":"v3 title suffix"},
         {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+        {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
         {"create_object":{"name":"policeman","title":{"param":"ct_title"},"location":{"bearing":56,"dist":34,"heading":{"rand":[305,330]},"object":"accident_location"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"object create log","params":{"name":"policeman"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman"}},
@@ -31855,6 +31862,7 @@
         {"call_macro":"create trace begin","params":{"obj_name":"policeman","obj_title":"Airbus H145 Policeman"}},
         {"call_macro":"v3 title suffix"},
         {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+        {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
         {"create_object":{"name":"policeman","title":{"param":"ct_title"},"location":{"bearing":56,"dist":34,"heading":{"rand":[305,330]},"object":"accident_location"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"object create log","params":{"name":"policeman"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman"}},
@@ -34590,6 +34598,7 @@
     ]},
     {"sleep":5},
     {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":{"local":"injured1"}}},
+    {"set":{"local":"rstr_pack1"},"value":0},
     {"create_object":{"name":"injured_human","title":{"local":"injured1"},"fallback_title":"Airbus H145 Injured Human","location":{"bearing":0,"dist":0,"heading":{"rand":[0,359]},"object":"accident_location"}}},
     {"call_macro":"object create log","params":{"name":"injured_human"}},
     {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
@@ -48877,6 +48886,43 @@
     ]}
   ],
   "from_any_injured_to_ready_for_transport": [
+    {"if": {"local":"rstr_pack1"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"var_compatible1"},"eq":"no"},
+        {"require":{"local":"rande_ok_stretcher_paramedics"},"eq":"OK"},
+        {"require":{"var":["L:MISSION_HOIST","number"]},"eq":0},
+        {"require":{"has_object":"injured_human"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"User order of 2027-01-01: at the hoist (L:MISSION_HOIST) the default stretcher stays. Otherwise, before packing, the casualty becomes the RANDE stretcher with the same person (VAR 3), not the HPG manikin. The stretcher keeps the object name, so every walk and check still finds it. With L:HMC_PACK_CAP=1 the Companion shows empty stretcher plus patient and this one stays hidden (VAR 1 -1). VAR 2: 2 patient, 3 packed."},
+        {"create_location": "INJURED",
+          "zones": [
+            {"zone":{"location":{"bearing":0,"dist":0,"object":"injured_human"}}}
+        ]},
+        {"sleep":1},
+        {"destroy_object":"injured_human"},
+        {"call_macro":"rande patient var","params":{"slot":1,"object":""}},
+        {"set":{"local":"rstr_pack1"},"value":1},
+        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+        {"#comment":"The packed patient needs the full stretcher, never the Empty title of the Companion pad rule: the Companion recognizes it by a title without Empty."},
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+        {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":"Airbus H145 Medic Stretcher"}},
+        {"create_object":{"name":"injured_human","title":{"local":"crew_stretcher_title"},"fallback_title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"heading":0,"object":"INJURED"}}},
+        {"call_macro":"object create log","params":{"name":"injured_human"}},
+        {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
+        {"set":{"object":"injured_human","var":"VAR 1"},"value":{"if":{"var":["L:HMC_PACK_CAP","number"]},"eq":1,"then":-1,"else":0}},
+        {"set":{"object":"injured_human","var":"COUPLED"},"value":0},
+        {"set":{"object":"injured_human","var":"VAR 3"},"value":{"local":"rpv_last"}},
+        {"set":{"var":["L:HMC_PACK_VAR1","number"]},"value":{"local":"rpv_last"}},
+        {"set":{"object":"injured_human","var":"VAR 2"},"value":2},
+        {"sleep":2},
+        {"set":{"object":"injured_human","var":"VAR 2"},"value":3},
+        {"return":0}
+    ]},
     {"if": {"local":"var_compatible1"}, "eq": "no",
       "then": [
         {"create_location": "INJURED",
@@ -61840,6 +61886,7 @@
         {"call_macro":"create trace begin","params":{"obj_name":"policeman","obj_title":"Airbus H145 Policeman"}},
         {"call_macro":"v3 title suffix"},
         {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+        {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
         {"create_object":{"name":"policeman","title":{"param":"ct_title"},"location":{"bearing2":270,"dist":2.5,"heading":270,"object":"police"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"object create log","params":{"name":"policeman"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman"}},
@@ -61855,13 +61902,15 @@
         {"call_macro":"create trace begin","params":{"obj_name":"policeman2","obj_title":"Airbus H145 Policeman"}},
         {"call_macro":"v3 title suffix"},
         {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+        {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
         {"create_object":{"name":"policeman2","title":{"param":"ct_title"},"location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"object create log","params":{"name":"policeman2"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman2"}},
         {"set":{"object":"policeman2","var":"VAR 1"},"value":0}
     ]},
     {"set":{"object":"police","var":"VAR 2"},"value":0},
-    {"call_macro":"policeman2_keep_clear_of_vehicles"}
+    {"call_macro":"policeman2_keep_clear_of_vehicles"},
+    {"call_macro":"road scene props"}
   ],
   "Ambulance1": [
     {"if": {"has_object":"ambustretcher7"}, "eq": 1,
@@ -62014,6 +62063,7 @@
                 ]},
                 {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Ambulance1","state":"wait_param.hasambuchoice_eq_true"}},
                 {"wait_for":{"param":"hasambuchoice"},"eq":true},
+                {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
                 {"call_macro":"create trace begin","params":{"obj_name":"ambulance1","obj_title":{"local":"ambulance_title"}}},
                 {"create_object":{"name":"ambulance1","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
                 {"call_macro":"object create log","params":{"name":"ambulance1"}},
@@ -62439,6 +62489,7 @@
                 {"set":{"local":"Dispatcher_text"},"value":""},
                 {"call_macro":"UpdateRescueTrack"}
             ]},
+            {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
             {"call_macro":"create trace begin","params":{"obj_name":"ambulance2","obj_title":{"local":"ambulance_title"}}},
             {"create_object":{"name":"ambulance2","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
             {"call_macro":"object create log","params":{"name":"ambulance2"}},
@@ -62555,6 +62606,7 @@
         ]}
     ]},
     {"wait_for":{"param":"hasambuchoice"},"eq":true},
+    {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
     {"call_macro":"create trace begin","params":{"obj_name":"ambulance5","obj_title":{"local":"ambulance_title"}}},
     {"create_object":{"name":"ambulance5","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
     {"call_macro":"object create log","params":{"name":"ambulance5"}},
@@ -62605,6 +62657,7 @@
         ]}
     ]},
     {"wait_for":{"param":"hasambuchoice"},"eq":true},
+    {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
     {"call_macro":"create trace begin","params":{"obj_name":"ambulance6","obj_title":{"local":"ambulance_title"}}},
     {"create_object":{"name":"ambulance6","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
     {"call_macro":"object create log","params":{"name":"ambulance6"}},
@@ -62720,6 +62773,7 @@
     ]},
     {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Ambulance7","state":"wait_param.hasambuchoice_eq_true"}},
     {"wait_for":{"param":"hasambuchoice"},"eq":true},
+    {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
     {"call_macro":"create trace begin","params":{"obj_name":"ambulance1","obj_title":{"local":"ambulance_title"}}},
     {"create_object":{"name":"ambulance1","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
     {"call_macro":"object create log","params":{"name":"ambulance1"}},
@@ -62838,6 +62892,7 @@
         ]},
         {"call_macro":"ground crew runtime trace","params":{"macro":"ambulance_ops","actor":"n/a","target":"Ambulancet","state":"wait_param.hasambuchoice_eq_true"}},
         {"wait_for":{"param":"hasambuchoice"},"eq":true},
+        {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
         {"call_macro":"create trace begin","params":{"obj_name":"ambulance1","obj_title":{"local":"ambulance_title"}}},
         {"create_object":{"name":"ambulance1","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
         {"call_macro":"object create log","params":{"name":"ambulance1"}},
@@ -62932,6 +62987,7 @@
             ]}
         ]},
         {"wait_for":{"param":"haspolicechoice"},"eq":true},
+        {"call_macro":"italian vehicle pick","params":{"kind":"police"}},
         {"call_macro":"create trace begin","params":{"obj_name":"police","obj_title":{"local":"police_title"}}},
         {"create_object":{"name":"police","title":{"local":"police_title"},"fallback_title":{"local":"police_fallback_title"}}},
         {"call_macro":"object create log","params":{"name":"police"}},
@@ -63031,6 +63087,7 @@
                     ]}
                 ]},
                 {"wait_for":{"param":"haspolicechoice"},"eq":true},
+                {"call_macro":"italian vehicle pick","params":{"kind":"police"}},
                 {"call_macro":"create trace begin","params":{"obj_name":"police","obj_title":{"local":"police_title"}}},
                 {"create_object":{"name":"police","title":{"local":"police_title"},"fallback_title":{"local":"police_fallback_title"}}},
                 {"call_macro":"object create log","params":{"name":"police"}},
@@ -63287,6 +63344,7 @@
         ]}
     ]},
     {"wait_for":{"param":"haspolicechoice"},"eq":true},
+    {"call_macro":"italian vehicle pick","params":{"kind":"police"}},
     {"call_macro":"create trace begin","params":{"obj_name":"police7","obj_title":{"local":"police_title"}}},
     {"create_object":{"name":"police7","title":{"local":"police_title"},"fallback_title":{"local":"police_fallback_title"}}},
     {"call_macro":"object create log","params":{"name":"police7"}},
@@ -63574,6 +63632,7 @@
         {"call_macro":"create trace begin","params":{"obj_name":"policeman2","obj_title":"Airbus H145 Policeman"}},
         {"call_macro":"v3 title suffix"},
         {"set":{"param":"ct_title"},"value":{"text":"{0}{1}","params":[{"struct":{"static":"PoliceTitle"},"index":{"local":"NATION"}},{"local":"v3_sfx"}]}},
+        {"call_macro":"carabinieri officer title","params":{"title":{"param":"ct_title"}},"result":"ct_title"},
         {"create_object":{"name":"policeman2","title":{"param":"ct_title"},"location":{"bearing2":90,"dist":2.5,"heading":90,"object":"police"},"fallback_title":"Airbus H145 Policeman"}},
         {"call_macro":"object create log","params":{"name":"policeman2"}},
         {"call_macro":"create trace end","params":{"obj_name":"policeman2"}},
@@ -64047,6 +64106,7 @@
                     ]}
                 ]},
                 {"wait_for":{"param":"hasfirechoice"},"eq":true},
+                {"call_macro":"italian vehicle pick","params":{"kind":"fire"}},
                 {"call_macro":"create trace begin","params":{"obj_name":"firetruck1","obj_title":{"local":"fireengine_title"}}},
                 {"create_object":{"name":"firetruck1","title":{"local":"fireengine_title"},"fallback_title":{"local":"fireengine_fallback_title"}}},
                 {"call_macro":"object create log","params":{"name":"firetruck1"}},
@@ -64356,6 +64416,7 @@
         ]}
     ]},
     {"wait_for":{"param":"hasfirechoice"},"eq":true},
+    {"call_macro":"italian vehicle pick","params":{"kind":"fire"}},
     {"call_macro":"create trace begin","params":{"obj_name":"firetruck2","obj_title":{"local":"fireengine_title"}}},
     {"create_object":{"name":"firetruck2","title":{"local":"fireengine_title"},"fallback_title":{"local":"fireengine_fallback_title"}}},
     {"call_macro":"object create log","params":{"name":"firetruck2"}},
@@ -64577,8 +64638,11 @@
     {"sleep":0.2},
     {"if": {"local":"NATION"}, "eq": 6,
       "then": [
-        {"call_macro":"create trace begin","params":{"obj_name":"firetruck1","obj_title":"IT Fire Truck 1"}},
-        {"create_object":{"name":"firetruck1","title":"IT Fire Truck 1","fallback_title":"Airbus H145 Firetruck Offroad"}},
+        {"set":{"local":"fireengine_title"},"value":"IT Fire Truck 1"},
+        {"set":{"local":"fireengine_fallback_title"},"value":"Airbus H145 Firetruck Offroad"},
+        {"call_macro":"italian vehicle pick","params":{"kind":"fire"}},
+        {"call_macro":"create trace begin","params":{"obj_name":"firetruck1","obj_title":{"local":"fireengine_title"}}},
+        {"create_object":{"name":"firetruck1","title":{"local":"fireengine_title"},"fallback_title":{"local":"fireengine_fallback_title"}}},
         {"call_macro":"object create log","params":{"name":"firetruck1"}},
         {"call_macro":"create trace end","params":{"obj_name":"firetruck1"}},
         {"set":{"object":"firetruck1","var":"VAR 1"},"value":1}
@@ -74643,6 +74707,10 @@
     {"wait_for":{"local":"MISSION_PHASE"},"eq":2}
   ],
   "objective2": [
+    {"set":{"local":"it_police_roll"},"value":null},
+    {"set":{"local":"it_ambu_roll"},"value":null},
+    {"set":{"local":"it_fire_roll"},"value":null},
+    {"set":{"local":"police_force"},"value":null},
     {"call_macro":"multipatient registry tablet reset"},
     {"set":{"local":"ambulance_handover_visible"},"value":"no"},
     {"set":{"local":"medical_actions_visible"},"value":"no"},
@@ -77218,6 +77286,7 @@
     {"if": {"has_object":"injured_human2"}, "eq": 1,
       "then": [
         {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":"Airbus H145 Injured Human"}},
+        {"set":{"local":"rstr_pack1"},"value":0},
         {"create_object":{"name":"injured_human","title":"Airbus H145 Injured Human","location":{"bearing":0,"dist":0,"heading":{"rand":[0,359]},"object":"injured_human2"}}},
         {"call_macro":"object create log","params":{"name":"injured_human"}},
         {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
@@ -77234,6 +77303,7 @@
         {"if": {"has_object":"injured_human3"}, "eq": 1,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":"Airbus H145 Injured Human"}},
+            {"set":{"local":"rstr_pack1"},"value":0},
             {"create_object":{"name":"injured_human","title":"Airbus H145 Injured Human","location":{"bearing":0,"dist":0,"heading":{"rand":[0,359]},"object":"injured_human3"}}},
             {"call_macro":"object create log","params":{"name":"injured_human"}},
             {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
@@ -82603,6 +82673,7 @@
                     {"set":{"local":"marshall_final_facing_done"},"value":0},
                     {"set":{"local":"marshall_wind_rotation_lock"},"value":0},
                     {"set":{"local":"marshall_far"},"value":0},
+                    {"set":{"local":"marshall_clear"},"value":0},
                     {"set":{"local":"marshall_guidance_initialized"},"value":1},
                     {"if": {"local":"halloween"}, "eq": 1,
                       "then": [
@@ -82630,10 +82701,23 @@
                             {"set":{"local":"marshall_ground_ops_active"},"value":1}
                         ]},
                         {"set":{"local":"marshall_lz_distance"},"value":{"location":"marshall_guidance_location","var":"distance:m","to":"$USER"}},
-                        {"#comment":"Issue 58 (agreed with d41k4n on Discord, 2026-12-29): MAR 5 (cleared to land) is said by radio about 1 NM out, once per approach: armed beyond 1852 m, said when the helicopter comes back inside, in flight. A departure never says it."},
+                        {"#comment":"Issue 58 and user order of 2027-01-02. MAR 5 (cleared to land) by radio about 1 NM out, armed beyond 1852 m; a departure never says it. With fire or smoke within 150 m of the marshalled spot there is no clearance: MAR 6 (not safe) instead; only if the helicopter is about to land (60 m, 40 ft) MAR 7 (at your own risk). While not landed a change is told: safe again gives MAR 5, fire or smoke again gives MAR 6. marshall_clear 0 nothing said, 1 cleared, 2 not safe, 3 own risk."},
+                        {"set":{"local":"marshall_unsafe"},"value":0},
+                        {"if": {"has_location":"accident_location"}, "eq": 1,
+                          "then": [
+                            {"if": {
+                              "and": [
+                                {"require":{"or":[{"require":{"var":["L:HMC_VFXA_EXISTS","number"]},"eq":1},{"require":{"var":["L:HMC_VFX2_EXISTS","number"]},"eq":1},{"require":{"var":["L:HMC_VAPO_EXISTS","number"]},"eq":1}]},"eq":1},
+                                {"require":{"location":"accident_location","var":"distance:m","to":"marshall_guidance_location"},"lte":150}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_unsafe"},"value":1}
+                            ]}
+                        ]},
                         {"if": {"local":"marshall_lz_distance"}, "gt": 1852,
                           "then": [
-                            {"set":{"local":"marshall_far"},"value":1}
+                            {"set":{"local":"marshall_far"},"value":1},
+                            {"set":{"local":"marshall_clear"},"value":0}
                         ]},
                         {"if": {
                           "and": [
@@ -82643,7 +82727,66 @@
                           ]}, "eq": 1,
                           "then": [
                             {"set":{"local":"marshall_far"},"value":0},
-                            {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                            {"if": {"local":"marshall_unsafe"}, "eq": 0,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":1},
+                                {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                            ]},
+                            {"if": {"local":"marshall_unsafe"}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":2},
+                                {"set":{"var":["L:MAR{local:VCP}6","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}6","number"]},1]}}
+                            ]}
+                        ]},
+                        {"if": {
+                          "and": [
+                            {"require":{"var":["SIM ON GROUND","bool"]},"eq":0},
+                            {"require":{"local":"marshall_departure_armed"},"ne":1},
+                            {"require":{"local":"marshall_lz_distance"},"lte":1852}
+                          ]}, "eq": 1,
+                          "then": [
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_unsafe"},"eq":1},
+                                {"require":{"local":"marshall_clear"},"eq":1}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":2},
+                                {"set":{"var":["L:MAR{local:VCP}6","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}6","number"]},1]}}
+                            ]},
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_unsafe"},"eq":0},
+                                {"require":{"local":"marshall_clear"},"gte":2}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":1},
+                                {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                            ]},
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_clear"},"eq":3},
+                                {"require":{"local":"marshall_lz_distance"},"gt":150}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":2}
+                            ]},
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_unsafe"},"eq":1},
+                                {"require":{"local":"marshall_clear"},"ne":3},
+                                {"require":{"local":"marshall_lz_distance"},"lte":60},
+                                {"require":{"var":["RADIO HEIGHT","feet"]},"lte":40}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":3},
+                                {"set":{"var":["L:MAR{local:VCP}7","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}7","number"]},1]}}
+                            ]}
+                        ]},
+                        {"if": {"var":["SIM ON GROUND","bool"]}, "eq": 1,
+                          "then": [
+                            {"set":{"local":"marshall_far"},"value":0},
+                            {"set":{"local":"marshall_clear"},"value":0}
                         ]},
                         {"if": {
                           "and": [
@@ -82710,6 +82853,9 @@
                                 {"if": {"local":"marshall_approach_armed"}, "ne": 1,
                                   "then": [
                                     {"set":{"local":"marshall_approach_armed"},"value":1},
+                                    {"#comment":"User order of 2027-01-02: MAR 1 left, 2 right, 3 forward, 4 hold, said once per change and not more often than every 4 s. The marshaller faces the spot and the pilot faces them: relative bearing above 180 means the helicopter is right of the line, so move left (state 5)."},
+                                    {"set":{"local":"marshall_said"},"value":0},
+                                    {"set":{"local":"marshall_said_at"},"value":0},
                                     {"set":{"local":"marshall_departure_armed"},"value":0},
                                     {"set":{"local":"marshall_landing_commit"},"value":0},
                                     {"set":{"local":"marshall_final_facing_done"},"value":0},
@@ -82804,6 +82950,16 @@
                                               "then": [
                                                 {"set":{"object":"marshall","var":"VAR 1"},"value":7},
                                                 {"set":{"local":"marshall_guidance_state"},"value":7}
+                                            ]},
+                                            {"if": {
+                                              "and": [
+                                                {"require":{"local":"marshall_said"},"ne":4},
+                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                              ]}, "eq": 1,
+                                              "then": [
+                                                {"set":{"local":"marshall_said"},"value":4},
+                                                {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                             ]}
                                           ],"else": [
                                             {"if": {
@@ -82816,6 +82972,17 @@
                                                   "then": [
                                                     {"set":{"object":"marshall","var":"VAR 1"},"value":1},
                                                     {"set":{"local":"marshall_guidance_state"},"value":1}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"marshall_said"},"ne":3},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                    {"require":{"local":"marshall_clear"},"ne":2}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"marshall_said"},"value":3},
+                                                    {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                                 ]}
                                               ],"else": [
                                                 {"if": {"local":"marshall_relative_bearing"}, "gt": 180,
@@ -82824,12 +82991,34 @@
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":5},
                                                         {"set":{"local":"marshall_guidance_state"},"value":5}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":1},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                        {"require":{"local":"marshall_clear"},"ne":2}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":1},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                     ]}
                                                   ],"else": [
                                                     {"if": {"local":"marshall_guidance_state"}, "ne": 6,
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":6},
                                                         {"set":{"local":"marshall_guidance_state"},"value":6}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":2},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                        {"require":{"local":"marshall_clear"},"ne":2}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":2},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                     ]}
                                                 ]}
                                             ]}
@@ -82855,6 +83044,16 @@
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":7},
                                                         {"set":{"local":"marshall_guidance_state"},"value":7}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":4},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":4},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                     ]}
                                                   ],"else": [
                                                     {"if": {
@@ -82867,6 +83066,17 @@
                                                           "then": [
                                                             {"set":{"object":"marshall","var":"VAR 1"},"value":1},
                                                             {"set":{"local":"marshall_guidance_state"},"value":1}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"marshall_said"},"ne":3},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                            {"require":{"local":"marshall_clear"},"ne":2}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"marshall_said"},"value":3},
+                                                            {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                                         ]}
                                                       ],"else": [
                                                         {"if": {"local":"marshall_relative_bearing"}, "gt": 180,
@@ -82875,12 +83085,34 @@
                                                               "then": [
                                                                 {"set":{"object":"marshall","var":"VAR 1"},"value":5},
                                                                 {"set":{"local":"marshall_guidance_state"},"value":5}
+                                                            ]},
+                                                            {"if": {
+                                                              "and": [
+                                                                {"require":{"local":"marshall_said"},"ne":1},
+                                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                                {"require":{"local":"marshall_clear"},"ne":2}
+                                                              ]}, "eq": 1,
+                                                              "then": [
+                                                                {"set":{"local":"marshall_said"},"value":1},
+                                                                {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                                {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                             ]}
                                                           ],"else": [
                                                             {"if": {"local":"marshall_guidance_state"}, "ne": 6,
                                                               "then": [
                                                                 {"set":{"object":"marshall","var":"VAR 1"},"value":6},
                                                                 {"set":{"local":"marshall_guidance_state"},"value":6}
+                                                            ]},
+                                                            {"if": {
+                                                              "and": [
+                                                                {"require":{"local":"marshall_said"},"ne":2},
+                                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                                {"require":{"local":"marshall_clear"},"ne":2}
+                                                              ]}, "eq": 1,
+                                                              "then": [
+                                                                {"set":{"local":"marshall_said"},"value":2},
+                                                                {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                                {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                             ]}
                                                         ]}
                                                     ]}
@@ -82893,6 +83125,16 @@
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":3},
                                                         {"set":{"local":"marshall_guidance_state"},"value":3}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":4},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":4},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                     ]},
                                                     {"sleep":2},
                                                     {"set":{"local":"marshall_hover_signal_sent"},"value":2}
@@ -82918,6 +83160,16 @@
                                                           "then": [
                                                             {"set":{"object":"marshall","var":"VAR 1"},"value":3},
                                                             {"set":{"local":"marshall_guidance_state"},"value":3}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"marshall_said"},"ne":4},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"marshall_said"},"value":4},
+                                                            {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                         ]}
                                                     ]}
                                                 ]}
@@ -83539,6 +83791,9 @@
                             {"if": {"local":"pisteur3_approach_armed"}, "ne": 1,
                               "then": [
                                 {"set":{"local":"pisteur3_approach_armed"},"value":1},
+                                {"#comment":"User order of 2027-01-02: MAR 1 left, 2 right, 3 forward, 4 hold, said once per change and not more often than every 4 s. The marshaller faces the spot and the pilot faces them: relative bearing above 180 means the helicopter is right of the line, so move left (state 5)."},
+                                {"set":{"local":"pisteur3_said"},"value":0},
+                                {"set":{"local":"pisteur3_said_at"},"value":0},
                                 {"set":{"local":"pisteur3_departure_armed"},"value":0},
                                 {"set":{"local":"pisteur3_landing_commit"},"value":0},
                                 {"set":{"local":"pisteur3_final_facing_done"},"value":0},
@@ -83632,6 +83887,16 @@
                                           "then": [
                                             {"set":{"object":"pisteur3","var":"VAR 1"},"value":7},
                                             {"set":{"local":"pisteur3_guidance_state"},"value":7}
+                                        ]},
+                                        {"if": {
+                                          "and": [
+                                            {"require":{"local":"pisteur3_said"},"ne":4},
+                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                          ]}, "eq": 1,
+                                          "then": [
+                                            {"set":{"local":"pisteur3_said"},"value":4},
+                                            {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                            {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                         ]}
                                       ],"else": [
                                         {"if": {
@@ -83644,6 +83909,16 @@
                                               "then": [
                                                 {"set":{"object":"pisteur3","var":"VAR 1"},"value":1},
                                                 {"set":{"local":"pisteur3_guidance_state"},"value":1}
+                                            ]},
+                                            {"if": {
+                                              "and": [
+                                                {"require":{"local":"pisteur3_said"},"ne":3},
+                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                              ]}, "eq": 1,
+                                              "then": [
+                                                {"set":{"local":"pisteur3_said"},"value":3},
+                                                {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                             ]}
                                           ],"else": [
                                             {"if": {"local":"pisteur3_relative_bearing"}, "gt": 180,
@@ -83652,12 +83927,32 @@
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":5},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":5}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":1},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":1},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                 ]}
                                               ],"else": [
                                                 {"if": {"local":"pisteur3_guidance_state"}, "ne": 6,
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":6},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":6}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":2},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":2},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                 ]}
                                             ]}
                                         ]}
@@ -83683,6 +83978,16 @@
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":7},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":7}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":4},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":4},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                 ]}
                                               ],"else": [
                                                 {"if": {
@@ -83695,6 +84000,16 @@
                                                       "then": [
                                                         {"set":{"object":"pisteur3","var":"VAR 1"},"value":1},
                                                         {"set":{"local":"pisteur3_guidance_state"},"value":1}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"pisteur3_said"},"ne":3},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"pisteur3_said"},"value":3},
+                                                        {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                                     ]}
                                                   ],"else": [
                                                     {"if": {"local":"pisteur3_relative_bearing"}, "gt": 180,
@@ -83703,12 +84018,32 @@
                                                           "then": [
                                                             {"set":{"object":"pisteur3","var":"VAR 1"},"value":5},
                                                             {"set":{"local":"pisteur3_guidance_state"},"value":5}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"pisteur3_said"},"ne":1},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"pisteur3_said"},"value":1},
+                                                            {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                         ]}
                                                       ],"else": [
                                                         {"if": {"local":"pisteur3_guidance_state"}, "ne": 6,
                                                           "then": [
                                                             {"set":{"object":"pisteur3","var":"VAR 1"},"value":6},
                                                             {"set":{"local":"pisteur3_guidance_state"},"value":6}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"pisteur3_said"},"ne":2},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"pisteur3_said"},"value":2},
+                                                            {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                         ]}
                                                     ]}
                                                 ]}
@@ -83721,6 +84056,16 @@
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":3},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":3}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":4},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":4},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                 ]},
                                                 {"sleep":2},
                                                 {"set":{"local":"pisteur3_hover_signal_sent"},"value":2}
@@ -83746,6 +84091,16 @@
                                                       "then": [
                                                         {"set":{"object":"pisteur3","var":"VAR 1"},"value":3},
                                                         {"set":{"local":"pisteur3_guidance_state"},"value":3}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"pisteur3_said"},"ne":4},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"pisteur3_said"},"value":4},
+                                                        {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                     ]}
                                                 ]}
                                             ]}
@@ -94183,6 +94538,43 @@
     {"call_macro":"takeoffprocckl"}
   ],
   "from_any_injured2_to_ready_for_transport": [
+    {"if": {"local":"rstr_pack2"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"var_compatible2"},"eq":"no"},
+        {"require":{"local":"rande_ok_stretcher_paramedics"},"eq":"OK"},
+        {"require":{"var":["L:MISSION_HOIST","number"]},"eq":0},
+        {"require":{"has_object":"injured_human2"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"User order of 2027-01-01: at the hoist (L:MISSION_HOIST) the default stretcher stays. Otherwise, before packing, the casualty becomes the RANDE stretcher with the same person (VAR 3), not the HPG manikin. The stretcher keeps the object name, so every walk and check still finds it. With L:HMC_PACK_CAP=1 the Companion shows empty stretcher plus patient and this one stays hidden (VAR 1 -1). VAR 2: 2 patient, 3 packed."},
+        {"create_location": "INJURED2",
+          "zones": [
+            {"zone":{"location":{"bearing":0,"dist":0,"object":"injured_human2"}}}
+        ]},
+        {"sleep":1},
+        {"destroy_object":"injured_human2"},
+        {"call_macro":"rande patient var","params":{"slot":2,"object":""}},
+        {"set":{"local":"rstr_pack2"},"value":1},
+        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+        {"#comment":"The packed patient needs the full stretcher, never the Empty title of the Companion pad rule: the Companion recognizes it by a title without Empty."},
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+        {"call_macro":"create trace begin","params":{"obj_name":"injured_human2","obj_title":"Airbus H145 Medic Stretcher"}},
+        {"create_object":{"name":"injured_human2","title":{"local":"crew_stretcher_title"},"fallback_title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"heading":0,"object":"INJURED2"}}},
+        {"call_macro":"object create log","params":{"name":"injured_human2"}},
+        {"call_macro":"create trace end","params":{"obj_name":"injured_human2"}},
+        {"set":{"object":"injured_human2","var":"VAR 1"},"value":{"if":{"var":["L:HMC_PACK_CAP","number"]},"eq":1,"then":-1,"else":0}},
+        {"set":{"object":"injured_human2","var":"COUPLED"},"value":0},
+        {"set":{"object":"injured_human2","var":"VAR 3"},"value":{"local":"rpv_last"}},
+        {"set":{"var":["L:HMC_PACK_VAR2","number"]},"value":{"local":"rpv_last"}},
+        {"set":{"object":"injured_human2","var":"VAR 2"},"value":2},
+        {"sleep":2},
+        {"set":{"object":"injured_human2","var":"VAR 2"},"value":3},
+        {"return":0}
+    ]},
     {"if": {"local":"var_compatible2"}, "eq": "no",
       "then": [
         {"create_location": "INJURED2",
@@ -94205,6 +94597,43 @@
     ]}
   ],
   "from_any_injured3_to_ready_for_transport": [
+    {"if": {"local":"rstr_pack3"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"var_compatible3"},"eq":"no"},
+        {"require":{"local":"rande_ok_stretcher_paramedics"},"eq":"OK"},
+        {"require":{"var":["L:MISSION_HOIST","number"]},"eq":0},
+        {"require":{"has_object":"injured_human3"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"User order of 2027-01-01: at the hoist (L:MISSION_HOIST) the default stretcher stays. Otherwise, before packing, the casualty becomes the RANDE stretcher with the same person (VAR 3), not the HPG manikin. The stretcher keeps the object name, so every walk and check still finds it. With L:HMC_PACK_CAP=1 the Companion shows empty stretcher plus patient and this one stays hidden (VAR 1 -1). VAR 2: 2 patient, 3 packed."},
+        {"create_location": "INJURED3",
+          "zones": [
+            {"zone":{"location":{"bearing":0,"dist":0,"object":"injured_human3"}}}
+        ]},
+        {"sleep":1},
+        {"destroy_object":"injured_human3"},
+        {"call_macro":"rande patient var","params":{"slot":3,"object":""}},
+        {"set":{"local":"rstr_pack3"},"value":1},
+        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+        {"#comment":"The packed patient needs the full stretcher, never the Empty title of the Companion pad rule: the Companion recognizes it by a title without Empty."},
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+        {"call_macro":"create trace begin","params":{"obj_name":"injured_human3","obj_title":"Airbus H145 Medic Stretcher"}},
+        {"create_object":{"name":"injured_human3","title":{"local":"crew_stretcher_title"},"fallback_title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"heading":0,"object":"INJURED3"}}},
+        {"call_macro":"object create log","params":{"name":"injured_human3"}},
+        {"call_macro":"create trace end","params":{"obj_name":"injured_human3"}},
+        {"set":{"object":"injured_human3","var":"VAR 1"},"value":{"if":{"var":["L:HMC_PACK_CAP","number"]},"eq":1,"then":-1,"else":0}},
+        {"set":{"object":"injured_human3","var":"COUPLED"},"value":0},
+        {"set":{"object":"injured_human3","var":"VAR 3"},"value":{"local":"rpv_last"}},
+        {"set":{"var":["L:HMC_PACK_VAR3","number"]},"value":{"local":"rpv_last"}},
+        {"set":{"object":"injured_human3","var":"VAR 2"},"value":2},
+        {"sleep":2},
+        {"set":{"object":"injured_human3","var":"VAR 2"},"value":3},
+        {"return":0}
+    ]},
     {"if": {"local":"var_compatible3"}, "eq": "no",
       "then": [
         {"create_location": "INJURED3",
@@ -99986,7 +100415,10 @@
         {"call_macro":"ground crew runtime trace","params":{"macro":"live_recover","actor":"n/a","target":"injured_human","state":"move_start"}},
         {"move_object":"injured_human","to":"accident_location"},
         {"call_macro":"landing spot follow injured"},
-        {"set":{"object":"injured_human","var":"VAR 1"},"value":1},
+        {"if": {"local":"rstr_pack1"}, "ne": 1,
+          "then": [
+            {"set":{"object":"injured_human","var":"VAR 1"},"value":1}
+        ]},
         {"if": {"object":"injured_human","var":"distance:m","to":"accident_location"}, "lt": 5,
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"live_recover","actor":"n/a","target":"injured_human","state":"move_verified"}}
@@ -99998,7 +100430,10 @@
       "then": [
         {"call_macro":"ground crew runtime trace","params":{"macro":"live_recover","actor":"n/a","target":"injured_human2","state":"move_start"}},
         {"move_object":"injured_human2","to":"accident_location"},
-        {"set":{"object":"injured_human2","var":"VAR 1"},"value":1},
+        {"if": {"local":"rstr_pack2"}, "ne": 1,
+          "then": [
+            {"set":{"object":"injured_human2","var":"VAR 1"},"value":1}
+        ]},
         {"if": {"object":"injured_human2","var":"distance:m","to":"accident_location"}, "lt": 5,
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"live_recover","actor":"n/a","target":"injured_human2","state":"move_verified"}}
@@ -100010,7 +100445,10 @@
       "then": [
         {"call_macro":"ground crew runtime trace","params":{"macro":"live_recover","actor":"n/a","target":"injured_human3","state":"move_start"}},
         {"move_object":"injured_human3","to":"accident_location"},
-        {"set":{"object":"injured_human3","var":"VAR 1"},"value":1},
+        {"if": {"local":"rstr_pack3"}, "ne": 1,
+          "then": [
+            {"set":{"object":"injured_human3","var":"VAR 1"},"value":1}
+        ]},
         {"if": {"object":"injured_human3","var":"distance:m","to":"accident_location"}, "lt": 5,
           "then": [
             {"call_macro":"ground crew runtime trace","params":{"macro":"live_recover","actor":"n/a","target":"injured_human3","state":"move_verified"}}
@@ -142876,6 +143314,7 @@
                 {"set":{"local":"Dispatcher_text"},"value":""},
                 {"call_macro":"UpdateRescueTrack"}
             ]},
+            {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
             {"call_macro":"create trace begin","params":{"obj_name":"ambulance3","obj_title":{"local":"ambulance_title"}}},
             {"create_object":{"name":"ambulance3","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
             {"call_macro":"object create log","params":{"name":"ambulance3"}},
@@ -143895,6 +144334,7 @@
                 {"set":{"local":"Dispatcher_text"},"value":""},
                 {"call_macro":"UpdateRescueTrack"}
             ]},
+            {"call_macro":"italian vehicle pick","params":{"kind":"ambulance"}},
             {"call_macro":"create trace begin","params":{"obj_name":"ambulance4","obj_title":{"local":"ambulance_title"}}},
             {"create_object":{"name":"ambulance4","title":{"local":"ambulance_title"},"fallback_title":{"local":"ambulance_fallback_title"}}},
             {"call_macro":"object create log","params":{"name":"ambulance4"}},
@@ -146035,6 +146475,17 @@
             {"set":{"var":["L:HMC_BASE_LAT","number"]},"value":{"location":"mission_start_location","var":"lat"}},
             {"set":{"var":["L:HMC_BASE_LON","number"]},"value":{"location":"mission_start_location","var":"lon"}}
         ]},
+        {"set": {"var":["L:HMC_PACK_MASK","number"]},
+          "value": {
+            "add": [
+              {"add":[{"if":{"and":[{"require":{"local":"rstr_pack1"},"eq":1},{"require":{"has_object":"injured_human"},"eq":1}]},"eq":1,"then":1,"else":0},{"if":{"and":[{"require":{"local":"rstr_pack2"},"eq":1},{"require":{"has_object":"injured_human2"},"eq":1}]},"eq":1,"then":2,"else":0}]},
+              {"if": {"and":[{"require":{"local":"rstr_pack3"},"eq":1},{"require":{"has_object":"injured_human3"},"eq":1}]},
+                "eq": 1,
+                "then": 4,
+                "else": 0
+              }
+          ]}
+        },
         {"if": {"var":["L:HMC_PATIENT_PACKED","number"]}, "eq": 1,
           "then": [
             {"#comment":"2026-12-19: the Companion shows the patient bag for about a minute at the end of the operations, then sets L:HMC_PATIENT_PACKED=1. The packed patient without stretcher is VAR 1 3 (3D chat). Reset to 0 here."},
@@ -146818,7 +147269,10 @@
           ]}, "eq": 1,
           "then": [
             {"#comment":"RANDE casualty: the Companion makes no blanket object for it, the mission puts the gold blanket of the model (VAR 2 wounds +3)."},
-            {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+            {"if": {"local":"rstr_pack1"}, "ne": 1,
+              "then": [
+                {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+            ]}
         ]},
         {"if": {"local":"medc_fallback1"}, "eq": 1,
           "then": [
@@ -147097,7 +147551,10 @@
           ]}, "eq": 1,
           "then": [
             {"#comment":"RANDE casualty: the Companion makes no blanket object for it, the mission puts the gold blanket of the model (VAR 2 wounds +3)."},
-            {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+            {"if": {"local":"rstr_pack2"}, "ne": 1,
+              "then": [
+                {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+            ]}
         ]},
         {"if": {"local":"medc_fallback2"}, "eq": 1,
           "then": [
@@ -147376,7 +147833,10 @@
           ]}, "eq": 1,
           "then": [
             {"#comment":"RANDE casualty: the Companion makes no blanket object for it, the mission puts the gold blanket of the model (VAR 2 wounds +3)."},
-            {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+            {"if": {"local":"rstr_pack3"}, "ne": 1,
+              "then": [
+                {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+            ]}
         ]},
         {"if": {"local":"medc_fallback3"}, "eq": 1,
           "then": [
@@ -147928,7 +148388,10 @@
           "then": [
             {"if": {"local":"rande_cas1"}, "eq": 1,
               "then": [
-                {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+                {"if": {"local":"rstr_pack1"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+                ]}
             ]},
             {"if": {
               "and": [
@@ -148190,7 +148653,10 @@
           "then": [
             {"if": {"local":"rande_cas2"}, "eq": 1,
               "then": [
-                {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+                {"if": {"local":"rstr_pack2"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+                ]}
             ]},
             {"if": {
               "and": [
@@ -148452,7 +148918,10 @@
           "then": [
             {"if": {"local":"rande_cas3"}, "eq": 1,
               "then": [
-                {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+                {"if": {"local":"rstr_pack3"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+                ]}
             ]},
             {"if": {
               "and": [
@@ -149157,7 +149626,8 @@
           "and": [
             {"require":{"has_object":"injured_human"},"eq":1},
             {"require":{"local":"rande_cas1"},"eq":1},
-            {"require":{"local":"patientlife"},"eq":"died"}
+            {"require":{"local":"patientlife"},"eq":"died"},
+            {"require":{"local":"rstr_pack1"},"ne":1}
           ]}, "eq": 1,
           "then": [
             {"set":{"object":"injured_human","var":"VAR 3"},"value":2},
@@ -149179,7 +149649,8 @@
           "and": [
             {"require":{"has_object":"injured_human2"},"eq":1},
             {"require":{"local":"rande_cas2"},"eq":1},
-            {"require":{"local":"patientlife2"},"eq":"died"}
+            {"require":{"local":"patientlife2"},"eq":"died"},
+            {"require":{"local":"rstr_pack2"},"ne":1}
           ]}, "eq": 1,
           "then": [
             {"set":{"object":"injured_human2","var":"VAR 3"},"value":2},
@@ -149201,7 +149672,8 @@
           "and": [
             {"require":{"has_object":"injured_human3"},"eq":1},
             {"require":{"local":"rande_cas3"},"eq":1},
-            {"require":{"local":"patientlife3"},"eq":"died"}
+            {"require":{"local":"patientlife3"},"eq":"died"},
+            {"require":{"local":"rstr_pack3"},"ne":1}
           ]}, "eq": 1,
           "then": [
             {"set":{"object":"injured_human3","var":"VAR 3"},"value":2},
@@ -150649,7 +151121,69 @@
     {"if": {"local":"rande_ok_sportster_883"}, "eq": "NO",
       "then": [
         {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE Sportster 883"}
-    ]}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/RANDE_IT_Polizia_Giulia/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_police_it_giulia"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_police_it_giulia"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE IT Polizia Giulia"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/RANDE_IT_Carabinieri_Giulia/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_carabinieri_giulia"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_carabinieri_giulia"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE IT Carabinieri Giulia"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/RANDE_IT_Carabinieri_Clio/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_carabinieri_clio"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_carabinieri_clio"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE IT Carabinieri Clio"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/RANDE_IT_Ambulanza_118_Sprinter/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_ambulance_it_118"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_ambulance_it_118"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE IT Ambulanza 118 Sprinter"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/RANDE_IT_Ambulanza_CRI_Sprinter/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_ambulance_it_cri"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_ambulance_it_cri"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE IT Ambulanza CRI Sprinter"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/RANDE_IT_Vigili_del_Fuoco_Scania/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_fire_it_scania"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_fire_it_scania"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE IT Vigili del Fuoco Scania"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Carabinieri_Male_03_V3/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_carabinieri_male_03_v3"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_carabinieri_male_03_v3"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE Carabinieri Man 3 V3"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Carabinieri_Male_06_V3/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_carabinieri_male_06_v3"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_carabinieri_male_06_v3"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE Carabinieri Man 6 V3"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Carabinieri_Male_07_V3/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_carabinieri_male_07_v3"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"if": {"local":"rande_ok_carabinieri_male_07_v3"}, "eq": "NO",
+      "then": [
+        {"modify_array":{"local":"RANDE_MISSING"},"append":"RANDE Carabinieri Man 7 V3"}
+    ]},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Road_Cone/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_road_cone"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Warning_Triangle/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_warning_triangle"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Warning_Lamp/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_warning_lamp"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}},
+    {"fetch":{"url":"/VFS/SimObjects/Airplanes/Road_Debris/aircraft.cfg"}},
+    {"set":{"local":"rande_ok_road_debris"},"value":{"if":{"param":"$FETCH_STATUS"},"eq":200,"then":"OK","else":"NO"}}
   ],
   "rande title installed": [
     {"set":{"param":"rt_ok"},"value":1},
@@ -150900,7 +151434,9 @@
                     {"try": [
                         {"create_object":{"name":"randescooter","title":"RANDE Scooter Wreck","location":{"bearing2":270,"dist":3,"object":"injured_human"},"fallback_title":"Airbus H145 Motorcycle Crash"}},
                         {"call_macro":"object create log","params":{"name":"randescooter"}},
-                        {"set":{"object":"randescooter","var":"VAR 1"},"value":0}
+                        {"set":{"object":"randescooter","var":"VAR 1"},"value":0},
+                        {"set":{"param":"lie_side"},"value":{"floor":{"rand":[0,2]}}},
+                        {"set":{"object":"randescooter","var":"VAR 2"},"value":{"if":{"param":"lie_side"},"eq":1,"then":66,"else":33}}
                       ],
                       "catch": [
                         {"set":{"local":"rande_extra_error"},"value":{"param":"$ERROR"}}
@@ -151208,6 +151744,7 @@
       "then": [
         {"set":{"param":"rpv"},"value":32}
     ]},
+    {"set":{"local":"rpv_last"},"value":{"param":"rpv"}},
     {"set":{"var":["L:HMC_PAD_PATIENT","number"]},"value":{"param":"rpv"}},
     {"if": {"param":"object"}, "ne": "",
       "then": [
@@ -151239,7 +151776,10 @@
             {"if": {"local":"rande_helm1"}, "ne": 9,
               "then": [
                 {"set":{"local":"rande_helm1"},"value":9},
-                {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"local":"rande_wound1"},9]}}
+                {"if": {"local":"rstr_pack1"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"local":"rande_wound1"},9]}}
+                ]}
             ]}
         ]}
     ]},
@@ -151257,7 +151797,10 @@
             {"if": {"local":"rande_helm2"}, "ne": 9,
               "then": [
                 {"set":{"local":"rande_helm2"},"value":9},
-                {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"local":"rande_wound2"},9]}}
+                {"if": {"local":"rstr_pack2"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"local":"rande_wound2"},9]}}
+                ]}
             ]}
         ]}
     ]},
@@ -151275,7 +151818,10 @@
             {"if": {"local":"rande_helm3"}, "ne": 9,
               "then": [
                 {"set":{"local":"rande_helm3"},"value":9},
-                {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"local":"rande_wound3"},9]}}
+                {"if": {"local":"rstr_pack3"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"local":"rande_wound3"},9]}}
+                ]}
             ]}
         ]}
     ]},
@@ -151763,8 +152309,7 @@
               "text": {"text":"Scene address: {0}","params":[{"local":"scene_address"}]}
             }
           }
-        },
-        {"set_message":{"text":"Scene address: {0}","params":[{"local":"scene_address"}]}}
+        }
       ],"else": [
         {"modify_array": {"local":"Dispatcher_Messages"},
           "prepend": {
@@ -151783,8 +152328,7 @@
               "text": "Scene address: not found"
             }
           }
-        },
-        {"set_message":{"text":"Scene address: not found"}}
+        }
     ]},
     {"set":{"local":"sa_busy"},"value":0}
   ],
@@ -152013,6 +152557,14 @@
     {"if": {"param":"vehicle"}, "eq": "pl-ambulance-1",
       "then": [
         {"set":{"local":"crew_liv"},"value":"PL"}
+    ]},
+    {"if": {"param":"vehicle"}, "eq": "RANDE IT Ambulanza 118 Sprinter",
+      "then": [
+        {"set":{"local":"crew_liv"},"value":"IT 118"}
+    ]},
+    {"if": {"param":"vehicle"}, "eq": "RANDE IT Ambulanza CRI Sprinter",
+      "then": [
+        {"set":{"local":"crew_liv"},"value":"IT CRI"}
     ]},
     {"set":{"local":"crew_role"},"value":" Crew"},
     {"if": {"local":"AMBU_MEDIC_PRESENT"}, "eq": 1,
@@ -154328,6 +154880,325 @@
         ]}
     ]},
     {"set":{"local":"dead_refreshing"},"value":0}
+  ],
+  "italian vehicle pick": [
+    {"#comment":"User order of 2027-01-01: Italian police, ambulance and fire are drawn at random between the originals and the RANDE repaints, police also Carabinieri; the officers of a Carabinieri car are Carabinieri. Drawn once per dispatch. A repaint that cannot be used (package or 68PonyGt IT vehicles pack missing) keeps the original; the original title is the fallback."},
+    {"if": {"param":"kind"}, "eq": "police",
+      "then": [
+        {"if": {
+          "or": [
+            {"require":{"local":"police_title"},"eq":"IT Police Car 1"},
+            {"require":{"local":"police_title"},"eq":"IT Police Car 2"}
+          ]}, "eq": 1,
+          "then": [
+            {"if": {"local":"it_police_roll"}, "eq": null,
+              "then": [
+                {"set":{"local":"it_police_roll"},"value":{"floor":{"rand":[0,3]}}},
+                {"set":{"local":"it_police_car"},"value":{"floor":{"rand":[0,2]}}}
+            ]},
+            {"set":{"local":"police_force"},"value":"polizia"},
+            {"if": {
+              "and": [
+                {"require":{"local":"it_police_roll"},"eq":1},
+                {"require":{"local":"rande_ok_police_it_giulia"},"eq":"OK"},
+                {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"police_fallback_title"},"value":{"local":"police_title"}},
+                {"set":{"local":"police_title"},"value":"RANDE IT Polizia Giulia"}
+            ]},
+            {"if": {"local":"it_police_roll"}, "eq": 2,
+              "then": [
+                {"set":{"local":"it_carabinieri_title"},"value":null},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"rande_ok_carabinieri_clio"},"eq":"OK"}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"it_carabinieri_title"},"value":"RANDE IT Carabinieri Clio"}
+                ]},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"rande_ok_carabinieri_giulia"},"eq":"OK"},
+                    {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"if": {
+                      "or": [
+                        {"require":{"local":"it_police_car"},"eq":0},
+                        {"require":{"local":"it_carabinieri_title"},"eq":null}
+                      ]}, "eq": 1,
+                      "then": [
+                        {"set":{"local":"it_carabinieri_title"},"value":"RANDE IT Carabinieri Giulia"}
+                    ]}
+                ]},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"it_carabinieri_title"},"ne":null}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"police_fallback_title"},"value":{"local":"police_title"}},
+                    {"set":{"local":"police_title"},"value":{"local":"it_carabinieri_title"}},
+                    {"set":{"local":"police_force"},"value":"carabinieri"}
+                ]}
+            ]}
+          ],"else": [
+            {"set":{"local":"police_force"},"value":null}
+        ]}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":"ambulance"},
+        {"require":{"local":"ambulance_title"},"eq":"IT Ambulance 1"}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {"local":"it_ambu_roll"}, "eq": null,
+          "then": [
+            {"set":{"local":"it_ambu_roll"},"value":{"floor":{"rand":[0,2]}}},
+            {"set":{"local":"it_ambu_car"},"value":{"floor":{"rand":[0,2]}}}
+        ]},
+        {"if": {"local":"it_ambu_roll"}, "eq": 1,
+          "then": [
+            {"set":{"local":"it_ambu_title"},"value":null},
+            {"if": {
+              "and": [
+                {"require":{"local":"rande_ok_ambulance_it_118"},"eq":"OK"},
+                {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"it_ambu_title"},"value":"RANDE IT Ambulanza 118 Sprinter"}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"rande_ok_ambulance_it_cri"},"eq":"OK"},
+                {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+              ]}, "eq": 1,
+              "then": [
+                {"if": {
+                  "or": [
+                    {"require":{"local":"it_ambu_car"},"eq":1},
+                    {"require":{"local":"it_ambu_title"},"eq":null}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"it_ambu_title"},"value":"RANDE IT Ambulanza CRI Sprinter"}
+                ]}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"it_ambu_title"},"ne":null}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"ambulance_fallback_title"},"value":{"local":"ambulance_title"}},
+                {"set":{"local":"ambulance_title"},"value":{"local":"it_ambu_title"}}
+            ]}
+        ]}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":"fire"},
+        {"require":{"local":"fireengine_title"},"eq":"IT Fire Truck 1"}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {"local":"it_fire_roll"}, "eq": null,
+          "then": [
+            {"set":{"local":"it_fire_roll"},"value":{"floor":{"rand":[0,2]}}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"it_fire_roll"},"eq":1},
+            {"require":{"local":"rande_ok_fire_it_scania"},"eq":"OK"},
+            {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"fireengine_fallback_title"},"value":{"local":"fireengine_title"}},
+            {"set":{"local":"fireengine_title"},"value":"RANDE IT Vigili del Fuoco Scania"}
+        ]}
+    ]}
+  ],
+  "carabinieri officer title": [
+    {"#comment":"User order of 2027-01-01: with a Carabinieri car the officers are Carabinieri; without the package the police title stays."},
+    {"set":{"local":"cbo_title"},"value":{"param":"title"}},
+    {"if": {
+      "and": [
+        {"require":{"local":"police_force"},"eq":"carabinieri"},
+        {"require":{"local":"NATION"},"eq":6}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"cbo_roll"},"value":{"floor":{"rand":[0,3]}}},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":0},
+            {"require":{"local":"rande_ok_carabinieri_male_03_v3"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":"RANDE Carabinieri Man 3 V3"}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":1},
+            {"require":{"local":"rande_ok_carabinieri_male_06_v3"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":"RANDE Carabinieri Man 6 V3"}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":2},
+            {"require":{"local":"rande_ok_carabinieri_male_07_v3"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":"RANDE Carabinieri Man 7 V3"}
+        ]}
+    ]},
+    {"#comment":"User order of 2027-01-01 (use the assets that fit): police officers are drawn from Man 3, 6 and 7 of the country; Man 3 is the title already given."},
+    {"if": {
+      "and": [
+        {"require":{"local":"police_force"},"ne":"carabinieri"},
+        {"require":{"local":"NATION"},"gt":0}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"cbo_roll"},"value":{"floor":{"rand":[0,3]}}},
+        {"set":{"local":"cbo_cc"},"value":null},
+        {"if": {"local":"NATION"}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"US"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 2,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"UK"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 3,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"FR"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 4,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"DE"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 5,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"NL"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 6,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"IT"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 7,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"PL"}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":1},
+            {"require":{"local":"cbo_cc"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":{"text":"RANDE Police {0} Man 6 V3{1}","params":[{"local":"cbo_cc"},{"local":"v3_sfx"}]}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":2},
+            {"require":{"local":"cbo_cc"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":{"text":"RANDE Police {0} Man 7 V3{1}","params":[{"local":"cbo_cc"},{"local":"v3_sfx"}]}}
+        ]}
+    ]},
+    {"return":{"local":"cbo_title"}}
+  ],
+  "road scene props": [
+    {"#comment":"User order of 2027-01-01 (use the assets that fit): at a road collision (wreck car on scene) the police put cones, a warning lamp and a triangle in line behind their car, and debris lies by the wreck. No fallback: without the package nothing is created."},
+    {"if": {
+      "or": [
+        {"require":{"has_object":"car_crash"},"eq":1},
+        {"require":{"has_object":"wreckedcar1"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_cone"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_cone1"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_cone1","obj_title":"RANDE Road Cone"}},
+            {"create_object":{"name":"road_cone1","title":"RANDE Road Cone","location":{"bearing2":180,"dist":7,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_cone1"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_cone1"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_cone"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_cone2"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_cone2","obj_title":"RANDE Road Cone"}},
+            {"create_object":{"name":"road_cone2","title":"RANDE Road Cone","location":{"bearing2":180,"dist":10,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_cone2"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_cone2"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_cone"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_cone3"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_cone3","obj_title":"RANDE Road Cone"}},
+            {"create_object":{"name":"road_cone3","title":"RANDE Road Cone","location":{"bearing2":180,"dist":13,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_cone3"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_cone3"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_warning_lamp"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_lamp"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_lamp","obj_title":"RANDE Warning Lamp"}},
+            {"create_object":{"name":"road_lamp","title":"RANDE Warning Lamp","location":{"bearing2":180,"dist":16,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_lamp"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_lamp"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_warning_triangle"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_triangle"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_triangle","obj_title":"RANDE Warning Triangle"}},
+            {"create_object":{"name":"road_triangle","title":"RANDE Warning Triangle","location":{"bearing2":180,"dist":20,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_triangle"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_triangle"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_debris"},"eq":"OK"},
+            {"require":{"has_object":"car_crash"},"eq":1},
+            {"require":{"has_object":"road_debris"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_debris","obj_title":"RANDE Road Debris"}},
+            {"create_object":{"name":"road_debris","title":"RANDE Road Debris","location":{"bearing2":0,"dist":2.5,"heading":0,"object":"car_crash"}}},
+            {"call_macro":"object create log","params":{"name":"road_debris"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_debris"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_debris"},"eq":"OK"},
+            {"require":{"has_object":"wreckedcar1"},"eq":1},
+            {"require":{"has_object":"road_debris"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_debris","obj_title":"RANDE Road Debris"}},
+            {"create_object":{"name":"road_debris","title":"RANDE Road Debris","location":{"bearing2":0,"dist":2.5,"heading":0,"object":"wreckedcar1"}}},
+            {"call_macro":"object create log","params":{"name":"road_debris"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_debris"}}
+        ]}
+    ]}
   ]
 },
 

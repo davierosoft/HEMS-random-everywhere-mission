@@ -1,3 +1,7 @@
+## Release 0.997 170.123
+
+- Packed patient on the RANDE stretcher; Italian vehicles and Carabinieri; officer variety and road props; fallen motorbikes; marshal corrections and fire or smoke safety clearance; no scene address popup
+
 ## Release 0.997 170.122
 
 - Effect objects touched only when created; three-crew pilot returns from the deceased to the patient; crew face the casualty before kneeling and before packing

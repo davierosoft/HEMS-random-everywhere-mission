@@ -61,6 +61,7 @@ const scripts = [
   'test-aircraft-profile-presets.js',
   'test-radio-context.js',
   'test-voice-texts.js', 'test-effect-object-guards.js',
+  'test-packed-stretcher.js',
   'pack-versions.js',
   'ui-texts.js',
   'test-ui-text-width.js',

@@ -1249,6 +1249,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.122.
 - **Test:** Watch the crew at the scene and during packaging.
 
+### Stretchers, motorbikes and marshaller
+
+- A packed patient stays on the stretcher with the same person, wrecked motorbikes lie on the ground, the marshaller answers by radio and does not clear a landing near fire or smoke, and the scene address no longer covers the progress percentage.
+- **Build history:** 0.997 170.123.
+- **Test:** Fly a road accident with a motorbike and a landing near smoke, then check the stretcher, the motorbike, the marshaller calls and the progress message.
+
 ## UI
 
 ### Status bar with connection icons and a clean dispatcher message

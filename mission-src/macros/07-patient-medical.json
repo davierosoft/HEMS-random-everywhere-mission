@@ -532,7 +532,8 @@
           "and": [
             {"require":{"has_object":"injured_human"},"eq":1},
             {"require":{"local":"rande_cas1"},"eq":1},
-            {"require":{"local":"patientlife"},"eq":"died"}
+            {"require":{"local":"patientlife"},"eq":"died"},
+            {"require":{"local":"rstr_pack1"},"ne":1}
           ]}, "eq": 1,
           "then": [
             {"set":{"object":"injured_human","var":"VAR 3"},"value":2},
@@ -554,7 +555,8 @@
           "and": [
             {"require":{"has_object":"injured_human2"},"eq":1},
             {"require":{"local":"rande_cas2"},"eq":1},
-            {"require":{"local":"patientlife2"},"eq":"died"}
+            {"require":{"local":"patientlife2"},"eq":"died"},
+            {"require":{"local":"rstr_pack2"},"ne":1}
           ]}, "eq": 1,
           "then": [
             {"set":{"object":"injured_human2","var":"VAR 3"},"value":2},
@@ -576,7 +578,8 @@
           "and": [
             {"require":{"has_object":"injured_human3"},"eq":1},
             {"require":{"local":"rande_cas3"},"eq":1},
-            {"require":{"local":"patientlife3"},"eq":"died"}
+            {"require":{"local":"patientlife3"},"eq":"died"},
+            {"require":{"local":"rstr_pack3"},"ne":1}
           ]}, "eq": 1,
           "then": [
             {"set":{"object":"injured_human3","var":"VAR 3"},"value":2},
@@ -711,6 +714,7 @@
         {"set":{"local":"var_compatible1"},"value":"no"},
         {"set":{"local":"SEX1"},"value":"male"}
     ]},
+    {"set":{"local":"rstr_pack1"},"value":0},
     {"if": {"var":["L:RELOADSAVED","number"]}, "ne": 1,
       "then": [
         {"call_macro":"custom injured asset","params":{"slot":1}}
@@ -806,6 +810,7 @@
     {"sleep":0.5},
     {"set":{"local":"injured2_fallback"},"value":"Airbus H145 Injured Human"},
     {"call_macro":"rande casualty installed","params":{"slot":2}},
+    {"set":{"local":"rstr_pack2"},"value":0},
     {"if": {"var":["L:RELOADSAVED","number"]}, "ne": 1,
       "then": [
         {"call_macro":"custom injured asset","params":{"slot":2}}
@@ -958,6 +963,7 @@
     {"sleep":0.5},
     {"set":{"local":"injured3_fallback"},"value":"Airbus H145 Injured Human"},
     {"call_macro":"rande casualty installed","params":{"slot":3}},
+    {"set":{"local":"rstr_pack3"},"value":0},
     {"if": {"var":["L:RELOADSAVED","number"]}, "ne": 1,
       "then": [
         {"call_macro":"custom injured asset","params":{"slot":3}}
@@ -3616,6 +3622,7 @@
     ]},
     {"sleep":5},
     {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":{"local":"injured1"}}},
+    {"set":{"local":"rstr_pack1"},"value":0},
     {"create_object":{"name":"injured_human","title":{"local":"injured1"},"fallback_title":"Airbus H145 Injured Human","location":{"bearing":0,"dist":0,"heading":{"rand":[0,359]},"object":"accident_location"}}},
     {"call_macro":"object create log","params":{"name":"injured_human"}},
     {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
@@ -3784,6 +3791,43 @@
     ]}
   ],
   "from_any_injured_to_ready_for_transport": [
+    {"if": {"local":"rstr_pack1"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"var_compatible1"},"eq":"no"},
+        {"require":{"local":"rande_ok_stretcher_paramedics"},"eq":"OK"},
+        {"require":{"var":["L:MISSION_HOIST","number"]},"eq":0},
+        {"require":{"has_object":"injured_human"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"User order of 2027-01-01: at the hoist (L:MISSION_HOIST) the default stretcher stays. Otherwise, before packing, the casualty becomes the RANDE stretcher with the same person (VAR 3), not the HPG manikin. The stretcher keeps the object name, so every walk and check still finds it. With L:HMC_PACK_CAP=1 the Companion shows empty stretcher plus patient and this one stays hidden (VAR 1 -1). VAR 2: 2 patient, 3 packed."},
+        {"create_location": "INJURED",
+          "zones": [
+            {"zone":{"location":{"bearing":0,"dist":0,"object":"injured_human"}}}
+        ]},
+        {"sleep":1},
+        {"destroy_object":"injured_human"},
+        {"call_macro":"rande patient var","params":{"slot":1,"object":""}},
+        {"set":{"local":"rstr_pack1"},"value":1},
+        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+        {"#comment":"The packed patient needs the full stretcher, never the Empty title of the Companion pad rule: the Companion recognizes it by a title without Empty."},
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+        {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":"Airbus H145 Medic Stretcher"}},
+        {"create_object":{"name":"injured_human","title":{"local":"crew_stretcher_title"},"fallback_title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"heading":0,"object":"INJURED"}}},
+        {"call_macro":"object create log","params":{"name":"injured_human"}},
+        {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
+        {"set":{"object":"injured_human","var":"VAR 1"},"value":{"if":{"var":["L:HMC_PACK_CAP","number"]},"eq":1,"then":-1,"else":0}},
+        {"set":{"object":"injured_human","var":"COUPLED"},"value":0},
+        {"set":{"object":"injured_human","var":"VAR 3"},"value":{"local":"rpv_last"}},
+        {"set":{"var":["L:HMC_PACK_VAR1","number"]},"value":{"local":"rpv_last"}},
+        {"set":{"object":"injured_human","var":"VAR 2"},"value":2},
+        {"sleep":2},
+        {"set":{"object":"injured_human","var":"VAR 2"},"value":3},
+        {"return":0}
+    ]},
     {"if": {"local":"var_compatible1"}, "eq": "no",
       "then": [
         {"create_location": "INJURED",
@@ -3918,6 +3962,7 @@
     {"if": {"has_object":"injured_human2"}, "eq": 1,
       "then": [
         {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":"Airbus H145 Injured Human"}},
+        {"set":{"local":"rstr_pack1"},"value":0},
         {"create_object":{"name":"injured_human","title":"Airbus H145 Injured Human","location":{"bearing":0,"dist":0,"heading":{"rand":[0,359]},"object":"injured_human2"}}},
         {"call_macro":"object create log","params":{"name":"injured_human"}},
         {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
@@ -3934,6 +3979,7 @@
         {"if": {"has_object":"injured_human3"}, "eq": 1,
           "then": [
             {"call_macro":"create trace begin","params":{"obj_name":"injured_human","obj_title":"Airbus H145 Injured Human"}},
+            {"set":{"local":"rstr_pack1"},"value":0},
             {"create_object":{"name":"injured_human","title":"Airbus H145 Injured Human","location":{"bearing":0,"dist":0,"heading":{"rand":[0,359]},"object":"injured_human3"}}},
             {"call_macro":"object create log","params":{"name":"injured_human"}},
             {"call_macro":"create trace end","params":{"obj_name":"injured_human"}},
@@ -4449,7 +4495,10 @@
           "then": [
             {"if": {"local":"rande_cas1"}, "eq": 1,
               "then": [
-                {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+                {"if": {"local":"rstr_pack1"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+                ]}
             ]},
             {"if": {
               "and": [
@@ -4600,7 +4649,10 @@
           ]}, "eq": 1,
           "then": [
             {"#comment":"RANDE casualty: the Companion makes no blanket object for it, the mission puts the gold blanket of the model (VAR 2 wounds +3)."},
-            {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+            {"if": {"local":"rstr_pack1"}, "ne": 1,
+              "then": [
+                {"set":{"object":"injured_human","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound1"},3]},{"local":"rande_helm1"}]}}
+            ]}
         ]},
         {"if": {"local":"medc_fallback1"}, "eq": 1,
           "then": [
@@ -4990,7 +5042,10 @@
           "then": [
             {"if": {"local":"rande_cas2"}, "eq": 1,
               "then": [
-                {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+                {"if": {"local":"rstr_pack2"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+                ]}
             ]},
             {"if": {
               "and": [
@@ -5141,7 +5196,10 @@
           ]}, "eq": 1,
           "then": [
             {"#comment":"RANDE casualty: the Companion makes no blanket object for it, the mission puts the gold blanket of the model (VAR 2 wounds +3)."},
-            {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+            {"if": {"local":"rstr_pack2"}, "ne": 1,
+              "then": [
+                {"set":{"object":"injured_human2","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound2"},3]},{"local":"rande_helm2"}]}}
+            ]}
         ]},
         {"if": {"local":"medc_fallback2"}, "eq": 1,
           "then": [
@@ -5531,7 +5589,10 @@
           "then": [
             {"if": {"local":"rande_cas3"}, "eq": 1,
               "then": [
-                {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+                {"if": {"local":"rstr_pack3"}, "ne": 1,
+                  "then": [
+                    {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+                ]}
             ]},
             {"if": {
               "and": [
@@ -5682,7 +5743,10 @@
           ]}, "eq": 1,
           "then": [
             {"#comment":"RANDE casualty: the Companion makes no blanket object for it, the mission puts the gold blanket of the model (VAR 2 wounds +3)."},
-            {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+            {"if": {"local":"rstr_pack3"}, "ne": 1,
+              "then": [
+                {"set":{"object":"injured_human3","var":"VAR 2"},"value":{"add":[{"add":[{"local":"rande_wound3"},3]},{"local":"rande_helm3"}]}}
+            ]}
         ]},
         {"if": {"local":"medc_fallback3"}, "eq": 1,
           "then": [
@@ -9915,6 +9979,43 @@
     ]}
   ],
   "from_any_injured2_to_ready_for_transport": [
+    {"if": {"local":"rstr_pack2"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"var_compatible2"},"eq":"no"},
+        {"require":{"local":"rande_ok_stretcher_paramedics"},"eq":"OK"},
+        {"require":{"var":["L:MISSION_HOIST","number"]},"eq":0},
+        {"require":{"has_object":"injured_human2"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"User order of 2027-01-01: at the hoist (L:MISSION_HOIST) the default stretcher stays. Otherwise, before packing, the casualty becomes the RANDE stretcher with the same person (VAR 3), not the HPG manikin. The stretcher keeps the object name, so every walk and check still finds it. With L:HMC_PACK_CAP=1 the Companion shows empty stretcher plus patient and this one stays hidden (VAR 1 -1). VAR 2: 2 patient, 3 packed."},
+        {"create_location": "INJURED2",
+          "zones": [
+            {"zone":{"location":{"bearing":0,"dist":0,"object":"injured_human2"}}}
+        ]},
+        {"sleep":1},
+        {"destroy_object":"injured_human2"},
+        {"call_macro":"rande patient var","params":{"slot":2,"object":""}},
+        {"set":{"local":"rstr_pack2"},"value":1},
+        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+        {"#comment":"The packed patient needs the full stretcher, never the Empty title of the Companion pad rule: the Companion recognizes it by a title without Empty."},
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+        {"call_macro":"create trace begin","params":{"obj_name":"injured_human2","obj_title":"Airbus H145 Medic Stretcher"}},
+        {"create_object":{"name":"injured_human2","title":{"local":"crew_stretcher_title"},"fallback_title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"heading":0,"object":"INJURED2"}}},
+        {"call_macro":"object create log","params":{"name":"injured_human2"}},
+        {"call_macro":"create trace end","params":{"obj_name":"injured_human2"}},
+        {"set":{"object":"injured_human2","var":"VAR 1"},"value":{"if":{"var":["L:HMC_PACK_CAP","number"]},"eq":1,"then":-1,"else":0}},
+        {"set":{"object":"injured_human2","var":"COUPLED"},"value":0},
+        {"set":{"object":"injured_human2","var":"VAR 3"},"value":{"local":"rpv_last"}},
+        {"set":{"var":["L:HMC_PACK_VAR2","number"]},"value":{"local":"rpv_last"}},
+        {"set":{"object":"injured_human2","var":"VAR 2"},"value":2},
+        {"sleep":2},
+        {"set":{"object":"injured_human2","var":"VAR 2"},"value":3},
+        {"return":0}
+    ]},
     {"if": {"local":"var_compatible2"}, "eq": "no",
       "then": [
         {"create_location": "INJURED2",
@@ -9937,6 +10038,43 @@
     ]}
   ],
   "from_any_injured3_to_ready_for_transport": [
+    {"if": {"local":"rstr_pack3"}, "eq": 1,
+      "then": [
+        {"return":0}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"local":"var_compatible3"},"eq":"no"},
+        {"require":{"local":"rande_ok_stretcher_paramedics"},"eq":"OK"},
+        {"require":{"var":["L:MISSION_HOIST","number"]},"eq":0},
+        {"require":{"has_object":"injured_human3"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"#comment":"User order of 2027-01-01: at the hoist (L:MISSION_HOIST) the default stretcher stays. Otherwise, before packing, the casualty becomes the RANDE stretcher with the same person (VAR 3), not the HPG manikin. The stretcher keeps the object name, so every walk and check still finds it. With L:HMC_PACK_CAP=1 the Companion shows empty stretcher plus patient and this one stays hidden (VAR 1 -1). VAR 2: 2 patient, 3 packed."},
+        {"create_location": "INJURED3",
+          "zones": [
+            {"zone":{"location":{"bearing":0,"dist":0,"object":"injured_human3"}}}
+        ]},
+        {"sleep":1},
+        {"destroy_object":"injured_human3"},
+        {"call_macro":"rande patient var","params":{"slot":3,"object":""}},
+        {"set":{"local":"rstr_pack3"},"value":1},
+        {"call_macro":"ambulance crew titles","params":{"vehicle":{"local":"ambu1_vehicle_title"},"unit":7}},
+        {"#comment":"The packed patient needs the full stretcher, never the Empty title of the Companion pad rule: the Companion recognizes it by a title without Empty."},
+        {"set":{"local":"crew_stretcher_title"},"value":{"text":"RANDE Stretcher {0} Crew {1}","params":[{"local":"crew_liv"},{"local":"crew_person_s"}]}},
+        {"call_macro":"create trace begin","params":{"obj_name":"injured_human3","obj_title":"Airbus H145 Medic Stretcher"}},
+        {"create_object":{"name":"injured_human3","title":{"local":"crew_stretcher_title"},"fallback_title":"Airbus H145 Medic Stretcher","location":{"bearing":0,"dist":0,"heading":0,"object":"INJURED3"}}},
+        {"call_macro":"object create log","params":{"name":"injured_human3"}},
+        {"call_macro":"create trace end","params":{"obj_name":"injured_human3"}},
+        {"set":{"object":"injured_human3","var":"VAR 1"},"value":{"if":{"var":["L:HMC_PACK_CAP","number"]},"eq":1,"then":-1,"else":0}},
+        {"set":{"object":"injured_human3","var":"COUPLED"},"value":0},
+        {"set":{"object":"injured_human3","var":"VAR 3"},"value":{"local":"rpv_last"}},
+        {"set":{"var":["L:HMC_PACK_VAR3","number"]},"value":{"local":"rpv_last"}},
+        {"set":{"object":"injured_human3","var":"VAR 2"},"value":2},
+        {"sleep":2},
+        {"set":{"object":"injured_human3","var":"VAR 2"},"value":3},
+        {"return":0}
+    ]},
     {"if": {"local":"var_compatible3"}, "eq": "no",
       "then": [
         {"create_location": "INJURED3",

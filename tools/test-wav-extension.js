@@ -72,14 +72,19 @@ assert.equal(count(medical, '"value":"awaiting_landing"'), 2, 'the CPR loop keep
 
 // 4. marshal: MAR 5 about 1 NM out, once per approach (issue 58); radio ext
 const commit = text(macros['marshaller animation monitor']);
-assert.ok(commit.includes('{"set":{"local":"marshall_far"},"value":0},' + inc('L:MAR{local:VCP}5')), 'MAR 5 once per approach');
+const said = (state, n) => '{"set":{"local":"marshall_clear"},"value":' + state + '},' + inc('L:MAR{local:VCP}' + n);
+assert.ok(commit.includes(said(1, 5)), 'MAR 5 clears to land');
+assert.ok(commit.includes(said(2, 6)), 'MAR 6 withholds the clearance with fire or smoke');
+assert.ok(commit.includes(said(3, 7)), 'MAR 7 own risk only when about to land');
+assert.ok(commit.includes('L:HMC_VFXA_EXISTS') && commit.includes('L:HMC_VFX2_EXISTS') && commit.includes('L:HMC_VAPO_EXISTS'), 'fire and smoke effects make the spot unsafe');
 assert.ok(commit.includes('{"if":{"local":"marshall_lz_distance"},"gt":1852,'), 'MAR 5 is armed beyond 1 NM');
 assert.ok(!commit.includes('{"set":{"local":"marshall_landing_commit"},"value":1},' + inc('L:MAR{local:VCP}5')), 'MAR 5 no longer waits for the confirmed landing');
 for (const lang of ['EN', 'DE', 'FR']) {
   const pack = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'voicepacks', `${lang}.xml`), 'utf8');
-  for (let n = 1; n <= 5; n += 1) assert.ok(pack.includes(`<message key="MAR.${n}" actor="9" radio="ext"`), `${lang} MAR.${n} is radio ext`);
+  for (let n = 1; n <= 7; n += 1) assert.ok(pack.includes(`<message key="MAR.${n}" actor="9" radio="ext"`), `${lang} MAR.${n} is radio ext`);
 }
-assert.equal(count(commit, 'L:MAR{local:VCP}'), 2, 'the marshal corrections MAR 1-4 are not wired: the animation states are not documented (see docs/architecture/VOICE_APP_MODE.md)');
+for (let n = 1; n <= 4; n += 1) assert.ok(commit.includes(inc('L:MAR{local:VCP}' + n)), 'MAR ' + n + ' correction is said');
+assert.ok(commit.includes('{"if":{"local":"marshall_guidance_state"},"ne":5,"then":[{"set":{"object":"marshall","var":"VAR 1"},"value":5},{"set":{"local":"marshall_guidance_state"},"value":5}]},{"if":{"and":[{"require":{"local":"marshall_said"},"ne":1}'), 'move left goes with state 5');
 
 // 5. engine start held by the marshal guard or the pisteur guidance: CPL 64 in both engine threads
 for (const name of ['ENG 1_2', 'ENG 2_1']) {

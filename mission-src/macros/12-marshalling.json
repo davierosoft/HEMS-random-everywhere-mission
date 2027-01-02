@@ -28,6 +28,7 @@
                     {"set":{"local":"marshall_final_facing_done"},"value":0},
                     {"set":{"local":"marshall_wind_rotation_lock"},"value":0},
                     {"set":{"local":"marshall_far"},"value":0},
+                    {"set":{"local":"marshall_clear"},"value":0},
                     {"set":{"local":"marshall_guidance_initialized"},"value":1},
                     {"if": {"local":"halloween"}, "eq": 1,
                       "then": [
@@ -55,10 +56,23 @@
                             {"set":{"local":"marshall_ground_ops_active"},"value":1}
                         ]},
                         {"set":{"local":"marshall_lz_distance"},"value":{"location":"marshall_guidance_location","var":"distance:m","to":"$USER"}},
-                        {"#comment":"Issue 58 (agreed with d41k4n on Discord, 2026-12-29): MAR 5 (cleared to land) is said by radio about 1 NM out, once per approach: armed beyond 1852 m, said when the helicopter comes back inside, in flight. A departure never says it."},
+                        {"#comment":"Issue 58 and user order of 2027-01-02. MAR 5 (cleared to land) by radio about 1 NM out, armed beyond 1852 m; a departure never says it. With fire or smoke within 150 m of the marshalled spot there is no clearance: MAR 6 (not safe) instead; only if the helicopter is about to land (60 m, 40 ft) MAR 7 (at your own risk). While not landed a change is told: safe again gives MAR 5, fire or smoke again gives MAR 6. marshall_clear 0 nothing said, 1 cleared, 2 not safe, 3 own risk."},
+                        {"set":{"local":"marshall_unsafe"},"value":0},
+                        {"if": {"has_location":"accident_location"}, "eq": 1,
+                          "then": [
+                            {"if": {
+                              "and": [
+                                {"require":{"or":[{"require":{"var":["L:HMC_VFXA_EXISTS","number"]},"eq":1},{"require":{"var":["L:HMC_VFX2_EXISTS","number"]},"eq":1},{"require":{"var":["L:HMC_VAPO_EXISTS","number"]},"eq":1}]},"eq":1},
+                                {"require":{"location":"accident_location","var":"distance:m","to":"marshall_guidance_location"},"lte":150}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_unsafe"},"value":1}
+                            ]}
+                        ]},
                         {"if": {"local":"marshall_lz_distance"}, "gt": 1852,
                           "then": [
-                            {"set":{"local":"marshall_far"},"value":1}
+                            {"set":{"local":"marshall_far"},"value":1},
+                            {"set":{"local":"marshall_clear"},"value":0}
                         ]},
                         {"if": {
                           "and": [
@@ -68,7 +82,66 @@
                           ]}, "eq": 1,
                           "then": [
                             {"set":{"local":"marshall_far"},"value":0},
-                            {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                            {"if": {"local":"marshall_unsafe"}, "eq": 0,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":1},
+                                {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                            ]},
+                            {"if": {"local":"marshall_unsafe"}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":2},
+                                {"set":{"var":["L:MAR{local:VCP}6","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}6","number"]},1]}}
+                            ]}
+                        ]},
+                        {"if": {
+                          "and": [
+                            {"require":{"var":["SIM ON GROUND","bool"]},"eq":0},
+                            {"require":{"local":"marshall_departure_armed"},"ne":1},
+                            {"require":{"local":"marshall_lz_distance"},"lte":1852}
+                          ]}, "eq": 1,
+                          "then": [
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_unsafe"},"eq":1},
+                                {"require":{"local":"marshall_clear"},"eq":1}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":2},
+                                {"set":{"var":["L:MAR{local:VCP}6","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}6","number"]},1]}}
+                            ]},
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_unsafe"},"eq":0},
+                                {"require":{"local":"marshall_clear"},"gte":2}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":1},
+                                {"set":{"var":["L:MAR{local:VCP}5","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}5","number"]},1]}}
+                            ]},
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_clear"},"eq":3},
+                                {"require":{"local":"marshall_lz_distance"},"gt":150}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":2}
+                            ]},
+                            {"if": {
+                              "and": [
+                                {"require":{"local":"marshall_unsafe"},"eq":1},
+                                {"require":{"local":"marshall_clear"},"ne":3},
+                                {"require":{"local":"marshall_lz_distance"},"lte":60},
+                                {"require":{"var":["RADIO HEIGHT","feet"]},"lte":40}
+                              ]}, "eq": 1,
+                              "then": [
+                                {"set":{"local":"marshall_clear"},"value":3},
+                                {"set":{"var":["L:MAR{local:VCP}7","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}7","number"]},1]}}
+                            ]}
+                        ]},
+                        {"if": {"var":["SIM ON GROUND","bool"]}, "eq": 1,
+                          "then": [
+                            {"set":{"local":"marshall_far"},"value":0},
+                            {"set":{"local":"marshall_clear"},"value":0}
                         ]},
                         {"if": {
                           "and": [
@@ -135,6 +208,9 @@
                                 {"if": {"local":"marshall_approach_armed"}, "ne": 1,
                                   "then": [
                                     {"set":{"local":"marshall_approach_armed"},"value":1},
+                                    {"#comment":"User order of 2027-01-02: MAR 1 left, 2 right, 3 forward, 4 hold, said once per change and not more often than every 4 s. The marshaller faces the spot and the pilot faces them: relative bearing above 180 means the helicopter is right of the line, so move left (state 5)."},
+                                    {"set":{"local":"marshall_said"},"value":0},
+                                    {"set":{"local":"marshall_said_at"},"value":0},
                                     {"set":{"local":"marshall_departure_armed"},"value":0},
                                     {"set":{"local":"marshall_landing_commit"},"value":0},
                                     {"set":{"local":"marshall_final_facing_done"},"value":0},
@@ -229,6 +305,16 @@
                                               "then": [
                                                 {"set":{"object":"marshall","var":"VAR 1"},"value":7},
                                                 {"set":{"local":"marshall_guidance_state"},"value":7}
+                                            ]},
+                                            {"if": {
+                                              "and": [
+                                                {"require":{"local":"marshall_said"},"ne":4},
+                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                              ]}, "eq": 1,
+                                              "then": [
+                                                {"set":{"local":"marshall_said"},"value":4},
+                                                {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                             ]}
                                           ],"else": [
                                             {"if": {
@@ -241,6 +327,17 @@
                                                   "then": [
                                                     {"set":{"object":"marshall","var":"VAR 1"},"value":1},
                                                     {"set":{"local":"marshall_guidance_state"},"value":1}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"marshall_said"},"ne":3},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                    {"require":{"local":"marshall_clear"},"ne":2}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"marshall_said"},"value":3},
+                                                    {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                                 ]}
                                               ],"else": [
                                                 {"if": {"local":"marshall_relative_bearing"}, "gt": 180,
@@ -249,12 +346,34 @@
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":5},
                                                         {"set":{"local":"marshall_guidance_state"},"value":5}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":1},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                        {"require":{"local":"marshall_clear"},"ne":2}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":1},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                     ]}
                                                   ],"else": [
                                                     {"if": {"local":"marshall_guidance_state"}, "ne": 6,
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":6},
                                                         {"set":{"local":"marshall_guidance_state"},"value":6}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":2},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                        {"require":{"local":"marshall_clear"},"ne":2}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":2},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                     ]}
                                                 ]}
                                             ]}
@@ -280,6 +399,16 @@
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":7},
                                                         {"set":{"local":"marshall_guidance_state"},"value":7}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":4},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":4},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                     ]}
                                                   ],"else": [
                                                     {"if": {
@@ -292,6 +421,17 @@
                                                           "then": [
                                                             {"set":{"object":"marshall","var":"VAR 1"},"value":1},
                                                             {"set":{"local":"marshall_guidance_state"},"value":1}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"marshall_said"},"ne":3},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                            {"require":{"local":"marshall_clear"},"ne":2}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"marshall_said"},"value":3},
+                                                            {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                                         ]}
                                                       ],"else": [
                                                         {"if": {"local":"marshall_relative_bearing"}, "gt": 180,
@@ -300,12 +440,34 @@
                                                               "then": [
                                                                 {"set":{"object":"marshall","var":"VAR 1"},"value":5},
                                                                 {"set":{"local":"marshall_guidance_state"},"value":5}
+                                                            ]},
+                                                            {"if": {
+                                                              "and": [
+                                                                {"require":{"local":"marshall_said"},"ne":1},
+                                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                                {"require":{"local":"marshall_clear"},"ne":2}
+                                                              ]}, "eq": 1,
+                                                              "then": [
+                                                                {"set":{"local":"marshall_said"},"value":1},
+                                                                {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                                {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                             ]}
                                                           ],"else": [
                                                             {"if": {"local":"marshall_guidance_state"}, "ne": 6,
                                                               "then": [
                                                                 {"set":{"object":"marshall","var":"VAR 1"},"value":6},
                                                                 {"set":{"local":"marshall_guidance_state"},"value":6}
+                                                            ]},
+                                                            {"if": {
+                                                              "and": [
+                                                                {"require":{"local":"marshall_said"},"ne":2},
+                                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4},
+                                                                {"require":{"local":"marshall_clear"},"ne":2}
+                                                              ]}, "eq": 1,
+                                                              "then": [
+                                                                {"set":{"local":"marshall_said"},"value":2},
+                                                                {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                                {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                             ]}
                                                         ]}
                                                     ]}
@@ -318,6 +480,16 @@
                                                       "then": [
                                                         {"set":{"object":"marshall","var":"VAR 1"},"value":3},
                                                         {"set":{"local":"marshall_guidance_state"},"value":3}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"marshall_said"},"ne":4},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"marshall_said"},"value":4},
+                                                        {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                     ]},
                                                     {"sleep":2},
                                                     {"set":{"local":"marshall_hover_signal_sent"},"value":2}
@@ -343,6 +515,16 @@
                                                           "then": [
                                                             {"set":{"object":"marshall","var":"VAR 1"},"value":3},
                                                             {"set":{"local":"marshall_guidance_state"},"value":3}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"marshall_said"},"ne":4},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"marshall_said_at"}]},"gte":4}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"marshall_said"},"value":4},
+                                                            {"set":{"local":"marshall_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                         ]}
                                                     ]}
                                                 ]}
@@ -964,6 +1146,9 @@
                             {"if": {"local":"pisteur3_approach_armed"}, "ne": 1,
                               "then": [
                                 {"set":{"local":"pisteur3_approach_armed"},"value":1},
+                                {"#comment":"User order of 2027-01-02: MAR 1 left, 2 right, 3 forward, 4 hold, said once per change and not more often than every 4 s. The marshaller faces the spot and the pilot faces them: relative bearing above 180 means the helicopter is right of the line, so move left (state 5)."},
+                                {"set":{"local":"pisteur3_said"},"value":0},
+                                {"set":{"local":"pisteur3_said_at"},"value":0},
                                 {"set":{"local":"pisteur3_departure_armed"},"value":0},
                                 {"set":{"local":"pisteur3_landing_commit"},"value":0},
                                 {"set":{"local":"pisteur3_final_facing_done"},"value":0},
@@ -1057,6 +1242,16 @@
                                           "then": [
                                             {"set":{"object":"pisteur3","var":"VAR 1"},"value":7},
                                             {"set":{"local":"pisteur3_guidance_state"},"value":7}
+                                        ]},
+                                        {"if": {
+                                          "and": [
+                                            {"require":{"local":"pisteur3_said"},"ne":4},
+                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                          ]}, "eq": 1,
+                                          "then": [
+                                            {"set":{"local":"pisteur3_said"},"value":4},
+                                            {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                            {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                         ]}
                                       ],"else": [
                                         {"if": {
@@ -1069,6 +1264,16 @@
                                               "then": [
                                                 {"set":{"object":"pisteur3","var":"VAR 1"},"value":1},
                                                 {"set":{"local":"pisteur3_guidance_state"},"value":1}
+                                            ]},
+                                            {"if": {
+                                              "and": [
+                                                {"require":{"local":"pisteur3_said"},"ne":3},
+                                                {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                              ]}, "eq": 1,
+                                              "then": [
+                                                {"set":{"local":"pisteur3_said"},"value":3},
+                                                {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                             ]}
                                           ],"else": [
                                             {"if": {"local":"pisteur3_relative_bearing"}, "gt": 180,
@@ -1077,12 +1282,32 @@
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":5},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":5}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":1},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":1},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                 ]}
                                               ],"else": [
                                                 {"if": {"local":"pisteur3_guidance_state"}, "ne": 6,
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":6},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":6}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":2},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":2},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                 ]}
                                             ]}
                                         ]}
@@ -1108,6 +1333,16 @@
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":7},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":7}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":4},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":4},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                 ]}
                                               ],"else": [
                                                 {"if": {
@@ -1120,6 +1355,16 @@
                                                       "then": [
                                                         {"set":{"object":"pisteur3","var":"VAR 1"},"value":1},
                                                         {"set":{"local":"pisteur3_guidance_state"},"value":1}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"pisteur3_said"},"ne":3},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"pisteur3_said"},"value":3},
+                                                        {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}3","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}3","number"]},1]}}
                                                     ]}
                                                   ],"else": [
                                                     {"if": {"local":"pisteur3_relative_bearing"}, "gt": 180,
@@ -1128,12 +1373,32 @@
                                                           "then": [
                                                             {"set":{"object":"pisteur3","var":"VAR 1"},"value":5},
                                                             {"set":{"local":"pisteur3_guidance_state"},"value":5}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"pisteur3_said"},"ne":1},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"pisteur3_said"},"value":1},
+                                                            {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}1","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}1","number"]},1]}}
                                                         ]}
                                                       ],"else": [
                                                         {"if": {"local":"pisteur3_guidance_state"}, "ne": 6,
                                                           "then": [
                                                             {"set":{"object":"pisteur3","var":"VAR 1"},"value":6},
                                                             {"set":{"local":"pisteur3_guidance_state"},"value":6}
+                                                        ]},
+                                                        {"if": {
+                                                          "and": [
+                                                            {"require":{"local":"pisteur3_said"},"ne":2},
+                                                            {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                          ]}, "eq": 1,
+                                                          "then": [
+                                                            {"set":{"local":"pisteur3_said"},"value":2},
+                                                            {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                            {"set":{"var":["L:MAR{local:VCP}2","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}2","number"]},1]}}
                                                         ]}
                                                     ]}
                                                 ]}
@@ -1146,6 +1411,16 @@
                                                   "then": [
                                                     {"set":{"object":"pisteur3","var":"VAR 1"},"value":3},
                                                     {"set":{"local":"pisteur3_guidance_state"},"value":3}
+                                                ]},
+                                                {"if": {
+                                                  "and": [
+                                                    {"require":{"local":"pisteur3_said"},"ne":4},
+                                                    {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                  ]}, "eq": 1,
+                                                  "then": [
+                                                    {"set":{"local":"pisteur3_said"},"value":4},
+                                                    {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                    {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                 ]},
                                                 {"sleep":2},
                                                 {"set":{"local":"pisteur3_hover_signal_sent"},"value":2}
@@ -1171,6 +1446,16 @@
                                                       "then": [
                                                         {"set":{"object":"pisteur3","var":"VAR 1"},"value":3},
                                                         {"set":{"local":"pisteur3_guidance_state"},"value":3}
+                                                    ]},
+                                                    {"if": {
+                                                      "and": [
+                                                        {"require":{"local":"pisteur3_said"},"ne":4},
+                                                        {"require":{"subtract":[{"var":["E:SIMULATION TIME","seconds"]},{"local":"pisteur3_said_at"}]},"gte":4}
+                                                      ]}, "eq": 1,
+                                                      "then": [
+                                                        {"set":{"local":"pisteur3_said"},"value":4},
+                                                        {"set":{"local":"pisteur3_said_at"},"value":{"var":["E:SIMULATION TIME","seconds"]}},
+                                                        {"set":{"var":["L:MAR{local:VCP}4","number"]},"value":{"add":[{"var":["L:MAR{local:VCP}4","number"]},1]}}
                                                     ]}
                                                 ]}
                                             ]}

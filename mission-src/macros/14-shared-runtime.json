@@ -47,6 +47,14 @@
       "then": [
         {"set":{"local":"crew_liv"},"value":"PL"}
     ]},
+    {"if": {"param":"vehicle"}, "eq": "RANDE IT Ambulanza 118 Sprinter",
+      "then": [
+        {"set":{"local":"crew_liv"},"value":"IT 118"}
+    ]},
+    {"if": {"param":"vehicle"}, "eq": "RANDE IT Ambulanza CRI Sprinter",
+      "then": [
+        {"set":{"local":"crew_liv"},"value":"IT CRI"}
+    ]},
     {"set":{"local":"crew_role"},"value":" Crew"},
     {"if": {"local":"AMBU_MEDIC_PRESENT"}, "eq": 1,
       "then": [
@@ -3022,6 +3030,325 @@
             {"trigger":"H:{local:HXX}_SDK_PAX_3_ON"}
           ],"else": [
             {"trigger":"H:{local:HXX}_SDK_PAX_3_OFF"}
+        ]}
+    ]}
+  ],
+  "italian vehicle pick": [
+    {"#comment":"User order of 2027-01-01: Italian police, ambulance and fire are drawn at random between the originals and the RANDE repaints, police also Carabinieri; the officers of a Carabinieri car are Carabinieri. Drawn once per dispatch. A repaint that cannot be used (package or 68PonyGt IT vehicles pack missing) keeps the original; the original title is the fallback."},
+    {"if": {"param":"kind"}, "eq": "police",
+      "then": [
+        {"if": {
+          "or": [
+            {"require":{"local":"police_title"},"eq":"IT Police Car 1"},
+            {"require":{"local":"police_title"},"eq":"IT Police Car 2"}
+          ]}, "eq": 1,
+          "then": [
+            {"if": {"local":"it_police_roll"}, "eq": null,
+              "then": [
+                {"set":{"local":"it_police_roll"},"value":{"floor":{"rand":[0,3]}}},
+                {"set":{"local":"it_police_car"},"value":{"floor":{"rand":[0,2]}}}
+            ]},
+            {"set":{"local":"police_force"},"value":"polizia"},
+            {"if": {
+              "and": [
+                {"require":{"local":"it_police_roll"},"eq":1},
+                {"require":{"local":"rande_ok_police_it_giulia"},"eq":"OK"},
+                {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"police_fallback_title"},"value":{"local":"police_title"}},
+                {"set":{"local":"police_title"},"value":"RANDE IT Polizia Giulia"}
+            ]},
+            {"if": {"local":"it_police_roll"}, "eq": 2,
+              "then": [
+                {"set":{"local":"it_carabinieri_title"},"value":null},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"rande_ok_carabinieri_clio"},"eq":"OK"}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"it_carabinieri_title"},"value":"RANDE IT Carabinieri Clio"}
+                ]},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"rande_ok_carabinieri_giulia"},"eq":"OK"},
+                    {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"if": {
+                      "or": [
+                        {"require":{"local":"it_police_car"},"eq":0},
+                        {"require":{"local":"it_carabinieri_title"},"eq":null}
+                      ]}, "eq": 1,
+                      "then": [
+                        {"set":{"local":"it_carabinieri_title"},"value":"RANDE IT Carabinieri Giulia"}
+                    ]}
+                ]},
+                {"if": {
+                  "and": [
+                    {"require":{"local":"it_carabinieri_title"},"ne":null}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"police_fallback_title"},"value":{"local":"police_title"}},
+                    {"set":{"local":"police_title"},"value":{"local":"it_carabinieri_title"}},
+                    {"set":{"local":"police_force"},"value":"carabinieri"}
+                ]}
+            ]}
+          ],"else": [
+            {"set":{"local":"police_force"},"value":null}
+        ]}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":"ambulance"},
+        {"require":{"local":"ambulance_title"},"eq":"IT Ambulance 1"}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {"local":"it_ambu_roll"}, "eq": null,
+          "then": [
+            {"set":{"local":"it_ambu_roll"},"value":{"floor":{"rand":[0,2]}}},
+            {"set":{"local":"it_ambu_car"},"value":{"floor":{"rand":[0,2]}}}
+        ]},
+        {"if": {"local":"it_ambu_roll"}, "eq": 1,
+          "then": [
+            {"set":{"local":"it_ambu_title"},"value":null},
+            {"if": {
+              "and": [
+                {"require":{"local":"rande_ok_ambulance_it_118"},"eq":"OK"},
+                {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"it_ambu_title"},"value":"RANDE IT Ambulanza 118 Sprinter"}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"rande_ok_ambulance_it_cri"},"eq":"OK"},
+                {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+              ]}, "eq": 1,
+              "then": [
+                {"if": {
+                  "or": [
+                    {"require":{"local":"it_ambu_car"},"eq":1},
+                    {"require":{"local":"it_ambu_title"},"eq":null}
+                  ]}, "eq": 1,
+                  "then": [
+                    {"set":{"local":"it_ambu_title"},"value":"RANDE IT Ambulanza CRI Sprinter"}
+                ]}
+            ]},
+            {"if": {
+              "and": [
+                {"require":{"local":"it_ambu_title"},"ne":null}
+              ]}, "eq": 1,
+              "then": [
+                {"set":{"local":"ambulance_fallback_title"},"value":{"local":"ambulance_title"}},
+                {"set":{"local":"ambulance_title"},"value":{"local":"it_ambu_title"}}
+            ]}
+        ]}
+    ]},
+    {"if": {
+      "and": [
+        {"require":{"param":"kind"},"eq":"fire"},
+        {"require":{"local":"fireengine_title"},"eq":"IT Fire Truck 1"}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {"local":"it_fire_roll"}, "eq": null,
+          "then": [
+            {"set":{"local":"it_fire_roll"},"value":{"floor":{"rand":[0,2]}}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"it_fire_roll"},"eq":1},
+            {"require":{"local":"rande_ok_fire_it_scania"},"eq":"OK"},
+            {"require":{"local":"68pony_IT_installed"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"fireengine_fallback_title"},"value":{"local":"fireengine_title"}},
+            {"set":{"local":"fireengine_title"},"value":"RANDE IT Vigili del Fuoco Scania"}
+        ]}
+    ]}
+  ],
+  "carabinieri officer title": [
+    {"#comment":"User order of 2027-01-01: with a Carabinieri car the officers are Carabinieri; without the package the police title stays."},
+    {"set":{"local":"cbo_title"},"value":{"param":"title"}},
+    {"if": {
+      "and": [
+        {"require":{"local":"police_force"},"eq":"carabinieri"},
+        {"require":{"local":"NATION"},"eq":6}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"cbo_roll"},"value":{"floor":{"rand":[0,3]}}},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":0},
+            {"require":{"local":"rande_ok_carabinieri_male_03_v3"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":"RANDE Carabinieri Man 3 V3"}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":1},
+            {"require":{"local":"rande_ok_carabinieri_male_06_v3"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":"RANDE Carabinieri Man 6 V3"}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":2},
+            {"require":{"local":"rande_ok_carabinieri_male_07_v3"},"eq":"OK"}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":"RANDE Carabinieri Man 7 V3"}
+        ]}
+    ]},
+    {"#comment":"User order of 2027-01-01 (use the assets that fit): police officers are drawn from Man 3, 6 and 7 of the country; Man 3 is the title already given."},
+    {"if": {
+      "and": [
+        {"require":{"local":"police_force"},"ne":"carabinieri"},
+        {"require":{"local":"NATION"},"gt":0}
+      ]}, "eq": 1,
+      "then": [
+        {"set":{"local":"cbo_roll"},"value":{"floor":{"rand":[0,3]}}},
+        {"set":{"local":"cbo_cc"},"value":null},
+        {"if": {"local":"NATION"}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"US"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 2,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"UK"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 3,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"FR"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 4,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"DE"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 5,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"NL"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 6,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"IT"}
+        ]},
+        {"if": {"local":"NATION"}, "eq": 7,
+          "then": [
+            {"set":{"local":"cbo_cc"},"value":"PL"}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":1},
+            {"require":{"local":"cbo_cc"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":{"text":"RANDE Police {0} Man 6 V3{1}","params":[{"local":"cbo_cc"},{"local":"v3_sfx"}]}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"cbo_roll"},"eq":2},
+            {"require":{"local":"cbo_cc"},"ne":null}
+          ]}, "eq": 1,
+          "then": [
+            {"set":{"local":"cbo_title"},"value":{"text":"RANDE Police {0} Man 7 V3{1}","params":[{"local":"cbo_cc"},{"local":"v3_sfx"}]}}
+        ]}
+    ]},
+    {"return":{"local":"cbo_title"}}
+  ],
+  "road scene props": [
+    {"#comment":"User order of 2027-01-01 (use the assets that fit): at a road collision (wreck car on scene) the police put cones, a warning lamp and a triangle in line behind their car, and debris lies by the wreck. No fallback: without the package nothing is created."},
+    {"if": {
+      "or": [
+        {"require":{"has_object":"car_crash"},"eq":1},
+        {"require":{"has_object":"wreckedcar1"},"eq":1}
+      ]}, "eq": 1,
+      "then": [
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_cone"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_cone1"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_cone1","obj_title":"RANDE Road Cone"}},
+            {"create_object":{"name":"road_cone1","title":"RANDE Road Cone","location":{"bearing2":180,"dist":7,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_cone1"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_cone1"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_cone"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_cone2"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_cone2","obj_title":"RANDE Road Cone"}},
+            {"create_object":{"name":"road_cone2","title":"RANDE Road Cone","location":{"bearing2":180,"dist":10,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_cone2"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_cone2"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_cone"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_cone3"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_cone3","obj_title":"RANDE Road Cone"}},
+            {"create_object":{"name":"road_cone3","title":"RANDE Road Cone","location":{"bearing2":180,"dist":13,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_cone3"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_cone3"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_warning_lamp"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_lamp"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_lamp","obj_title":"RANDE Warning Lamp"}},
+            {"create_object":{"name":"road_lamp","title":"RANDE Warning Lamp","location":{"bearing2":180,"dist":16,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_lamp"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_lamp"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_warning_triangle"},"eq":"OK"},
+            {"require":{"has_object":"police"},"eq":1},
+            {"require":{"has_object":"road_triangle"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_triangle","obj_title":"RANDE Warning Triangle"}},
+            {"create_object":{"name":"road_triangle","title":"RANDE Warning Triangle","location":{"bearing2":180,"dist":20,"heading":0,"object":"police"}}},
+            {"call_macro":"object create log","params":{"name":"road_triangle"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_triangle"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_debris"},"eq":"OK"},
+            {"require":{"has_object":"car_crash"},"eq":1},
+            {"require":{"has_object":"road_debris"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_debris","obj_title":"RANDE Road Debris"}},
+            {"create_object":{"name":"road_debris","title":"RANDE Road Debris","location":{"bearing2":0,"dist":2.5,"heading":0,"object":"car_crash"}}},
+            {"call_macro":"object create log","params":{"name":"road_debris"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_debris"}}
+        ]},
+        {"if": {
+          "and": [
+            {"require":{"local":"rande_ok_road_debris"},"eq":"OK"},
+            {"require":{"has_object":"wreckedcar1"},"eq":1},
+            {"require":{"has_object":"road_debris"},"ne":1}
+          ]}, "eq": 1,
+          "then": [
+            {"call_macro":"create trace begin","params":{"obj_name":"road_debris","obj_title":"RANDE Road Debris"}},
+            {"create_object":{"name":"road_debris","title":"RANDE Road Debris","location":{"bearing2":0,"dist":2.5,"heading":0,"object":"wreckedcar1"}}},
+            {"call_macro":"object create log","params":{"name":"road_debris"}},
+            {"call_macro":"create trace end","params":{"obj_name":"road_debris"}}
         ]}
     ]}
   ]
