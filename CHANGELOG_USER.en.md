@@ -1249,11 +1249,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - **Build history:** 0.997 170.122.
 - **Test:** Watch the crew at the scene and during packaging.
 
-### Stretchers, motorbikes and marshaller
+### Wrecked motorbikes lie on their side
 
-- A packed patient stays on the stretcher with the same person, wrecked motorbikes lie on the ground, the marshaller answers by radio and does not clear a landing near fire or smoke, and the scene address no longer covers the progress percentage.
+- A motorbike involved in an accident is no longer shown standing upright at the scene.
 - **Build history:** 0.997 170.123.
-- **Test:** Fly a road accident with a motorbike and a landing near smoke, then check the stretcher, the motorbike, the marshaller calls and the progress message.
+- **Test:** Run a motorbike accident and look at the bike.
+
 
 ## UI
 
@@ -1528,6 +1529,12 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - MISCELLANEOUS OPTIONS has an OBJECTS TEST PAGE with a BACK button. It creates every scene object of the mission (crew first) 20 m in front of the helicopter, in forward or reverse order, checks that each one really exists, and shows the first failure. A box and a button create a custom object by its exact title; pressing again replaces the previous one.
 - **Build history:** 0.997 170.100.
 - **Test:** Park on the ground, run FORWARD ORDER and then REVERSE ORDER, and send a screenshot of the page.
+### No scene address popup
+
+- The separate "Scene address" message no longer appears during the mission, so it no longer covers the progress percentage.
+- **Build history:** 0.997 170.123.
+- **Test:** Run a road call and check that no such message pops up.
+
 
 ## NEW FUNCTIONS
 
@@ -2341,9 +2348,40 @@ The checks below are simulator checks. The changes recorded after build 142, up 
 - On 25 December a road collision can show a wrecked sleigh, an injured Santa Claus and a standing Santa Claus. Without the required objects, ordinary objects are used instead.
 - **Build history:** 0.997 170.120.
 - **Test:** Run a road call on 25 December.
+### Marshaller calls the corrections
+
+- During the last part of a marshalled approach the marshaller says by radio to move left or right, come forward or hold position. Needs the Mission Companion voices.
+- **Build history:** 0.997 170.123.
+- **Test:** Fly a marshalled approach a little off the line on each side.
+
+### No landing clearance with fire or smoke
+
+- With fire or smoke near the marshalled spot the marshaller says the area is not safe. Only if you are about to land anyway you are told it is at your own risk, and you are told when the clearance changes before landing. Needs the Mission Companion.
+- **Build history:** 0.997 170.123.
+- **Test:** Fly to a scene with smoke close to the marshaller, continue to short final, then go around.
+
+### Patient packed on the stretcher
+
+- With the extra objects and the Mission Companion installed, the prepared patient is shown packed on the stretcher with the ambulance crew. Hoist missions keep the usual stretcher.
+- **Build history:** 0.997 170.123.
+- **Test:** Prepare a patient for transport without the hoist.
+
+### Italian vehicles and Carabinieri
+
+- In Italy, police, ambulance and fire vehicles are picked at random between the usual ones and new Italian ones; police calls can bring Carabinieri, with Carabinieri officers. The new vehicles need the extra objects and the Italian vehicle pack.
+- **Build history:** 0.997 170.123.
+- **Test:** Run several road calls in Italy.
+
+### More varied officers and road props
+
+- Police officers vary more and road scenes can show cones, warning triangles, lamps and debris, when the extra objects are installed.
+- **Build history:** 0.997 170.123.
+- **Test:** Run several road accidents and look around the scene.
+
 
 ## Build coverage ledger
 
+- **0.997 170.123:** Marshaller corrections and safety clearance, packed patient, Italian vehicles and Carabinieri, road props, fallen motorbikes and removal of the scene address popup (see the sections above).
 - **0.997 170.120-170.122:** The 25 December Santa Claus scene, the marshaller clearance before landing and fixes to scene effects and crew movements (see the sections above).
 Every build in the requested coverage has been reviewed. The ledger avoids repeating player-facing descriptions already listed above.
 
